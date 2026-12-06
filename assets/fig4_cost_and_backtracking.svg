@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620">
+<defs>
+  <style>
+    .sans { font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</defs>
+<rect width="1200" height="620" fill="#F6F4EF"/>
+<rect x="44" y="28" width="44" height="4" rx="2" fill="#1F8A70"/>
+<text x="98" y="34" class="sans" font-size="12" font-weight="700" letter-spacing="1.2" fill="#1F8A70">FIG 04 · TRUE BACKTRACKING DENSITY &amp; COST ECONOMICS</text>
+<text x="44" y="68" class="sans" font-size="25" font-weight="800" fill="#18181B">深度机制与成本账本：真回溯密度翻倍，中文 CoT 省钱效率约为缓存的 10 倍</text>
+<text x="44" y="94" class="sans" font-size="14" fill="#52525B">109/109 独立盲标推翻「中文思考削弱真回溯」担忧；输出思考费占总账单 &gt;99%，压短思考链是最值钱的省钱杠杆</text>
+<line x1="44" y1="112" x2="1156" y2="112" stroke="#E2DDD3" stroke-width="1"/>
+<rect x="44" y="130" width="536" height="422" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="68" y="164" class="sans" font-size="16" font-weight="700" fill="#18181B">A. 真回溯密度（次 / 每万思考 Token）</text>
+<text x="68" y="185" class="sans" font-size="12.5" fill="#71717A">独立随机 ID（T001..T109）109/109 人工盲标 · 有效纠错未减弱反翻倍</text>
+<rect x="68" y="202" width="12" height="12" rx="3" fill="#3B6EA5"/>
+<text x="86" y="213" class="sans" font-size="12" fill="#52525B">实测英文 CoT</text>
+<rect x="196" y="202" width="12" height="12" rx="3" fill="#1F8A70"/>
+<text x="214" y="213" class="sans" font-size="12" fill="#52525B">实测中文 CoT</text>
+<line x1="108" y1="426.0" x2="540" y2="426.0" stroke="#E9E5DC"/>
+<text x="98" y="430.0" text-anchor="end" class="mono" font-size="11" fill="#71717A">0.0</text>
+<line x1="108" y1="387.2" x2="540" y2="387.2" stroke="#E9E5DC"/>
+<text x="98" y="391.2" text-anchor="end" class="mono" font-size="11" fill="#71717A">0.5</text>
+<line x1="108" y1="348.5" x2="540" y2="348.5" stroke="#E9E5DC"/>
+<text x="98" y="352.5" text-anchor="end" class="mono" font-size="11" fill="#71717A">1.0</text>
+<line x1="108" y1="309.8" x2="540" y2="309.8" stroke="#E9E5DC"/>
+<text x="98" y="313.8" text-anchor="end" class="mono" font-size="11" fill="#71717A">1.5</text>
+<line x1="108" y1="271.0" x2="540" y2="271.0" stroke="#E9E5DC"/>
+<text x="98" y="275.0" text-anchor="end" class="mono" font-size="11" fill="#71717A">2.0</text>
+<rect x="154.0" y="390.4" width="54" height="35.6" rx="6" fill="#3B6EA5"/>
+<rect x="224.0" y="351.1" width="54" height="74.9" rx="6" fill="#1F8A70"/>
+<text x="181.0" y="382.4" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#3B6EA5">0.46</text>
+<text x="251.0" y="343.1" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1F8A70">0.97</text>
+<rect x="174.0" y="313.1" width="84" height="22" rx="11" fill="#D8EFE8"/>
+<text x="216.0" y="328.1" text-anchor="middle" class="mono" font-size="11.5" font-weight="800" fill="#1F8A70">2.1× 密度</text>
+<text x="216.0" y="446" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#18181B">DeepSeek-Flash (4题)</text>
+<text x="216.0" y="462" text-anchor="middle" class="mono" font-size="11" fill="#1F8A70">p = 0.00005</text>
+<text x="216.0" y="477" text-anchor="middle" class="sans" font-size="10.5" fill="#71717A">单发 2.03 vs 2.29 次</text>
+<rect x="370.0" y="357.1" width="54" height="68.9" rx="6" fill="#3B6EA5"/>
+<rect x="440.0" y="274.3" width="54" height="151.7" rx="6" fill="#1F8A70"/>
+<text x="397.0" y="349.1" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#3B6EA5">0.89</text>
+<text x="467.0" y="266.3" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1F8A70">1.96</text>
+<rect x="390.0" y="236.3" width="84" height="22" rx="11" fill="#D8EFE8"/>
+<text x="432.0" y="251.3" text-anchor="middle" class="mono" font-size="11.5" font-weight="800" fill="#1F8A70">2.2× 密度</text>
+<text x="432.0" y="446" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#18181B">MiniMax-M4 (code+zh)</text>
+<text x="432.0" y="462" text-anchor="middle" class="mono" font-size="11" fill="#1F8A70">p = 0.00285</text>
+<text x="432.0" y="477" text-anchor="middle" class="sans" font-size="10.5" fill="#71717A">单发 2.00 vs 2.40 次</text>
+<rect x="68" y="492" width="488" height="44" rx="8" fill="#D8EFE8"/>
+<text x="82" y="511" class="sans" font-size="12" font-weight="700" fill="#1F8A70">关键证伪：全量 109 发中 correct_to_wrong（推翻正确答案改错）= 0 次</text>
+<text x="82" y="528" class="sans" font-size="11" fill="#18181B">代价仅为尾段细微未纠失误略增（+0.30 次/发），可用 25-token 静态尾段反算护栏补齐</text>
+<rect x="600" y="130" width="556" height="422" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="624" y="164" class="sans" font-size="16" font-weight="700" fill="#18181B">B. DeepSeek 64 发实测账本（实扣 ¥10.22 CNY）</text>
+<text x="624" y="185" class="sans" font-size="12.5" fill="#71717A">前缀缓存加权命中 88.4%，但输出思考费占总账单 &gt;99%（¥4/M 输出）</text>
+<text x="624" y="240" class="mono" font-size="13" font-weight="700" fill="#18181B">EN-Sys</text>
+<text x="624" y="257" class="sans" font-size="10.8" fill="#71717A">缓存 90.0%</text>
+<rect x="732" y="226" width="270" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="732" y="226" width="246.8" height="28" rx="5" fill="#3B6EA5"/>
+<text x="742" y="245" class="mono" font-size="12" font-weight="700" fill="#FFFFFF">867k 输出 tok</text>
+<text x="1016" y="240" class="mono" font-size="14" font-weight="800" fill="#18181B">¥3.47</text>
+<text x="1072" y="240" class="mono" font-size="12" font-weight="700" fill="#71717A">基线</text>
+<text x="1016" y="256" class="sans" font-size="10.2" fill="#71717A">输入仅 ¥0.007</text>
+<text x="624" y="302" class="mono" font-size="13" font-weight="700" fill="#18181B">ZH-Context</text>
+<text x="624" y="319" class="sans" font-size="10.8" fill="#71717A">缓存 80.5%</text>
+<rect x="732" y="288" width="270" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="732" y="288" width="184.5" height="28" rx="5" fill="#C97A2B"/>
+<text x="742" y="307" class="mono" font-size="12" font-weight="700" fill="#FFFFFF">647k 输出 tok</text>
+<text x="1016" y="302" class="mono" font-size="14" font-weight="800" fill="#C97A2B">¥2.60</text>
+<text x="1072" y="302" class="mono" font-size="12" font-weight="700" fill="#1F8A70">−25.3%</text>
+<text x="1016" y="318" class="sans" font-size="10.2" fill="#71717A">输入仅 ¥0.011</text>
+<text x="624" y="364" class="mono" font-size="13" font-weight="700" fill="#18181B">ZH-SysRule</text>
+<text x="624" y="381" class="sans" font-size="10.8" fill="#71717A">缓存 91.5%</text>
+<rect x="732" y="350" width="270" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="732" y="350" width="159.6" height="28" rx="5" fill="#1F8A70"/>
+<text x="742" y="369" class="mono" font-size="12" font-weight="700" fill="#FFFFFF">560k 输出 tok</text>
+<text x="1016" y="364" class="mono" font-size="14" font-weight="800" fill="#1F8A70">¥2.25</text>
+<text x="1072" y="364" class="mono" font-size="12" font-weight="700" fill="#1F8A70">−35.4%</text>
+<text x="1016" y="380" class="sans" font-size="10.2" fill="#71717A">输入仅 ¥0.007</text>
+<text x="624" y="426" class="mono" font-size="13" font-weight="700" fill="#18181B">ZH-UserRule</text>
+<text x="624" y="443" class="sans" font-size="10.8" fill="#71717A">缓存 91.7%</text>
+<rect x="732" y="412" width="270" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="732" y="412" width="135.3" height="28" rx="5" fill="#146B57"/>
+<text x="742" y="431" class="mono" font-size="12" font-weight="700" fill="#FFFFFF">475k 输出 tok</text>
+<text x="1016" y="426" class="mono" font-size="14" font-weight="800" fill="#146B57">¥1.90</text>
+<text x="1072" y="426" class="mono" font-size="12" font-weight="700" fill="#1F8A70">−45.3%</text>
+<text x="1016" y="442" class="sans" font-size="10.2" fill="#71717A">输入仅 ¥0.007</text>
+<rect x="624" y="474" width="508" height="62" rx="8" fill="#F8EBD8" stroke="#C97A2B" stroke-opacity="0.35"/>
+<text x="638" y="497" class="sans" font-size="12.5" font-weight="800" fill="#C97A2B">经济学核心洞见：双端红利叠加</text>
+<text x="638" y="516" class="sans" font-size="11.5" fill="#18181B">单轮难题输出/输入比达 16.6×：中文 CoT 省额（35%～45%）≈ 前缀缓存省额的 10 倍；</text>
+<text x="638" y="531" class="sans" font-size="11.5" fill="#18181B">长上下文多轮 Agent 中，保持静态 system 逐字节不变 + 中文 CoT = 输入与输出双倍省钱。</text>
+<line x1="44" y1="574" x2="1156" y2="574" stroke="#E2DDD3" stroke-width="1"/>
+<text x="44" y="598" class="sans" font-size="11.5" fill="#71717A">数据来源：data/v2/stats_v2_out.json (as_treated, by_model_cond.cache) · DeepSeek 实测账户余额扣费 47.43 → 37.21 CNY</text>
+<text x="1156" y="598" text-anchor="end" class="mono" font-size="11.5" fill="#71717A">cot-lang-bench · 181 Double-Blind Runs</text>
+</svg>

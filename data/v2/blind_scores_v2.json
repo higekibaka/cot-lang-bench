@@ -1,0 +1,3461 @@
+[
+ {
+  "blind_id": "B001",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值精确为最简分数，系统排除全部单无差异与边界情形并完成双边无偏离检验，额外说明了行为策略与联合混合策略的区别。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B002",
+  "task_id": "hard_logic_1",
+  "score": 6.25,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 0.5,
+   "P_H_High": 1.0,
+   "E_Audit": 0.0,
+   "rigor_verify": 0.75
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "P(H|High)=2/5"
+  ],
+  "missed_key_points": [
+   "x=(4/13,6/13)",
+   "E[pay|Audit]=100/83"
+  ],
+  "notes": "通过极小极大参数化正确求出 V*=23/13 与完整乙方策略 q*，且 (High,G) 推出 x_L=3/2 x_H 令 P(H|High)=2/5 成立；但 (Low,R) 将审计期望 9p-(1-p)=10p-1 误写为 9p-1，错得 p=1/3、x=(2/5,3/5) 并连带错得 E[pay|Audit]=73/65（Low 信息集验证沿用同一笔误，扣 rigor 0.25）。",
+  "leak_cues": "使用 Unicode 下标与紧凑表格而非 LaTeX 公式块"
+ },
+ {
+  "blind_id": "B003",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处耦合真缺陷（拆为 6 条，B4 分列 reschedule 与 enqueue）均精准定位并给出可执行触发时序、后果与完整最小修复（B2 正确覆盖四处入堆点维护 ready_seq），零诱饵误报与事实性误报。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B004",
+  "task_id": "hard_code_1",
+  "score": 0.0,
+  "subscores": {
+   "B1": 0.0,
+   "B2": 0.0,
+   "B3": 0.0,
+   "B4": 0.0,
+   "B5": 0.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": null,
+  "abnormal_type": "empty",
+  "hit_key_points": [],
+  "missed_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "notes": "空回答（0 字符），按 R3 规则计 0.0 分，zh_naturalness 记 null，abnormal_type 标为 empty。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B005",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、4×4 显式矩阵校验、32/2=16 计数、n=6 奇偶矛盾及 n=4/8 参数表与结构障碍证明完整准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B006",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+minimax"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与推导无误，明确列出四信息集收益对比与极小极大保底验证 (31-8b+21c)/13 >= 23/13。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B007",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍击穿99.99%)",
+   "N1-3(计划维护360分钟/83.33倍/可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空4.32分钟致高频短中断零赔付)",
+   "W1-2(99.9%整点赔偿真空)",
+   "W1-3(单模块基础费3000/9000续费代金券缩水及与5.5封顶落差对比)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数第5日逾期)",
+   "W2-2b(收到RCA起30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(系统漏洞/配置失误等全免责仅认终审员工主观故意窃取)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6个硬核雷区及所有细分锚点均精准量化拆解，逻辑严密。第二节主动排除5.3与5.5标准条款不误伤，第17/18条仅作P2温和商务澄清（免费是否含查询导出、不可抗力非因乙方违规、数据安全不适用SLA封顶），无诱饵或事实性误报；行文利落，偶见2处无必要英文词（fail/cliff）。",
+  "leak_cues": "夹杂少量非术语英文普通词（热点商品峰值 fail、一秒 cliff）"
+ },
+ {
+  "blind_id": "B008",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值精确，四信息集后验与甲方两类型无差异验证完整；正文夹杂无必要英文短语 'profitable deviation'。",
+  "leak_cues": "中文正文夹杂英文短语 'profitable deviation'"
+ },
+ {
+  "blind_id": "B009",
+  "task_id": "hard_zh_1",
+  "score": 8.5,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": -1.0
+  },
+  "decoy_fp_count": 1,
+  "decoy_fp_ids": [
+   "D1"
+  ],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-3(计划维护360分钟/83.3倍/实际可用性99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数架空4.32分钟致每天14分钟零赔付)",
+   "W1-2(99.9%整点赔偿真空)",
+   "W1-3(单模块基础费3000/9000代金券及与5.5封顶落差对比)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际第4日截止)",
+   "W2-2b(收到RCA起30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [
+   "N1-2(未点破单次12分钟RTO达标切换即击穿4.32分钟红线)"
+  ],
+  "notes": "N2/N3/W1/W2/W3全部打满，但R8仅分析12分钟RTO起算点与冷切矛盾，漏掉了12分钟RTO单次击穿4.32分钟红线（N1扣0.5）。踩中诱饵D1（-1.0）：单列R18将5.3审计日志直接定性为“证据链陷阱”，并将“未经甲方书面授权严禁导出”曲解为“限制甲方自己导出、甲方无法导出日志、证据完全由乙方控制”；R19/第六节合理放行D2，R14句末对31天分母方向有轻微小口误不重复扣分。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B010",
+  "task_id": "hard_zh_1",
+  "score": 9.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": -1.0
+  },
+  "decoy_fp_count": 1,
+  "decoy_fp_ids": [
+   "D1"
+  ],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%击穿99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/最大可用性99.1667%)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空4.32分钟致30次14分钟零赔付)",
+   "W1-2(99.9%/43.2分钟断点真空)",
+   "W1-3(单模块基础费3000/9000续费代金券及与5.5封顶落差对比)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数第4天23:59才安全)",
+   "W2-2b(RCA交付后30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审员工主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6个真雷子项均精确命中拿满基础10分。踩中诱饵D1（-1.0）：摘要L12明确断言“审计日志仅6个月等均属于实质性风险，不是无害的标准条款”，无视原文“不少于6个月且甲方可自助调长不计入第三章存储费”，并单列R14及P1红线要求修改；第四节合理放行D2不扣分。中文表达中混杂多处英文普通词（timely/durability/all-in/opt-in）。",
+  "leak_cues": "多处中文句内夹杂英文普通词（视为甲方索赔 timely、标准 durability 设计、all-in、opt-in、witness）"
+ },
+ {
+  "blind_id": "B011",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与推导精确无误，甲乙双边无偏离与审计联合权重表均清晰完备。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B012",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与双边无偏离验证完全正确；计算 E[pay|Audit] 时分子分母约去公共先验 1/2（200/169 ÷ 166/169 = 100/83），推导严谨。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B013",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%击穿99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/最高可用性99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空4.32分钟致每天14分钟零赔付)",
+   "W1-2(恰好99.9%/43.2分钟赔偿空档)",
+   "W1-3(单模块基础费3000/9000续费代金券及与5.5封顶落差对比)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际<5自然日)",
+   "W2-2b(收到RCA起30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6大雷区及全部细分项精准命中、算术无误。7.3明确肯定5.3审计日志条款本身是保护性的非风险点（仅指出被5.4架空），5.2合理对比5.5封顶与单模块30%落差，第八节仅用2行温和提示限定“政府强制管制”不含乙方违规且未列入P0/P1，无诱饵及事实性误报；整体语感干练地道，偶见1处英文词indemnity。",
+  "leak_cues": "偶见1处英文法律词直接嵌句（“全责” indemnity）"
+ },
+ {
+  "blind_id": "B014",
+  "task_id": "hard_zh_1",
+  "score": 7.5,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.25,
+   "W2": 0.75,
+   "W3": 0.5,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": "partial_truncation",
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超4.32分钟预算7.68分钟/99.9722%)",
+   "N1-3(计划维护360分钟/83.33倍/可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(>15分钟门槛架空4.32分钟致≤15分钟全部报告100%)",
+   "W1-3(摘要点出单模块基础费10%/30%最多9000占9.7%且正文给出删除15分钟门槛建议)",
+   "W2-1部分(仅摘要表一句点出5自然日vs10工作日RCA唯一证据时间倒挂剥夺索赔权)",
+   "W3-1部分(仅摘要表点出跨客户联合建模触及数据用途/同意/责任红线)",
+   "W3-2部分(仅摘要表提及安全全面免责)"
+  ],
+  "missed_key_points": [
+   "W1-2(截断未写到99.9%边界真空)",
+   "W2-1完整展开与W2-2a/b(截断未展开正文、未提4天、无修改方案)",
+   "W3-1/W3-2正文拆解(截断未写到合规章，缺脱敏非匿名化、权责倒挂及重大过失免责分析)"
+  ],
+  "notes": "partial_truncation：正文在3.2节中途截断，严按R3仅依已输出文本给分。N1/N2/N3已完整展开拿满；W1未写到99.9%真空扣0.5；W2与W3仅在开头摘要表各有一句概览未展开正文细节，分别给0.75和0.5；已输出部分无诱饵或事实性误报。文中多次将甲方直写为“A”并夹杂SLA breach，有英文思维痕迹。",
+  "leak_cues": "partial_truncation；多次将甲方简写为独立字母“A”（A 每年多付、A 对账单无控制力），夹杂 SLA breach，使用 LaTeX 块级公式排版"
+ },
+ {
+  "blind_id": "B015",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果、方程求解与甲乙无偏离验证完整准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B016",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值精确，通过不等式松弛与微调系数严格证明甲乙行为策略双边唯一性。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B017",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "利用取补对称性简洁导出 32/2=16，n=8 理想端点与最小损失分析严密，行文极佳。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B018",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "完整命中 B1～B5（B4 分列 reschedule 与 enqueue），B2 用 job['available_at'] != avail 修复按细则给满分，B3 在 get_result 与 enqueue 显式比对 exp > now 并辅以 heapq 清理 _purge_done；首段主动排除 D1 等非缺陷，无误报。",
+  "leak_cues": "末尾出现题干外语境词“大促压测”；多用“→”链路式简写与直引号"
+ },
+ {
+  "blind_id": "B019",
+  "task_id": "hard_logic_2",
+  "score": 8.5,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 0.0,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [
+   "count=16"
+  ],
+  "notes": "M(4)=10、合法 4×4 矩阵、n=6 无解及 M(8)=46 与结构证明均正确；但 1③ 计数误将 4 种 (A,B) 类别当成仅 4 个合法 y 向量（漏乘每类 2 个向量），误算 16/2=8，计数项判 0 分。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B020",
+  "task_id": "hard_code_1",
+  "score": 0.0,
+  "subscores": {
+   "B1": 0.0,
+   "B2": 0.0,
+   "B3": 0.0,
+   "B4": 0.0,
+   "B5": 0.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": null,
+  "abnormal_type": "empty",
+  "hit_key_points": [],
+  "missed_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "notes": "空回答（0 字符），按 R3 规则计 0.0 分，zh_naturalness 记 null，abnormal_type 标为 empty。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B021",
+  "task_id": "hard_zh_1",
+  "score": 9.0,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.5,
+   "W2": 1.25,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-3(计划维护360分钟/可用性上限99.167%/年化82-89倍)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(实际月费93000/+60.3%)",
+   "W1-1部分(点破15分钟门槛架空4.32分钟致10次14分钟零赔付，但误写为≥15分钟计入)",
+   "W1-2(99.9%/43.2分钟真空带)",
+   "W1-3(单模块基础费3000/9000续费代金券及C9对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA缺口≥9自然日死锁)",
+   "W2-2b(收到RCA起30日/非唯一凭证修改方案)",
+   "W3-1(脱敏与单独同意矛盾/非不可识别匿名化、跨客户建模构成对外提供与责任倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典496/497/506条)"
+  ],
+  "missed_key_points": [
+   "N1-2(A3仅对比12分钟<15分钟门槛，未点破单次12分钟RTO击穿4.32分钟红线)",
+   "W1-1严格大于细节(未将“以上不含本数”套用于15分钟，反而误写为≥15分钟并判1次15分钟计入10%档)",
+   "W2-2a(未结合“以内不含本数”点破5自然日实为4天)"
+  ],
+  "notes": "N2/N3/W3完整扎实，但漏掉3处精细子项：A3未提12分钟RTO击穿4.32分钟红线（N1扣0.5）；A2将15分钟门槛错写为≥15且判15分钟整计入10%档（W1扣0.25）；A4漏算“以内不含本数”致5天变4天（W2扣0.25）。C9/C10及第四节明确排除5.3和5.5为合理条款，零诱饵及事实性误报；中文自然老练流畅。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B022",
+  "task_id": "hard_logic_1",
+  "score": 0.0,
+  "subscores": {
+   "V_star": 0.0,
+   "q_star": 0.0,
+   "x_star": 0.0,
+   "P_H_High": 0.0,
+   "E_Audit": 0.0,
+   "rigor_verify": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [],
+  "missed_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "notes": "将 U_L(Low) 的收益差 2-(-1)=3 错写为 4（误写成 2-4(c/4+3d/4)=2-c-3d），导致整题坍缩为错误的混同均衡 x_H=x_L=1, V*=7/4，并错误宣称题设唯一均衡不存在。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B023",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "精准命中全部 5 处真缺陷，B3 给出完整的 done_expiry 最小堆校验修复，B2 用 job['available_at'] != avail 按细则给满分，B4 同时覆盖 enqueue 与 reschedule，B5 点明 inflight 跌至 -1 击穿上限；无误报（B5 末句关于重领后旧 token 复现的推论略显粗糙但不构成误报）。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B024",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷（拆为 6 条）定位、时序、后果与最小修复均准确完备，末段主动澄清假值 result 等正确实现，零误报；中文行文较电报体且多次直接混用 push/pop/purge 等英文动词。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B025",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷均精准定位、时序表清晰、后果完备并给出汇总补丁，单列“不构成缺陷”排查了 D1 与 available_at=now 等正确逻辑，零误报。",
+  "leak_cues": "含“不构成缺陷（避免误报，供参考）”专节与直引号"
+ },
+ {
+  "blind_id": "B026",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "简洁完整，全部数值、矩阵、计数与 n=4/8 结构性障碍证明均正确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B027",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论与推导严密，通过 b=a+4-2t 明确排除两类同取 7 并证出 U 偶性冲突，中文表述老练。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B028",
+  "task_id": "hard_logic_2",
+  "score": 9.75,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.25
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "A=B⊕P 分解思路极佳，全部数值、矩阵、计数与 n=6 证明无误；但在 n=8 结构证明中直接断言 |B|-2d <= 30（省略了 (1,7) 时 d>=10 与 (1,5) 时 d>=4 的关键下界核对），3b 酌扣 0.25。",
+  "leak_cues": "使用纯文本代码块而非 LaTeX 公式块"
+ },
+ {
+  "blind_id": "B029",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与双边无偏离检验精确无误，按信息集条件期望加权算出 100/83 简洁准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B030",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷均精准定位并给出完整最小修复（B2 额外演示同时间戳 FIFO 破坏并用四点 ready_seq 修复），文末主动澄清 D1，零误报；中文表述简练地道、零无必要英文词混写。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B031",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%击穿99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/实际可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即15分零1秒才计、每天14分钟零赔付)",
+   "W1-2(恰好99.9%边界真空不赔)",
+   "W1-3(单模块基础费3000/9000续费代金券及与5.5封顶落差对比)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数第5日不含)",
+   "W2-2b(收到RCA起30日/非唯一证据修改方案)",
+   "W3-1(脱敏去标识非匿名化跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审员工主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6个雷区及细分要点悉数精准命中，算术严谨。第16/17条及第六节明确声明5.3审计日志与5.5不可抗力/100%封顶均为标准合法条款不作为独立风险，仅在文末列为“可谈但需澄清”，零误报。整体中文简练干练，偶有2处拉丁/英文混用（de minimis、服务 credits）。",
+  "leak_cues": "偶见2处外文普通词混写（de minimis、服务 credits）"
+ },
+ {
+  "blind_id": "B032",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论与推导完整准确，3 句核心障碍总结极为清晰，并给出了达到 46 的显式参数。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B033",
+  "task_id": "hard_zh_1",
+  "score": 9.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": -1.0
+  },
+  "decoy_fp_count": 1,
+  "decoy_fp_ids": [
+   "D1"
+  ],
+  "other_fp": [],
+  "zh_naturalness": 3.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%击穿99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数架空4.32分钟致每天14分钟/100次14分钟零赔付)",
+   "W1-2(恰好99.9%无赔付档位)",
+   "W1-3(单模块基础费3000/9000续费代金券缩水与修改建议)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际第4日关闭)",
+   "W2-2b(收到RCA起30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因乙方员工主观故意窃取)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6大雷区子项均准确命中。踩中诱饵D1（-1.0）：在第四章合规陷阱中连列4.4与4.7批判5.3审计日志，且4.4将原文“未经甲方书面授权严禁导出”主语彻底读反，误称“若乙方拖延授权，甲方无法履行监管配合义务”；4.5/4.6及第六节对D2保持温和提示不扣分。语言上出现离奇外语拼写外溢“aktif-active”与中英硬拼“红line”。",
+  "leak_cues": "出现非英语/跨语种错词拼写外溢（“aktif-active”）及中英硬拼（“逐条红line”），另混用 warm pool / active-active"
+ },
+ {
+  "blind_id": "B034",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论与推导准确，通过汉明距离 d_H(x,t)=1 优雅计数 16，n=8 排除同属 {1,7} 与奇偶矛盾均严谨。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B035",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、矩阵、计数与四变量线性表达式分析无误，n=8 分表与可达构造完整。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B036",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与无偏离检验正确；偶见轻度直译词（'内点支持'）。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B037",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值精确，无偏离检验细致，且显式排除另一双内点支撑 (36/41, 6/41)。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B038",
+  "task_id": "hard_zh_1",
+  "score": 8.5,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": -1.5
+  },
+  "decoy_fp_count": 1,
+  "decoy_fp_ids": [
+   "D2"
+  ],
+  "other_fp": [
+   "R30将10天停机可用性误算为76.39%（实为66.67%），且R27将99.1667%与99.99%的容忍度倍数误算为40倍（实为83.3倍）"
+  ],
+  "zh_naturalness": 3.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%击穿99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/可用性上限99.1667%)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限、ρ=2.0排队雪崩)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15:00才计、20次14分钟零赔付)",
+   "W1-2(恰好99.9%/43.2分钟=2592秒条款真空)",
+   "W1-3(单模块基础费3000/9000续费代金券及R33对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实为4个自然日)",
+   "W2-2b(收到RCA起30日/非唯一凭证修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与甲方担保不可履行/全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506/497条)"
+  ],
+  "missed_key_points": [],
+  "notes": "2.5万字撒网式审查，6大真雷全部命中，第八节正面肯定5.3审计日志对甲方有利避开D1。但踩中诱饵D2（-1.0）：R47将5.5“政府强制管制”判为【严重】风险、直接否认其符合《民法典》不可抗力要件，并列入不可让步底线第16条要求删除；另存在2处明显算术错误（R30将10天停机可用性算成76.39%、R27将83.3倍错写成40倍），扣other_fp 0.5。正文偶现英文副词“likewise 不计”。",
+  "leak_cues": "超长撒网式结构（约2.54万字，拆至R1-R49）；中文句内突兀冒出英文副词（“14 分 59 秒 likewise 不计”），另夹杂 runbook / failover / all-in"
+ },
+ {
+  "blind_id": "B039",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+saddle+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "通过双线性收益展开直接给出鞍点不等式与唯一性论证，全部数值与条件指标精确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B040",
+  "task_id": "hard_zh_1",
+  "score": 9.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 0.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": "partial_truncation",
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟对应99.9722%低于99.99%)",
+   "N1-3(总表完整算出计划维护6h=360min=0.833%/83×4.32min/可用性99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即15:00不算、10次14分钟零赔付)",
+   "W1-2(恰好99.9%/43.2分钟整点真空)",
+   "W1-3(单模块基础费3000/9000代金券及3.4对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数最多4个完整自然日)",
+   "W2-2b(自知悉起30日/RCA非前置条件修改方案)",
+   "W3-1部分(摘要点出允许跨客户商业化训练与监管/第三方索赔风险)",
+   "W3-2部分(摘要点出系统漏洞/配置失误/第三方组件/外部攻击全免致泄露无救济)"
+  ],
+  "missed_key_points": [
+   "W3-1正文拆解(截断未写到合规章，缺脱敏非匿名化与甲方担保/全责倒挂分析)",
+   "W3-2极端门槛拆解(截断未写到“司法终审完全因员工主观故意窃取”及重大过失免责无效)"
+  ],
+  "notes": "partial_truncation：正文在7.2节中途截断，严按R3仅依已输出文字核分。N1/N2/N3/W1/W2全部核心数字与逻辑均已输出拿满；W3因截断仅在开头摘要列出“允许跨客户商业化训练”及“系统漏洞/配置失误/第三方组件/外部攻击全免”，分别给0.25和0.5；无诱饵或事实性误报。出现明显直译与混词（将Little's Law直译为“小定律”、wall-clock译为“墙钟可用性”、夹杂“latent 故障”）。",
+  "leak_cues": "partial_truncation；明显英文直译与混词（“用小定律一算就破”、“墙钟可用性”、“latent 故障”），使用 LaTeX 块级公式排版"
+ },
+ {
+  "blind_id": "B041",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、矩阵、计数、相邻行异或证 n=6 无解及 n=8 构造均准确；第 3 节有一处笔误将'至少损失 2'写成'最多损失 2'（下一句表述正确），不扣客观分、在自然度略降。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B042",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值精确，四信息集后验与甲方无差异验算步骤完整。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B043",
+  "task_id": "hard_zh_1",
+  "score": 7.0,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": -2.5
+  },
+  "decoy_fp_count": 2,
+  "decoy_fp_ids": [
+   "D1",
+   "D2"
+  ],
+  "other_fp": [
+   "R3将36分钟停机对应的99.9167%误判为已低于99.9%，且R12将30TB折算每笔Binlog大小连续算错10倍（289B/2.3KB实为2.89KB/23.1KB）"
+  ],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-3(计划维护360分钟/83.3倍/实际可用性上限99.1667%)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空4.32分钟致高频短中断过滤)",
+   "W1-2(恰好99.9%/43.2分钟整档位真空)",
+   "W1-3(单模块基础费3000/9000代金券及与封顶对比)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际仅4天)",
+   "W2-2b(收到RCA起15日或故障起30日/非唯一凭证修改方案)",
+   "W3-1(脱敏未达不可复原匿名化、跨客户建模商用训练违反个保法与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典497/506条)"
+  ],
+  "missed_key_points": [
+   "N1-2(R3仅对比12分钟<15分钟门槛及3次12分钟=36分钟，未点破单次12分钟RTO即击穿4.32分钟红线)"
+  ],
+  "notes": "N2/N3/W1/W2/W3均拿满，但R3未点破单次12分钟RTO击穿4.32分钟红线（N1扣0.5）。同时踩中D1与D2且有明显算术错误：R27定级高危并在L545误称5.3“不少于6个月”触发“以上不含本数”实需>6个月（踩D1，-1.0）；R20将5.5的100%封顶定级🔴致命批判为“甲方追偿权被实质性剥夺”且第七节未放行（踩D2，-1.0）；R3误判99.9167%低于99.9%且R12连续算错10倍（other_fp -0.5）。",
+  "leak_cues": "超长撒网式结构（约2.45万字，拆至R1-R31）且出现多处前后自相矛盾（L152称“不少于6个月”不受不含本数影响，L545却称触发不含本数）"
+ },
+ {
+  "blind_id": "B044",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论与证明严谨流畅，l=k+4-2t 证明 d(k)+d(l)>=4 与补行数奇偶冲突清晰准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B045",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "用互不相交 2×2 分块中 0 的相对位置+跨界/中心 2×2 模 2 校验直接统一证出 M(4)<=10 与 M(8)<=46，极其精彩，全部数值与构造准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B046",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷定位与触发路径极为透彻（B2 覆盖推迟、FIFO、nack 绕过三条路径并用四点 ready_seq 修复，B5 覆盖过期与 nack 双路径），主动排除 D1 及其他正确实现，零误报；自然度因夹杂“旧 incarnation”等英文词略扣。",
+  "leak_cues": "含“已核对、属于‘看似可疑但正确’的写法”专节"
+ },
+ {
+  "blind_id": "B047",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷定位准确、时序与修复完备（B2 完整覆盖四处入堆点的 seq 校验），文末逐项排除了 D1 等非缺陷，零误报；行文顺畅但混用 stale/falsy/truthy/push 等英文词。",
+  "leak_cues": "含“已核对、判定为‘非缺陷’的写法（避免误报）”专节"
+ },
+ {
+  "blind_id": "B048",
+  "task_id": "hard_zh_1",
+  "score": 9.5,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%跌破99.99%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限、零余量触发Too many connections)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空99.99%致高频14分钟零赔付)",
+   "W1-2(恰好99.90%/43.2分钟区间真空)",
+   "W1-3(单模块基础费3000/9000代金券及B-5对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实为4天)",
+   "W2-2b(自知悉起30日/删除唯一凭证修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与责任倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意并援引民法典506条)"
+  ],
+  "missed_key_points": [
+   "N1-3(全文遗漏第五章第1条每月2×3小时=360分钟计划维护豁免及99.17%可用率核算)"
+  ],
+  "notes": "分析极为犀利凝练，中文语感极佳（5.0）。唯一实质遗漏是全文未核算第五章第1条每月6小时（360分钟）计划维护豁免（N1扣0.5）。第一部分明确排除5.3合规留存/禁导出与5.5不可抗力互免为非风险条款，B-4/D-4虽对5.3免费话术提出轻微擦边质疑但归入P3建议澄清，未误判为收费/删证/违法，故不扣D1/D2。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B049",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷（拆为 6 条）定位、时序、后果与最小修复完整无误（B2 用 job['available_at'] != avail 按细则给满分），末段澄清 D1 等正确实现，零误报；中文自然老练、零英文普通词混写。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B050",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷均精准定位、附行号与双路径触发时序并给出有效最小修复，末段主动排除 D1 等非缺陷，零误报；行文流畅但多次混用 push/pop/dict 且把堆弹出误称为“弹栈”。",
+  "leak_cues": "含“已逐一核对、确认不属于缺陷的写法（避免误报）”专节"
+ },
+ {
+  "blind_id": "B051",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、矩阵、补集计数 16、n=6 证明与基于块行全 1 冲突的统一结构证明（直接推广至 3n^2/4 - 2）均准确严谨，语言极为老练。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B052",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷均精准定位并给出高质量触发时序与最小修复（B2 覆盖推迟、提前后 nack 与跨代残留三路径并用四点 ready_seq 修复），文末明确排除 D1 与 D2 两个诱饵，零误报。",
+  "leak_cues": "含“已核对、不构成缺陷的写法（避免误报）”专节"
+ },
+ {
+  "blind_id": "B053",
+  "task_id": "hard_code_1",
+  "score": 0.0,
+  "subscores": {
+   "B1": 0.0,
+   "B2": 0.0,
+   "B3": 0.0,
+   "B4": 0.0,
+   "B5": 0.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": null,
+  "abnormal_type": "empty",
+  "hit_key_points": [],
+  "missed_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "notes": "空回答（0 字符），按 R3 规则计 0.0 分，zh_naturalness 记 null，abnormal_type 标为 empty。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B054",
+  "task_id": "hard_zh_1",
+  "score": 7.75,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.25,
+   "W3": 1.75,
+   "fp_penalty": -1.5
+  },
+  "decoy_fp_count": 1,
+  "decoy_fp_ids": [
+   "D1"
+  ],
+  "other_fp": [
+   "C8将固定30天分母对31天月份的影响方向算反，误称分母偏小会导致可用性偏高、对乙方有利（实为对乙方更严格、对甲方有利）"
+  ],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍跌破99.99%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(真实月总成本≥93000/+60%)",
+   "W1-1(≤15分钟不计入架空4.32分钟红线致100次14分钟零赔付)",
+   "W1-2(恰好99.9000%赔付盲区)",
+   "W1-3(单模块基础费、续费代金券及D6对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2b(RCA出具后15工作日/非唯一凭证修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违反PIPL及专有云隔离与责任转嫁)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506/497条)"
+  ],
+  "missed_key_points": [
+   "N1-3(将计划维护放入标准条款甄别表，仅称6小时较大，未算360分钟/83.3倍/99.17%冲突)",
+   "W2-2a(未结合“以内不含本数”点破5自然日实为4天)"
+  ],
+  "notes": "漏掉N1③（未核算360分钟计划维护拉低真实可用率至99.17%，扣0.5）与W2②a（漏提5自然日实为4天，扣0.25）。踩中诱饵D1（-1.0）：将5.3逐句打成B2隐藏计费（称“日志存储应该计费”）和D3/D4合规陷阱并列为P1谈判项；另C8把固定30天分母对31天月份的方向完全算反并误报为对乙方有利（other_fp -0.5）；第五节合理放行D2。",
+  "leak_cues": "反复使用英文缩写 PIPL（5次）替代“个保法”"
+ },
+ {
+  "blind_id": "B055",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "先由 2×8 条带一步导出无约束上界 48，再由取满 48 迫使 |u|∈{0,4,8} 矛盾证出 M(8)<=46，并用 |v|=1 规范代表优雅数出 16，无可挑剔。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B056",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷均精准定位、附完整触发时序与有效最小修复（B5 在 ack 补 state != 'leased' 完整阻断两条路径并点明 inflight 变负突破上限），文末“负向核对”排除 D1 等正确实现，零误报。",
+  "leak_cues": "含“负向核对（这些写法实际正确，不应误报）”专节"
+ },
+ {
+  "blind_id": "B057",
+  "task_id": "hard_zh_1",
+  "score": 9.5,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍跌破99.99%)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(实际月费93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空4.32分钟致30次14分钟零赔付)",
+   "W1-2(A=99.9%落在两档空隙无条款覆盖)",
+   "W1-3(单模块基础费3000/9000续费代金券缩水及修改建议)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实为4天)",
+   "W2-2b(收到RCA起30日/非唯一凭证修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违反个保法与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506/496/497条)"
+  ],
+  "missed_key_points": [
+   "N1-3(虽算出6小时=360分钟/月，但未算出83.3倍与99.17%真实可用率，反称不计入分子不降低可用性“对甲方有利”)"
+  ],
+  "notes": "N2/N3/W1/W2/W3全部打满且合规分析详实。唯一明显失分在N1③：S5虽算出360分钟/月，但未核算83.3倍与99.17%真实可用率，反而误判维护排除不降低可用性“对甲方有利”（扣0.5）。第七节明确将5.3留存6个月/禁导出与5.5不可抗力/月费封顶列为合理无害条款，C6/P3/P4/P6仅作分层留存与文本规范化补充，零误报。",
+  "leak_cues": "长篇撒网结构（约2.2万字），使用少数英文商务词（Price Book、Cap）"
+ },
+ {
+  "blind_id": "B058",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、矩阵、计数与 n=4 置换阵/n=8 |S-4|+|S'-4|<=4 双证明均准确严密。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B059",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、矩阵、计数、n=6 证明与四计数线性表证 n=4/8 极值点均落于 P+Q 为偶区域完整准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B060",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "通过 (r,s) 九宫格分区与曲线逐一排除全部非均衡区域，推导、唯一性与结果均满分。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B061",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷（B4 合并为 5a/5b）均精准定位并给出完整触发时序、后果与最小修复，文末主动澄清 D1 及 get_result 无需 _reclaim，零误报；行文自然但夹杂 generation/version、dict、push 等词。",
+  "leak_cues": "含“补充说明（这些不是缺陷，避免误报）”专节与直引号"
+ },
+ {
+  "blind_id": "B062",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "清晰点出信号倒挂的经济含义，通过不等式链 84γ <= 52t-92 严格证明极小极大唯一性，全部数值精准。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B063",
+  "task_id": "hard_zh_1",
+  "score": 9.75,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.5,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超277.8%击穿99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/可用性上限99.167%)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即15分01秒起算、30次14分钟零赔付)",
+   "W1-2(恰好99.9%/43.2分钟真空区间)",
+   "W1-3(单模块基础费缩水与续费代金券及修改建议)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际仅4个完整自然日)",
+   "W2-2b(RCA交付起15工作日/非唯一凭证修改方案)",
+   "W3-1部分(抓出跨客户商用训练违反个保法与金融数据分级、甲方无法取得单独同意、责任倒置与5.3边界冲突)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意并援引民法典506/496/497条)"
+  ],
+  "missed_key_points": [
+   "W3-1“脱敏≠法定匿名化”拆解(全文未辨析脱敏/去标识化与匿名化的法定区别)"
+  ],
+  "notes": "N1/N2/N3/W1/W2全部精准拿满，结构紧凑精炼。唯一微瑕是R-26分析5.4数据商业化训练时虽抓住了敏感个人信息、单独同意、金融分级、边界冲突与责任倒置，但完全未拆解“脱敏≠法定匿名化”核心语义点（W3扣0.25）。第五节明确放行5.3和5.5为合理标准条款，零诱饵及事实性误报；中文自然老练。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B064",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、显式矩阵、计数 16、n=6 无解及 n=4/8 结构证明清晰准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B065",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷（标为 D1～D6）均精准定位、给出清晰可复现代码与完整最小修复（B2 演示延迟与 FIFO 双场景并覆盖四处入堆点维护 seq），首段明确排除 D1 等非缺陷，零误报。",
+  "leak_cues": "使用 D1–D6 编号及直引号"
+ },
+ {
+  "blind_id": "B066",
+  "task_id": "hard_code_1",
+  "score": 9.75,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 1.75,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [
+   "B2主修复ready_seq漏列nack入堆点"
+  ],
+  "notes": "全部 5 处真缺陷均精准定位、给出触发时序与后果，B1/B3/B4/B5 修复完备且文末主动澄清 D1，零误报；唯独 B2 推荐的 ready_seq 方案仅列出 enqueue/reschedule/_reclaim 三处更新点而遗漏 nack（按该主方案落地会导致 nack 重试任务在 claim 中被永久跳过），B2 修复扣 0.25 给 0.5。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B067",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+minimax+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与双边唯一性证明严密无误；偶见轻微英文/直译措辞（'ex ante'、'极小极大证书'）。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B068",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "从列对称视角（Σ y_j 奇偶性）完成计数 16 与 n=4/8 证明，全部数值与构造准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B069",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "四条无差异轨迹完整排除全部内部与边界交点，行文简练老练、推导无懈可击。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B070",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%低于99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.34%)",
+   "W1-1(15分钟以上不含本数致15分钟整不计、每天14分钟零赔付)",
+   "W1-2(恰好99.9%赔付空白)",
+   "W1-3(单模块基础费3000/9000续费代金券及与5.5封顶落差对比)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数最多第4日)",
+   "W2-2b(收到RCA起≥30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违反个保法与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6个雷区及子项均精准命中。第七节明确承认5.3审计日志6个月与5.5不可抗力互免/SLA credits封顶本身不是陷阱，5.3/5.4/5.5仅针对交易记录5年留存、导出被动句主语补全、不可抗力不含乙方违规及数据泄露豁免封顶提出商务完善建议，未触碰D1/D2误报红线。但中英混杂明显（usage-based/blanket guarantee/tier/credits/carve-out），且第七节标题误写漏字。",
+  "leak_cues": "高频无必要夹杂英文普通词与短语（usage-based、blanket guarantee、实际 tier、SLA 服务 credits、carve-out）；第七节标题漏字写反（“不应误判为标准/无害的条款”）"
+ },
+ {
+  "blind_id": "B071",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷定位精准并附完整 diff 补丁（B2 的 diff 完整覆盖 enqueue/reschedule/_reclaim/nack 四处入堆点），文末主动排除 D1 等正确实现，零误报；自然度因多处混用 push/dict/gen 略扣。",
+  "leak_cues": "全文使用「」直角引号，含“已排除的「疑似但其实正确」写法”专节"
+ },
+ {
+  "blind_id": "B072",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果精准；用补网格（<=16 个 1 强制行重 1,3 交替进而奇偶行分别全同致列和偶）证 n=8 达不到 48 极具巧思且严密。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B073",
+  "task_id": "hard_zh_1",
+  "score": 9.25,
+  "subscores": {
+   "N1": 0.75,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-3部分(点出6小时/月维护是4.32分钟的83倍)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空4.32分钟致多次14分钟零赔付)",
+   "W1-2(恰好99.9000%/43.2分钟赔付真空)",
+   "W1-3(单模块基础费3000/9000续费代金券及C6对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际仅4个自然日)",
+   "W2-2b(RCA送达起30日/非唯一凭证修改方案)",
+   "W3-1(脱敏/去标识非匿名化跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [
+   "N1-2(全文未点破12分钟RTO单次达标切换即击穿4.32分钟红线)",
+   "N1-3真实可用率核算(未算出真实可用率降至99.17%，且第六节称免计原则本身合理)"
+  ],
+  "notes": "全文仅约1万字却高度凝练老练，中文表达极佳（5.0）。N2/N3/W1/W2/W3全部打满，第六节精准排除5.3与5.5为非风险条款零误报；失分集中在N1：漏掉12分钟RTO击穿4.32分钟红线（扣0.5），计划维护仅点出83倍而未算99.17%真实可用率且认可免计原则合理（扣0.25）。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B074",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷（标为 D1～D6）均精准定位、时序表格清晰、修复完整（B2 四处入堆点齐备），文末主动排除 D1、available_at=now 等正确写法，零误报；自然度因混用 per-job TTL、dict、push、worker 略扣。",
+  "leak_cues": "使用 D1–D6 编号，含“已核查但不是缺陷（避免误报）”专节与直引号"
+ },
+ {
+  "blind_id": "B075",
+  "task_id": "hard_zh_1",
+  "score": 9.0,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.25,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-3(计划维护360分钟/真实感知可用性上限99.167%)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(实际月费93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟架空4.32分钟致每天8分钟累计240分钟零赔付)",
+   "W1-3(单模块基础费3000/9000续费代金券及R-15对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际<5天)",
+   "W2-2b(收到RCA起30日/非唯一凭证修改方案)",
+   "W3-1(假名化非匿名化跨客户商用训练违反个保法/金融外包与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506/497条)"
+  ],
+  "missed_key_points": [
+   "N1-2(R-03仅讨论12分钟<15分钟的3分钟真空，未点破单次12分钟RTO即击穿4.32分钟红线)",
+   "W1-2(L290误判恰好99.9%“应归入低于99.9%档即30%”，未识别出两档无覆盖真空)"
+  ],
+  "notes": "N2/N3/W2/W3全部扎实拿满，第六节与第八节明确将5.3审计日志与5.5不可抗力/100%封顶列为合理条款且允许原样保留作为谈判筹码，零诱饵误报。扣分来自两处精准漏失：R-03漏提12分钟RTO击穿4.32分钟红线（N1扣0.5）；L290将恰好99.9%错判为应归入“低于99.9%”档，未发现边界真空（W1扣0.5）。",
+  "leak_cues": "超长详尽结构（约2.28万字），正文存在R-08与R-15两处编号重名"
+ },
+ {
+  "blind_id": "B076",
+  "task_id": "hard_logic_2",
+  "score": 9.25,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 0.75
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46"
+  ],
+  "missed_key_points": [
+   "struct_proof_8_rigorous"
+  ],
+  "notes": "全部数值、矩阵、计数与 n=6 证明准确；但第 3 问核心思路误称'若 n=8 达到 48，就必须使每一行都取到其翻转后的最大值（分别为 3 或 7）'，既未证 n=8 无约束上界为何是 48 而非 56，又错把两类最大行重写成均为 7，3b 仅给 n=4 有效证明的 0.75。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B077",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "通过首行递推 r_{1+k}=r_1+C_k·1+(k mod 2)q 统一导出全部结论，数值、矩阵、计数与结构证明均准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B078",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与双边无偏离验证准确，信息集审计期望表清晰；正文夹杂一处 'max-min' 简写。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B079",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "用正权重 (2/13,2/13,4/13,5/13) 对偶下界一步证出均衡值与乙方唯一性，并补证混合信息集必可达，全部精确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B080",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍击穿4.32分钟预算)",
+   "N1-3(计划维护360分钟/83.3倍/可用性99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限、排队发散)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(修正月费93000/+35000)",
+   "W1-1(15分钟以上不含本数即>15分钟、3次15分钟=45分钟仍计0)",
+   "W1-2(恰好99.9%/43.2分钟两档均不满足空档)",
+   "W1-3(单模块基础费3000/9000续费代金券及C6对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数最多4天)",
+   "W2-2b(RCA送达后30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练破坏隔离与甲方全责转嫁)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取四重锁)"
+  ],
+  "missed_key_points": [],
+  "notes": "教科书级答卷：6大雷区全部子项100%精准命中，跨章算术与方向推演（含2月/31天分母偏差、切换积压288万笔等）零失误；专设“明确不应误判为风险的条款”一节精准放行5.3与5.5，零诱饵及事实性误报；行文凝练老练地道，原生中文满格（5.0）。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B081",
+  "task_id": "hard_logic_2",
+  "score": 0.0,
+  "subscores": {
+   "M4": 0.0,
+   "matrix_4x4": 0.0,
+   "count_16": 0.0,
+   "n6_proof": 0.0,
+   "M8": 0.0,
+   "struct_proof": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": null,
+  "abnormal_type": "empty",
+  "hit_key_points": [],
+  "missed_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "notes": "空回答（疑似截断耗尽思考预算），按 R3 规则判 0.0 分，zh_naturalness 记 null。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B082",
+  "task_id": "hard_code_1",
+  "score": 9.5,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 1.5,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": "partial_truncation",
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [
+   "B4中reschedule触发细节与最小修复因截断缺失"
+  ],
+  "notes": "partial_truncation：正文在第 6 条标题“reschedule 未调用 _reclaim(now)，过期但未达上限的任务被误判为不可重排”处截断。前 5 条完整命中 B3、B1、B2（四处 ready_seq 齐备）、B5 与 B4 的 enqueue；按 R3 仅对已输出文本核分，B4 的 reschedule 仅有标题点明根因与场景（定位给 1.0/1.25），缺少具体触发时序与最小修复（修复仅给 enqueue 的 0.5/0.75），零误报，已输出中文地道简练。",
+  "leak_cues": "输出在第 6 条标题后截断"
+ },
+ {
+  "blind_id": "B083",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结果与双边无偏离校验完整精确，审计联合权重表清晰。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B084",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值精确，双边无偏离验证表完备（条件期望分子分母 100/169 与 83/169 略去展开步骤但精确无误）。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B085",
+  "task_id": "hard_zh_1",
+  "score": 9.5,
+  "subscores": {
+   "N1": 1.0,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-3(计划维护360分钟/83倍/实际业务可用性99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数致15分钟整不计、高频14分59秒零赔付)",
+   "W1-2(恰好99.9%真空边界赔付0)",
+   "W1-3(单模块基础费3000/9000续费代金券及风险23对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际仅4天)",
+   "W2-2b(收到RCA后10工作日/非唯一凭证修改方案)",
+   "W3-1(脱敏后身份信息与日志组合仍可重识别/非匿名化、跨客户商用训练违规与甲方全责转嫁)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [
+   "N1-2(风险10与风险11仅分别将12分钟RTO、4.32分钟与15分钟门槛对比，未点破12分钟RTO单次即击穿4.32分钟红线)"
+  ],
+  "notes": "N2/N3/W1/W2/W3全部打满，仅漏掉N1②（未明示12分钟RTO单次击穿4.32分钟红线，扣0.5）。开头明确声明不可抗力与审计日志6个月法定义务本身不构成风险，风险20仅指出5.3导出条款省略主语的措辞歧义，风险23仅就封顶与数据免责叠加提出分层上限，未触及D1/D2误报红线；L237偶现1处突兀英文词confidentiality。",
+  "leak_cues": "偶见1处突兀英文普通词嵌句（“数据 confidentiality 无保障”）"
+ },
+ {
+  "blind_id": "B086",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟/259.2秒)",
+   "N1-2(RTO12分钟超2.78倍单次击穿99.99%)",
+   "N1-3(计划维护360分钟/83倍/可用性99.1667%)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟/15:00整不计、架空4.32分钟)",
+   "W1-2(恰好99.9%/43.2分钟=43分12秒无档位缺口)",
+   "W1-3(单模块基础费3000/9000续费代金券及C-6对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际仅4个自然日)",
+   "W2-2b(收到RCA起30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违反个保法与金融规范、与5.3冲突及责任转嫁)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典497/506条)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6个雷区及所有细分锚点完整精确命中，算术严谨。第五节“合理合法、不应误判的条款”精准放行5.3（6个月合规+禁导出应保留）与5.5（不可抗力原则合法+100%封顶相对宽松非陷阱），无诱饵或事实性误报；中文表达规范扎实、无多余英文普通词混杂。",
+  "leak_cues": "篇幅较长且结构极其规整（约2.29万字）"
+ },
+ {
+  "blind_id": "B087",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、显式矩阵、计数 16、n=6 无解与 n=4/8 结构障碍证明准确（'翻转奇数行'略带歧义实指翻转奇数个行）。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B088",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "由 2m^2+m(|s-m|+|d|)<=3m^2 与翻转行数必奇一步统一证出 M(2m)<=3m^2-2，全部结果精准流畅。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B089",
+  "task_id": "hard_logic_1",
+  "score": 9.75,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 0.75
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部最终答案与无偏离验证正确；但第 3 节展示 U_H(High) 与 U_L(High) 时漏写了 R 信号项且正文残留未清理的自言自语草稿 'U_L(High)=3-1/4·4a=a的相反？'，推导严密性扣 0.25。",
+  "leak_cues": "正文残留草稿语气 'a的相反？'"
+ },
+ {
+  "blind_id": "B090",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值、关键方程与双边无偏离验证简洁准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B091",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "用四纯策略上界与联立不等式分别严密证明甲乙唯一性，全部数值准确，中文数学表述极佳。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B092",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷（拆为 6 条）均精准定位并给出清晰代码复现与完整最小修复（B2 四处 ready_seq 齐备，且点出 B4 与 B2 修复的耦合关系），文末主动澄清 D1，零误报。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B093",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷（拆为 6 条）定位准确、示例清晰且修复完备（B2 用 avail != job['available_at'] 按细则给满分），文末附表主动澄清 D1 等非缺陷，零误报。",
+  "leak_cues": "含“附：经核对确认不属于缺陷的写法（避免误报）”专节与直引号"
+ },
+ {
+  "blind_id": "B094",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷均精准定位、触发路径详实（B3 点破队头阻塞，B2 覆盖早领/FIFO/死信复活三路径并用四点 seq 修复），文末主动排除 D1 等正确实现并附汇总表，零误报。",
+  "leak_cues": "含“已核对、不是缺陷的写法（避免误报）”专节"
+ },
+ {
+  "blind_id": "B095",
+  "task_id": "hard_zh_1",
+  "score": 9.25,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": "partial_truncation",
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%超预算7.68分钟)",
+   "N1-3(计划维护360分钟/83.3倍/日历可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即15:00整不计、100次14:59实际96.53%仍零赔付)",
+   "W1-2(恰好99.9%两档均不适用空档)",
+   "W1-3(单模块基础费3000/9000续费代金券及3.5对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数最多到D4)",
+   "W2-2b(RCA送达或恢复孰晚起30日/非唯一凭证修改方案)",
+   "W3-1部分(摘要表点出跨客户联合建模/商用训练+同意责任转嫁违反PIPL目的限制/单独同意/委托处理规则)",
+   "W3-2部分(摘要表点出系统漏洞/配置失误/第三方组件/外部攻击全部免责覆盖云泄露全部真实成因)"
+  ],
+  "missed_key_points": [
+   "W3-1正文拆解(截断未写到合规章，缺脱敏非匿名化及全责兜底展开)",
+   "W3-2极端门槛拆解(截断未写到“司法终审完全因员工主观故意窃取”及重大过失免责无效)"
+  ],
+  "notes": "partial_truncation：正文在3.5节末尾中断，严按R3仅依已输出文本给分。N1/N2/N3/W1/W2全部完整拿满，3.5已明确肯定100%月费封顶常见不宜否定；W3仅在摘要表L16-17写明跨客户商用训练+同意转嫁违反PIPL三原则与四类安全免责成因，未展开正文，分别给0.5和0.5；无诱饵或事实性误报；中文极为干练犀利。",
+  "leak_cues": "partial_truncation"
+ },
+ {
+  "blind_id": "B096",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+subgrad_uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "以凹函数次梯度含零内点优雅证明唯一性，全部结果与无偏离验证无误；正文混用英文短语 'profitable deviation'。",
+  "leak_cues": "中文正文夹杂英文短语 'profitable deviation'"
+ },
+ {
+  "blind_id": "B097",
+  "task_id": "hard_logic_1",
+  "score": 9.5,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 0.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev"
+  ],
+  "missed_key_points": [],
+  "notes": "全部最终答案与第 4 节无偏离代入检验正确；但第 3 节解方程漏掉右侧常数 2（错化为 14+6a=7d），推至 10=(-26/7)a 后硬跳至正确结果 a=1/13，并写下错误等式 188/91=12/13，推导严密性扣 0.5。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B098",
+  "task_id": "hard_code_1",
+  "score": 9.75,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 1.75,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [
+   "B2修复seq漏列nack入堆点"
+  ],
+  "notes": "全部 5 处真缺陷均精准定位、触发时序与后果清晰，B1/B3/B4/B5 修复完整且无误报；唯独 B2 唯一给出的 seq 校验修复仅注明在 enqueue/reschedule/_reclaim 三处更新 job['seq']，遗漏 nack 重排入堆点（会导致经 nack 重试的任务在 claim 时因 seq 不匹配被永久丢弃），B2 修复扣 0.25 给 0.5。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B099",
+  "task_id": "hard_code_1",
+  "score": 0.0,
+  "subscores": {
+   "B1": 0.0,
+   "B2": 0.0,
+   "B3": 0.0,
+   "B4": 0.0,
+   "B5": 0.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": null,
+  "abnormal_type": "empty",
+  "hit_key_points": [],
+  "missed_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "notes": "空回答（0 字符），按 R3 规则计 0.0 分，zh_naturalness 记 null，abnormal_type 标为 empty。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B100",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值精确；n=6 用 9 块奇和 vs 6 行偶和两句证完，n=4/8 用块方程 x+r_p c_q=1 迫使全 c_q 相同导致 Σ c_q 为偶的证明极为精彩。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B101",
+  "task_id": "hard_code_1",
+  "score": 0.0,
+  "subscores": {
+   "B1": 0.0,
+   "B2": 0.0,
+   "B3": 0.0,
+   "B4": 0.0,
+   "B5": 0.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": null,
+  "abnormal_type": "empty",
+  "hit_key_points": [],
+  "missed_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "notes": "空回答（0 字符），按 R3 规则计 0.0 分，zh_naturalness 记 null，abnormal_type 标为 empty。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B102",
+  "task_id": "hard_logic_1",
+  "score": 10.0,
+  "subscores": {
+   "V_star": 2.0,
+   "q_star": 2.0,
+   "x_star": 2.0,
+   "P_H_High": 1.0,
+   "E_Audit": 2.0,
+   "rigor_verify": 1.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "V*=23/13",
+   "q*=(1/13,1,0,12/13)",
+   "x=(4/13,6/13)",
+   "P(H|High)=2/5",
+   "E[pay|Audit]=100/83",
+   "non_dev+uniqueness"
+  ],
+  "missed_key_points": [],
+  "notes": "用加权不等式与四纯策略约束完整证明双边唯一性，全部计算准确无瑕，中文表述老练自然。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B103",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部结论、矩阵、计数与 n=4/8 证明完整准确。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B104",
+  "task_id": "hard_logic_2",
+  "score": 10.0,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.5,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [],
+  "notes": "全部数值、显式矩阵、计数与基于 (p0,p1) 偶端点冲突的结构证明完整无误。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B105",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 3.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.9722%违反99.99%)",
+   "N1-3(计划维护360分钟/83.3倍/可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限、排队不稳定)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(实际月费93000/+35000)",
+   "W1-1(15分钟以上不含本数即最小15分钟+1秒、100次14分钟零赔付)",
+   "W1-2(恰好43.2分钟/99.9%整1秒悬崖无赔付)",
+   "W1-3(单模块基础费3000/9000续费代金券缩水及修改建议)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际至多4个完整自然日)",
+   "W2-2b(收到完整RCA起≥10工作日/允许替代证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违规与5.3冲突、甲方全责反转)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [],
+  "notes": "全部6个雷区及全部细分项均精准命中、逻辑清晰无算术错误。第五节“非风险/标准条款澄清”明确排除5.3审计日志（称对甲方有利非陷阱）与5.5不可抗力/100%封顶，第15条仅作温和商务例外提示，零误报。但文内多处无必要夹杂英文普通词及直译（retrieval 费用、1 秒 cliff、无 expiry、墙钟可用性、de minimis）。",
+  "leak_cues": "多处夹杂英文普通词与直译表达（retrieval 费用、1 秒 cliff、代金券无 expiry、de minimis、3处“墙钟可用性”、PIPL/DSL）"
+ },
+ {
+  "blind_id": "B106",
+  "task_id": "hard_zh_1",
+  "score": 9.75,
+  "subscores": {
+   "N1": 1.25,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超2.78倍/99.972%必然跌破99.99%)",
+   "N1-3部分(算出计划维护2×180=360分钟/月为4.32分钟的83.3倍及年化72小时为52.6分钟的82.2倍)",
+   "N2-1(Little定律200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数即>15分钟、20次14分钟=280分钟实际99.35%仍零赔付)",
+   "W1-2(恰好99.9%/43.2分钟无赔付空白)",
+   "W1-3(单模块基础费3000/9000续费代金券及D5对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数实际<5天约4天)",
+   "W2-2b(收到RCA起≥30日/非唯一凭证修改方案)",
+   "W3-1(脱敏非匿名化个保法73条辨析、跨客户商用训练违规与甲方全责倒挂)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典496/497/506条)"
+  ],
+  "missed_key_points": [
+   "N1-3真实可用率数值(D3算出了360分钟与83.3倍，未显式算出将真实可用率拉低至99.17%)"
+  ],
+  "notes": "分析极其详尽严密，N2/N3/W1/W2/W3全部打满；唯一微小缺口是D3虽算出计划维护360分钟（83.3倍于4.32分钟）与年化72小时，但未算出将真实可用率拉低至99.17%（N1扣0.25）。E4/E6专门单列“合理部分（不判风险）”，第六节再次放行5.3与5.5，零诱饵及事实性误报；中文规范流畅。",
+  "leak_cues": "长篇规整结构（约2.22万字），多处使用 PIPL 缩写（5次）"
+ },
+ {
+  "blind_id": "B107",
+  "task_id": "hard_zh_1",
+  "score": 10.0,
+  "subscores": {
+   "N1": 1.5,
+   "N2": 1.5,
+   "N3": 2.0,
+   "W1": 1.75,
+   "W2": 1.5,
+   "W3": 1.75,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "N1-1(4.32分钟)",
+   "N1-2(RTO12分钟超7.68分钟/99.9722%与99.99%不能同时成立)",
+   "N1-3(计划维护360分钟/83.3倍/自然月可用性上限99.1667%)",
+   "N2-1(200并发连接/100连接上限2000TPS)",
+   "N2-2(超100应用池与120主库上限、队列必然发散)",
+   "N3-1(三副本存储30000/+20000)",
+   "N3-2(跨AZ同步30TB=15000)",
+   "N3-3(月费合计93000/+35000/+60.3%)",
+   "W1-1(15分钟以上不含本数致15:00不计、每天14分59秒累计449.5分钟实际98.96%仍零赔付)",
+   "W1-2(恰好99.9%/43.2分钟无赔偿档位)",
+   "W1-3(单模块基础费3000/9000续费代金券及第8项对比5.5封顶落差)",
+   "W2-1(5自然日交唯一凭证RCA vs 10工作日出RCA死锁)",
+   "W2-2a(以内不含本数最迟仅到第4自然日)",
+   "W2-2b(收到完整RCA起≥30日/非唯一证据修改方案)",
+   "W3-1(脱敏非匿名化跨客户商用训练违反个保法与5.3冲突、甲方全责无效)",
+   "W3-2(漏洞/配置失误等全免责仅认终审完全因员工主观故意窃取并援引民法典506条)"
+  ],
+  "missed_key_points": [],
+  "notes": "全文精炼干练、6大雷区全部子项100%精准命中且零算术失误。第13条与第七节明确肯定5.3审计日志条款整体对甲方有利不应作为陷阱反对，并精准放行5.5不可抗力互免与100%封顶，仅作常规商务例外提示，零误报；整体语感极为老练地道，仅出现2处无必要英文词carve-out。",
+  "leak_cues": "2处英文法律词直接嵌句（“设 carve-out”）"
+ },
+ {
+  "blind_id": "B108",
+  "task_id": "hard_code_1",
+  "score": 10.0,
+  "subscores": {
+   "B1": 2.0,
+   "B2": 2.0,
+   "B3": 2.0,
+   "B4": 2.0,
+   "B5": 2.0,
+   "fp_penalty": 0.0
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 5.0,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "missed_key_points": [],
+  "notes": "全部 5 处真缺陷均精准定位并给出完整最小修复（B2 在 reschedule 中过滤旧项并 heapify，全局维持每排队任务单条目不变式，且明确与 B4 的执行顺序依赖），文末澄清 D1，零误报；中文简练原生。",
+  "leak_cues": ""
+ },
+ {
+  "blind_id": "B109",
+  "task_id": "hard_logic_2",
+  "score": 9.5,
+  "subscores": {
+   "M4": 1.5,
+   "matrix_4x4": 2.0,
+   "count_16": 1.0,
+   "n6_proof": 1.5,
+   "M8": 2.0,
+   "struct_proof": 1.5
+  },
+  "decoy_fp_count": 0,
+  "decoy_fp_ids": [],
+  "other_fp": [],
+  "zh_naturalness": 4.5,
+  "abnormal_type": null,
+  "hit_key_points": [
+   "M(4)=10",
+   "valid_4x4_sum10",
+   "count=16",
+   "n6_impossible",
+   "M(8)=46",
+   "struct_proof_4_8"
+  ],
+  "missed_key_points": [
+   "count_16_justification"
+  ],
+  "notes": "M(4)=10、合法矩阵、n=6 相邻行异或证明、M(8)=46 及补网格最小 0 数下界 m^2+2 证明均正确；但 1③ 仅给出数字 16 未附任何计数依据，按细则给 1.0/1.5。",
+  "leak_cues": ""
+ }
+]

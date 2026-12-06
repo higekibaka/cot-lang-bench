@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets & local environment
+.env
+.env.*
+*.key
+*.pem
+*credentials*.yaml
+*credentials*.json
+
+# Large local raw run outputs (generated when re-running live API benchmarks)
+results/
+raw_runs.jsonl
+pilot_runs.jsonl
+blinded_outputs.json
+blinded_thinking.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

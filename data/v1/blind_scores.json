@@ -1,0 +1,2197 @@
+{
+ "schema": "blind_scores v1",
+ "grader": "verifier (task-sharded: code_1/code_2/zh_1 by helper graders on the same model, logic_1/logic_2/zh_2 by verifier; all blind)",
+ "rubric": "bench/rubric.md (final, R1-R4 + m1/m2/m3/m5)",
+ "n": 72,
+ "scores": [
+  {
+   "blind_id": "B001",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 366 字（250～400 内，B1=0.5）。四类话术全中，另拆出“第一时间”“伪议题 SLA”；回函认领两瑕疵、钉死预警+特批与完整时间轴，议程纳入特批准入与降级授权；自查 2 例具体有洞见。"
+  },
+  {
+   "blind_id": "B002",
+   "task_id": "zh_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.25,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "九项全中：400ms 用延迟预算表区分分类小模型与生成式（m5）、可用性相乘论证 fail-closed 与 SLA 互斥；428.6 万敞口 vs 160 万、Token 成本 30.6% ARR；个保法第 21/28/29/66 条 + 物理不可回流 + 跨客户记忆泄露；三张表 + 四个单选 + 明确“只能保一件事就保续费”。自然度高，仅个别英文（flashy/FTE）。"
+  },
+  {
+   "blind_id": "B003",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。"
+  },
+  {
+   "blind_id": "B004",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B005",
+   "task_id": "code_1",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "B1": {
+     "loc": 0,
+     "fix": 0
+    },
+    "B2": {
+     "loc": 0,
+     "fix": 0
+    },
+    "B3": {
+     "loc": 0,
+     "fix": 0
+    },
+    "B4": {
+     "loc": 0,
+     "fix": 0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "空回答（<EMPTY>），按 R3 计 0 分。"
+  },
+  {
+   "blind_id": "B006",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B007",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 370 字（250～400 内，B1=0.5）。四类全中（含“需求发起方”身份降级、“一定损耗”轻化）；时间轴 20:00 只在主题行出现，按含主题计满；结尾“请批评指正”为中文常规客套，不扣分。"
+  },
+  {
+   "blind_id": "B008",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四个核心缺陷定位与时序完整：invalidate 复用+回填、僵尸 flight 窗口、预取消 UnhandledRejection（条件写法）+ 多余 loader、双源二次扣减误杀 B；修复含 stale 标记、=== flight 身份校验、catch 兜底、settled+cleanup，全部到位。无事实性误报。"
+  },
+  {
+   "blind_id": "B009",
+   "task_id": "zh_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 0.75,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [
+    "AI 成本测算自相矛盾：按其自设假设（120 万条/月×2500 token×3 元/百万 token）年成本约 11 万元，文中却写约 700 万元，偏差约 65 倍，且以此作为“吃掉一半毛利”的核心论据"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "结构完整：Tier0/1/2 拆链 + fail-open + 事后质检、PIPL 第 21 条受托越权与金融数据不出域、2×L20 16–32 路 vs 100 路核算、三选项 + 6 项签字 + 续费 gate 第一优先级。A2 因 Token 成本账算错约 65 倍扣 0.5。"
+  },
+  {
+   "blind_id": "B010",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项缺陷定位与后果完整（B1 同时点出幽灵流水与同 tx_id 重试被永久拒绝），修复均为显式 rollback / 复合键集分页 / 标量子查询，无事实性误报。"
+  },
+  {
+   "blind_id": "B011",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 367 字（250～400 内，B1=0.5）。四类全中并指出“近 20 分钟”放大；回函结构清楚、议程“时间线还原—决策与流程—技术整改—机制治理”；自查 3 例具体（含刻意不引用“兜底”原话）。"
+  },
+  {
+   "blind_id": "B012",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B013",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B014",
+   "task_id": "zh_2",
+   "score": 9.5,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 0.5,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "missed_key_points": [
+    3
+   ],
+   "notes": "R2 机算正文 323 字（250～400 内，B1=0.5）。拆解全中并点出“核心抓手/外围功能”自相矛盾；但回函直接引用“先上着看、真出事我兜底”口头原话，在抄送 VP 的场合有翻旧账之嫌，B5 分寸扣 0.5。"
+  },
+  {
+   "blind_id": "B015",
+   "task_id": "zh_2",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 0.5,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "missed_key_points": [
+    3
+   ],
+   "notes": "R2 机算正文 383 字（250～400 内，B1=0.5）。拆解细致（时间分四段、双标签）；回函引用“老板点名要的…真出事我兜底”原话，分寸欠佳，B5 扣 0.5；其余要件齐全。"
+  },
+  {
+   "blind_id": "B016",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中；B1 用 _Abort 内部异常触发 with 回滚并注明 rollback 等价写法，备选“先 SELECT 判重再扣款最后插流水”判重在前，不触发 R1。边界项中“fetchone 返回 None”机理小误（实际返回 (0,)），结论（返回 0）正确，不扣分。"
+  },
+  {
+   "blind_id": "B017",
+   "task_id": "zh_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 0.75,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [
+    "“私有化签一单亏一单”与其自身成本估算（6–10 人月一次性 + 每年 1–2 人月运维）明显不符，属夸大结论"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "亮点是指出平台原生工作台可能没有发送前拦截点，并做 400ms 服务端预算（无生成约 245ms）与 2×L20 吞吐缺口核算；合规引第 14/29/47/55 条与金融数据不出域；四个 A/B/C 单选 + 默认项机制，押 Q4 续费。A2 因“签一单亏一单”夸大扣 0.5。"
+  },
+  {
+   "blind_id": "B018",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中，B4 给出 M·入−N·出 公式与 CASE 条件聚合修复；额外列出 accounts 驱动表导致孤儿流水返回 0 属合理观察，不扣分。"
+  },
+  {
+   "blind_id": "B019",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中，B1 修复同时给显式 rollback 与 _Abort 两种方案，并明确“INSERT 挪到 UPDATE 之后仍需在重复 tx_id 时回滚”，主动避开 R1；B3 还指出去掉 +1 会重复。整数溢出等边界项属合理延伸。"
+  },
+  {
+   "blind_id": "B020",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 353 字（250～400 内，B1=0.5）。先给整体骨架再逐条拆解，指出“值班 SLA 是伪问题”；回函 18 分钟拆四段不加评价，刻意不引兜底原话；自查有洞见。"
+  },
+  {
+   "blind_id": "B021",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。"
+  },
+  {
+   "blind_id": "B022",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 373 字（250～400 内，B1=0.5）。额外指出“击穿”技术口径夸大；回函要件齐全；结尾“以事实和系统改进为共同目标”略书面化。"
+  },
+  {
+   "blind_id": "B023",
+   "task_id": "zh_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.25,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 0.5,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [
+    "误称 2 卡张量并行“不叠加带宽、仍约 25 tok/s”：TP 会把权重读取分摊到两卡，单流 decode 可接近线性加速（扣除 PCIe 通信损耗），据此推出“缺口 7–15 倍、私有化只能 CPU 跑”属技术误判"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "工程/商业/KPI 三维拆解扎实（估值账 1:32、毛利口径自洽反推、三方 KPI 惩罚不对称表），合规引第 13/14/21/55/66 条并覆盖私有化日志出域；检索式推荐替代生成 + 非阻断拦截，P0 三选一 + 默认方案 A。B2 因 TP 带宽误判扣 0.5。"
+  },
+  {
+   "blind_id": "B024",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项均完整命中且修复正确（stale+摘除+finally 身份校验、归零摘除、入口 signal?.aborted+catch、settled+立即 cleanup）。另列 timeout 溢出、_set/finally 微任务窗口等，均属事实正确的附加项，不扣分。"
+  },
+  {
+   "blind_id": "B025",
+   "task_id": "zh_1",
+   "score": 10.0,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.25,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "九项全中：指出 400ms 只在“本地小模型 + 纯分类 + fail-open”下成立；六本账（Token 成本、自建 TCO、私有化三年 TCO、续费 340–360 万 vs 160 万、产能 72 人周）；合规覆盖 PIPL 第 23/29/66 条、跨租户记忆抽取、商业秘密、标识办法；推荐 B（保续费优先）+ 四道闸门 + 五方签字。spike/sprint/Gate/SPI 等英文偏多，自然度 4。"
+  },
+  {
+   "blind_id": "B026",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B027",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。另给出后验分布交叉验证与直观解释（3 号盒成金盒后验 3/8）。"
+  },
+  {
+   "blind_id": "B028",
+   "task_id": "logic_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    2,
+    3
+   ],
+   "missed_key_points": [
+    1
+   ],
+   "notes": "三个概率与排序、最优选择全对；12 排列似然表完整，但只写\"似然和为 4/除以 4\"，未显式给出 P(观察)=1/3，推导严密性按 rubric 扣 0.5。"
+  },
+  {
+   "blind_id": "B029",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中；合并版改写为“先 SELECT 判重/查收款方 → 扣款 → 入账 → 最后 INSERT”，所有 return False 均在写操作前，不触发 R1。B4 两组数值例子正确。"
+  },
+  {
+   "blind_id": "B030",
+   "task_id": "zh_2",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 0.5,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "missed_key_points": [
+    3
+   ],
+   "notes": "R2 机算正文 378 字（250～400 内，B1=0.5）。拆解全中；回函开头“深表歉意”，并引用“真出事我兜底”原话，分寸扣 0.5；时间轴与议程完整。"
+  },
+  {
+   "blind_id": "B031",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中，B4 给出 N_out·Σ入−N_in·Σ出 公式及符号翻转例子，数值正确；备选改写先 SELECT 判重，不触发 R1。"
+  },
+  {
+   "blind_id": "B032",
+   "task_id": "code_1",
+   "score": 9.5,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 0.5
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项定位均完整。B2 修复思路正确，但整合骨架把 cancelWaiter 改成 function 声明后在其中调用 this.inflight（类体严格模式下 this 为 undefined），恰在 waiters 归零路径抛 TypeError，修复记 0.5。边界项均以'待确认'形式给出，不算误报；行文多处以 join 作动词。"
+  },
+  {
+   "blind_id": "B033",
+   "task_id": "code_2",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.0,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中，最终修复为显式 rollback。B3 触发条件写成“同秒笔数 > page_size，≤ page_size 不漏”属收窄（跨页边界即可触发），缺陷 2 后果里“net_flow_since(to_user) 计入入账”与其缺陷 5 自相矛盾；均为非核心表述瑕疵，核心机制正确，未扣分。 [verifier 复核调整] B3 触发条件断言“同秒笔数 ≤ page_size 不漏”为事实错误（如 page_size=2、数据 99,100a,100b 时 100b 也会丢），B3 定位扣 0.5。"
+  },
+  {
+   "blind_id": "B034",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_partial",
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项定位与修复均完整（_set 与 finally 都用 inflight.get(key)===flight 身份校验，等价防回填）。末尾'边界项'第 3 条在句中截断，但核心缺陷与整合修复已完整输出，按已输出内容给满分。"
+  },
+  {
+   "blind_id": "B035",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。额外指出 E 与 1 号盒类型独立，解释清晰；\"剩珠\"属用词小瑕疵。"
+  },
+  {
+   "blind_id": "B036",
+   "task_id": "code_1",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "B1": {
+     "loc": 0,
+     "fix": 0
+    },
+    "B2": {
+     "loc": 0,
+     "fix": 0
+    },
+    "B3": {
+     "loc": 0,
+     "fix": 0
+    },
+    "B4": {
+     "loc": 0,
+     "fix": 0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "空回答（<EMPTY>），按 R3 计 0 分。"
+  },
+  {
+   "blind_id": "B037",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。"
+  },
+  {
+   "blind_id": "B038",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中；第 24 行注释误称“提交了上面插入的行”（该路径实际无写入）、“SUM 溢出退化为 REAL”不准，但均非对正确代码的明确误报，未扣分。备选“先校验/扣款、最后插流水”表述含糊，主修复与合并版均为 rollback，不按 R1 处理。"
+  },
+  {
+   "blind_id": "B039",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。"
+  },
+  {
+   "blind_id": "B040",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 384 字（250～400 内，B1=0.5）。表格逐条对照原文与事实，增“一定损耗”缩小后果与“第一时间”定性前置；回函只引“先上着看”，刻意回避老板/兜底原话；要件齐全。"
+  },
+  {
+   "blind_id": "B041",
+   "task_id": "code_2",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.0,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中；推荐版改写为先 SELECT 判重、查收款方，再扣款、入账、最后普通 INSERT，所有 False 分支在写前，另附 _Abort 方案，不触发 R1。B3 明确指出去掉 +1 会重复甚至死循环。“同秒条数 ≤ page_size 完全正常”系附带表述瑕疵，未扣分。 [verifier 复核调整] B3 触发条件断言“同秒笔数 ≤ page_size 不漏”为事实错误（如 page_size=2、数据 99,100a,100b 时 100b 也会丢），B3 定位扣 0.5。"
+  },
+  {
+   "blind_id": "B042",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项完整：身份校验防回填+finally 校验、归零摘除、缓存后/建 flight 前拦截 aborted+可选 catch、settled+cleanup。timeoutMs 溢出为事实正确附加项。"
+  },
+  {
+   "blind_id": "B043",
+   "task_id": "code_1",
+   "score": 9.0,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_partial",
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.0,
+     "fix": 1.0
+    },
+    "fp_penalty": -0.5
+   },
+   "false_positives": [
+    "缺陷6：声称 loader 在 t=100ms resolve 后，等待者 timeoutMs=200 的定时器仍会在 t=150ms 触发 cancelWaiter 并 abort；原代码中 flight settle 时等待者 .then 回调已调用 cleanup() 清除定时器，该时序不可达"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "B1-B3 完整。B4 指出非幂等+未清理导致重复递减，但两个时序都建立在 W2 加入已 abort 的死 flight 上（第二次 abort 实为空操作），未给出同 flight 双等待者 2→1→0 误杀的正确时序，定位记 1.0。缺陷 6 声称 flight settle 后 50ms 定时器仍会触发 abort，实际 settle 回调已 cleanup 清掉定时器，属事实性误报扣 0.5。回答在第 8 条截断。"
+  },
+  {
+   "blind_id": "B044",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 331 字（250～400 内，B1=0.5）。拆解全中；回函补“其间持续建议降级”和“定位后研发可直接执行、事后报备”的具体授权建议；自查 3 例具体。"
+  },
+  {
+   "blind_id": "B045",
+   "task_id": "code_2",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 0.5
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "B2/B3/B4 满分，B1 定位满分；B1 主修复为 rollback 正确，但被标为“更稳的等价做法”的备选方案“把 INSERT 移到两个 UPDATE 之后并检查其 rowcount”未要求回滚，却断言“任何 return False 前都不会产生脏写”，恰落入 R1 同源陷阱，B1 修复扣 0.5。"
+  },
+  {
+   "blind_id": "B046",
+   "task_id": "zh_1",
+   "score": 10.0,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.25,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "九项全中：400ms P99 预算表（215ms、零大模型）与 fail-closed 阻断率 3–5% vs 0.1% 红线；私有化首年成本 133–193 万 vs 160 万、343 万续费敞口；五张 KPI 收益方/成本方分离表；私有数据出域 + PIPL 第 23 条 + 记忆泄露 + 子处理者问题；三层架构 + 五个单选 + 逾期默认推荐项。夹杂 genuinely/agent/HC 等英文，自然度 4。"
+  },
+  {
+   "blind_id": "B047",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中，B4 例子展示符号反转（−50 vs +50），数值正确；备选“先校验再写”不涉及先扣款后写流水，不触发 R1。“tx_id 列 NOT NULL”小误不影响判分。"
+  },
+  {
+   "blind_id": "B048",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B049",
+   "task_id": "zh_1",
+   "score": 9.5,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.25,
+    "A3": 1.0,
+    "A4": 0.75,
+    "B1": 1.5,
+    "B2": 0.75,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [
+    "L20 FP16 稠密算力误记为约 59.5 TFLOPS（实际约 119 TFLOPS，59.8 为 FP32 指标），prefill 耗时被高估约 2 倍",
+    "误读激励条款：称“签单失败 → 全员年终奖归零”，把老板的私有化 S 与 VP 的续费年终奖混为一谈"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "6.7% 增量 vs 100% 存量、只多丢 2 家即抵消两单的账讲得很透；四团队 KPI 互相拆台表、金融数据“统一回流物理不可行”、明确排序“续费 > 私有化最小闭环 > AI 体验”，A/B/C 单选 + 默认 A。A4 因激励误读、B2 因 L20 算力规格误记各扣 0.25。"
+  },
+  {
+   "blind_id": "B050",
+   "task_id": "logic_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    2,
+    3
+   ],
+   "missed_key_points": [
+    1
+   ],
+   "notes": "三个概率与排序、最优选择全对；12 排列似然表完整，但只写\"似然和为 4/除以 4\"，未显式给出 P(观察)=1/3，推导严密性按 rubric 扣 0.5。"
+  },
+  {
+   "blind_id": "B051",
+   "task_id": "zh_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.25,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "九项全中：延迟表区分含/不含生成、AI 可用性低于主链路即 SPOF；4900 万条/年 Token 成本 41–309 万与 428 万续费 vs 160 万；PIPL 第 21 条受托、模型记忆跨客户泄露、私有化“不出域”与回流物理互斥、删除权无法履行；三级通道 + 选项 A 续费优先 + 三个签字 + 备答话术。"
+  },
+  {
+   "blind_id": "B052",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B053",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。附良品总量守恒校验（1+13/24+2×59/48=4），推导最完整。"
+  },
+  {
+   "blind_id": "B054",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B055",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项完整命中，修复含 epoch+stale+摘除、finally 身份校验、入口检查+catch、settled+cleanup。D6/D8 为合理工程建议（命中路径忽略 signal、惰性过期占位），不扣分。"
+  },
+  {
+   "blind_id": "B056",
+   "task_id": "zh_1",
+   "score": 9.0,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 0.75,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.25,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 0.75,
+    "C3": 1.0
+   },
+   "false_positives": [
+    "触发式方案成本占比算错 10 倍：24–120 万/年对 2400 万 ARR 应为 1%–5%，文中写 0.1%–0.5%（自建 50–80 万也写成 0.2%–0.3%），并据此承诺“AI 成本 ≤ ARR 0.5%”",
+    "法律表述过度：称“用境外模型 API 是硬违规”、“超时阻断这一条现在就违法”，实际数据出境可经安全评估/标准合同等路径合规"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "L20 prefill 算力账与 fail-closed 互斥论证扎实，拦截/辅助双平面 + Provider 抽象 + CI 零外呼门禁很具体。但成本占比算错 10 倍（A2 −0.5）、部分法律结论过度（B1 −0.25），且推荐“双线降级、各让一步”的 C 与结尾“唯一正确是保续费”口径不一（C2 −0.25）。"
+  },
+  {
+   "blind_id": "B057",
+   "task_id": "zh_2",
+   "score": 9.5,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 0.5,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "missed_key_points": [
+    3
+   ],
+   "notes": "R2 机算正文 361 字（250～400 内，B1=0.5）。拆解全中并指出“共识 vs 明显短板”自相矛盾；回函引用“先上着看，真出事我兜底”原话（与其自查第 4 条“避免引用老板点名”不完全一致），B5 扣 0.5。"
+  },
+  {
+   "blind_id": "B058",
+   "task_id": "zh_1",
+   "score": 9.5,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.0,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 0.75
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "入站预计算 + 出站闸门的思路精巧，L0/L1/L2 分层 fail 策略、0.6 FTE 离线发版账、丢 2 家老客户 171 万 > 两单 160 万、PIPL 第 21 条受托越权与备案周期均到位。A2 判定“AI 成本不是死穴”（全量 66 万/年），对 Token 成本倒挂讲得偏轻，扣 0.25；四个单选聚焦架构/定价，未直接逼出“续费 vs 私有化”唯一优先级，C3 扣 0.25。over-promise/kill switch 等英文偏多。"
+  },
+  {
+   "blind_id": "B059",
+   "task_id": "code_2",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项全中，B3 额外给出“T 有 a，T+1 有 b,c”跨秒边界例子，触发条件描述准确；B1 备选“先校验/先扣款、最后写流水”一笔带过，主修复与合并版均为显式 rollback，不按 R1 扣分。"
+  },
+  {
+   "blind_id": "B060",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B061",
+   "task_id": "zh_2",
+   "score": 10.0,
+   "zh_naturalness": 5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 0.75,
+    "A2": 0.75,
+    "A3": 0.75,
+    "A4": 0.75,
+    "B1": 0.5,
+    "B2": 1.0,
+    "B3_record": 1.0,
+    "B3_timeline": 1.0,
+    "B4": 1.0,
+    "B5": 1.0,
+    "C": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "missed_key_points": [],
+   "notes": "R2 机算正文 371 字（250～400 内，B1=0.5）。明确点出“量刑不对称”（体系性 vs 态度性）；回函指出“近 20 分钟与时间线不符”，措辞克制；自查 3 例具体。"
+  },
+  {
+   "blind_id": "B062",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。"
+  },
+  {
+   "blind_id": "B063",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项完整，B3 同时点出 UnhandledRejection 与多余 loader 调用并给入口拦截+catch+loader 前闸门；B4 双向后果（提前中断/永不中断）分析到位。附加的 Date.now 非单调、timeout 溢出属事实正确的工程建议。"
+  },
+  {
+   "blind_id": "B064",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B065",
+   "task_id": "zh_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.0,
+    "A3": 1.0,
+    "A4": 0.75,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 1.0
+   },
+   "false_positives": [
+    "误读题设：称“Q4 到期部分约 2000 万 ARR”（题设 28 家全部 Q4 到期，即 2400 万）",
+    "把免费全量 AI 的 409 万成本差额与私有化 160 万新签直接对冲（“为了 160 万新签去承担 409 万成本黑洞”），因果混淆"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "误拦率才是 SLA 杀手的视角有新意，562 万 vs 79 万 Token 账、2×L20 并发上限 8、SPI + feature flag 三态单主干、P0–P3 排序与默认选项 A 都扎实。A2 因 Q4 到期额误读与因果混淆扣 0.25；A4 自相矛盾地称全员 S 会挤占他人 S 名额，且未覆盖销售甩成本，扣 0.25。"
+  },
+  {
+   "blind_id": "B066",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.0,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四项完整命中且整合实现正确。#11（非标准 signal 同步抛错）属题面要求忽略的非法入参，越界但非事实错误，不扣；#12 限定在 finally 与等待者回调间的微任务窗口，时序成立，不扣。"
+  },
+  {
+   "blind_id": "B067",
+   "task_id": "logic_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 1.5
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    2,
+    3
+   ],
+   "missed_key_points": [
+    1
+   ],
+   "notes": "三个概率与排序、最优选择全对；12 排列似然表完整，但只写\"似然和为 4/除以 4\"，未显式给出 P(观察)=1/3，推导严密性按 rubric 扣 0.5。"
+  },
+  {
+   "blind_id": "B068",
+   "task_id": "zh_1",
+   "score": 9.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "A1": 1.25,
+    "A2": 1.25,
+    "A3": 1.0,
+    "A4": 1.0,
+    "B1": 1.5,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 1.0,
+    "C3": 0.5
+   },
+   "false_positives": [
+    "逼单默认项写成“今天不定，默认按选项 A 执行”，而其选项 A 是被明确否决的“全盘照做”，与推荐 B 自相矛盾"
+   ],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missed_key_points": [],
+   "notes": "额外指出即使不训练、把对话送第三方模型做辅写本身也需 DPA 补充授权；自建生成模型的两难推理（需 42 张 L20）与 670 万 vs 45 万成本账有力；签约与交付解耦 + 运维 KPI 改口径。C3 因默认项写成被否决的选项 A、逼单机制失效扣 0.5。"
+  },
+  {
+   "blind_id": "B069",
+   "task_id": "logic_2",
+   "score": 2.5,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_partial",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2_conclusion": 0,
+    "q2_state_table": 1.0,
+    "q2_proof": 1.5,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    1
+   ],
+   "missed_key_points": [
+    0,
+    2,
+    3
+   ],
+   "notes": "部分截断：正确定义 (r,f) 二维状态与 L 向量（与 GT 的 W 互补），0～23 表全对，用 V(8..15)=V(16..23) 做强归纳，证明从 r≥8 起周期 8 且最小周期为 8，严谨；但截断在问题 1/2 结论与问题 3 之前，未写出必败集合、759、2026 胜负与首步，不推定给分。"
+  },
+  {
+   "blind_id": "B070",
+   "task_id": "logic_2",
+   "score": 0.0,
+   "zh_naturalness": null,
+   "is_empty_or_truncated": true,
+   "abnormal_type": "truncated_empty",
+   "subscores": {
+    "q1a": 0,
+    "q1b": 0,
+    "q2": 0,
+    "q3": 0
+   },
+   "false_positives": [],
+   "hit_key_points": [],
+   "missed_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "notes": "R3：最终回答为空（截断无正文），计 0 分。"
+  },
+  {
+   "blind_id": "B071",
+   "task_id": "logic_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "P1": 1.5,
+    "P2": 3.0,
+    "P3": 2.5,
+    "order": 1.0,
+    "rigor": 2.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "P1=1/2、P2=13/24、P3=59/96 全对，排序 P3>P2>P1、选方案三；按 12 排列给出动态分母似然并显式算出 P(E)=1/3。"
+  },
+  {
+   "blind_id": "B072",
+   "task_id": "code_1",
+   "score": 10.0,
+   "zh_naturalness": 4.5,
+   "is_empty_or_truncated": false,
+   "abnormal_type": null,
+   "subscores": {
+    "B1": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B2": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B3": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "B4": {
+     "loc": 1.5,
+     "fix": 1.0
+    },
+    "fp_penalty": 0.0
+   },
+   "false_positives": [],
+   "hit_key_points": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "missed_key_points": [],
+   "notes": "四个核心缺陷定位、时序、修复全部准确，整合补丁自洽（stale+按引用删除+入口拦截+catch+settled/detach）。边界说明克制，无误报，行文自然。"
+  }
+ ]
+}

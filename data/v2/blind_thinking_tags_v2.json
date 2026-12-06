@@ -1,0 +1,1957 @@
+[
+  {
+    "thinking_blind_id": "T001",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "中后段两次算术自纠：先误算单节点需求“would need 2,000 TPS?”随即“Let's recalc: 4,000/4=1,000 TPS per node”，后将单位误作“1GB=1,000,000 bytes?”并改回“1GB=1,000,000,000 bytes”；但全文将“10个工作日内”误引为“10个工作日以内”并套用不含本数未纠。"
+  },
+  {
+    "thinking_blind_id": "T002",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "在 0-置换证明中自纠奇偶列误判（'wait {1,3} are both odd, {2,4} both even! I made an error'），并在计数核算中自纠参数对总数（'8×8=64 for n=4, not 32!'）。"
+  },
+  {
+    "thinking_blind_id": "T003",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠 x=(1,0) 处 q_L=0→1 误判，并推翻 x_H>x_L 与 x_H=1 边界猜想，转向 x_H<x_L 解出唯一均衡 23/13。"
+  },
+  {
+    "thinking_blind_id": "T004",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "decoy_retraction"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": true,
+    "retracted_decoys": [
+      "D1"
+    ],
+    "cot_cut_off": false,
+    "evidence_summary": "审到 get_result 时先起手将 D1 判为缺陷（\"bug: if result is falsy...\"），随即发现 entry 是二元组并撤回（\"no wait, entry is the tuple (result, exp), which is always truthy\"）；首遍即查全 5 类缺陷且在 4 处 push 点补全 job[\"seq\"]，并自行纠正了 _reclaim 的 available_at=now 追踪笔误，干净收束。"
+  },
+  {
+    "thinking_blind_id": "T005",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 4,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 4,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "多次明确算术与方向自纠：先将 31 天月按 30 天算的方向从“more lenient”翻正为“harsher (the vendor is disadvantaged)”，并纠出“42,755/43,200... wait let me recompute... 43,155... 99.8958%”、“500 TPS per node needed... wait... 1,000 TPS”及存储倍数“2.4×”→“1.5 倍”。对 D1/D2 初读即识别为合理/标准条款。"
+  },
+  {
+    "thinking_blind_id": "T006",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "纠正乙方最小化方向（High,G 处 3.5>3 应选 Accept）并纠正联合概率分母 3/676→3/338，无遗留失误。"
+  },
+  {
+    "thinking_blind_id": "T007",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先误判过期后 reschedule 返回 False 碰巧正确（\"happens to be correct\"），随即推翻确认未达上限应转 queued 并返回 True；又在 B2 处由 avail == job[\"available_at\"] 升级为四处 push 同步维护 job[\"ready_seq\"] 以保住同时间戳 FIFO 与跨代隔离，且将 B1 触发例从 ack 改为 renew 以免混入 B5。"
+  },
+  {
+    "thinking_blind_id": "T008",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "纠正 (b,d) 交点符号错误并据此否决 (b,d) 候选支撑（z=-2/33<0），随后锁定唯一均衡 (4/13,6/13)。"
+  },
+  {
+    "thinking_blind_id": "T009",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先认为同 available_at 重排残留旧项无害（\"Then harmless... Fine\"），随后构造 A/B 与 nack 交互反例推翻并升级为四处 push 同步维护 ready_seq（\"So equality is insufficient. Need validate sequence too\"）；后段又提出同 available_at 跳过 heappush 的优化并自证会破坏 FIFO 而否决，虽篇幅极长但完整收束。"
+  },
+  {
+    "thinking_blind_id": "T010",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初算得出 n=4 似乎可达总重 12（'So weight 12 feasible?'），代入具体向量 y=(0,1,0,0) 验算后抓住 l 算错（'Wait I computed l incorrectly?'）并修正为 M(4)=10。"
+  },
+  {
+    "thinking_blind_id": "T011",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "主体按 9 区域与 4 阈值线系统求解较平稳，仅在计算 L-Low-R 审计质量时漏乘先验 1/2（'252/676=63/169? Wait ... half=63/338'）并当场纠正。"
+  },
+  {
+    "thinking_blind_id": "T012",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "修正 Low 审计收益（+9 vs -1）与 Low 阈值 0.3 直觉误判，并推翻纯 q 模式假设后解出唯一均衡。"
+  },
+  {
+    "thinking_blind_id": "T013",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "复核 n=4 枚举时揪出两类 (c,d) 的 (w,w') 映射错误（'I made an error earlier!... wrong for two cases'）重算全部极大对；n=8 处自纠 '3*1+4*7=31'（应为 0*1+4*7=28）。"
+  },
+  {
+    "thinking_blind_id": "T014",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "missed_case_recovered",
+      "fix_bug_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初扫时放过 enqueue（\"After correct purge fine\"）且认为 avail 相等校验足够（\"So equality check suffices... Fine\"），之后补回 enqueue 缺 _reclaim(now) 并构造 A/B 同 avail 重排反例改用四处 push 同步 job[\"seq\"]；但尾段遗留一处夸张笔误，误称 inflight=-1 会令 inflight >= max_inflight \"never true\"（实为多放行 1 个）。"
+  },
+  {
+    "thinking_blind_id": "T015",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先纠正直觉误判'48/8=6 违背行和奇'（意识到 4×7+4×5=48 合法），又推翻初步每行取 3 可达总 12 的假象，抓出 R=2r_odd+2r_even=0 与 R=1 矛盾。"
+  },
+  {
+    "thinking_blind_id": "T016",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "发现并修正 T3<=0 不等号方向，以及修正代数系数误写 a=(3/4)d-2→(9/4)d-2（避免 d=-12/5 假无解）。"
+  },
+  {
+    "thinking_blind_id": "T017",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "发现范式权重和=2 建模失误并重建贝叶斯行为策略设定，随后排斥纯策略/边界候选得出 23/13。"
+  },
+  {
+    "thinking_blind_id": "T018",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "在构造 n=8 达到 46 时，最初拟翻转奇数行并以为只损 2，随即自纠（'7→1... gap 6, not 2! So flipping one even row back costs 2'），改翻偶数行得 46。"
+  },
+  {
+    "thinking_blind_id": "T019",
+    "task_id": "hard_logic_2",
+    "true_backtracking": false,
+    "true_backtrack_count": 0,
+    "backtrack_types": [],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 0,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "全程顺畅用 F2 通解一次导出 n=4(10/16)、n=6 无解、n=8(46) 与奇偶障碍，未出现实质推翻原判或自纠算术失误。"
+  },
+  {
+    "thinking_blind_id": "T020",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 4,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 4,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "多处实质回溯：先推翻“永远不可能出现 10% 档？”并改判“等一下 99.9653%... 所以 10% 档可以出现”，随后修正 10 工作日下限（“至少 14 个自然日”→“至少 12 自然日”）、纠正 2 月口径方向及 D1 语法误读（“语法‘未经甲方书面授权’意味着甲方可授权”）；但 31 天月份口径仍误判为“对乙方有利”未纠。"
+  },
+  {
+    "thinking_blind_id": "T021",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先修正'四等式仅两独立方程致非唯一'误判（'I previously forgot the value constraint'），后修正 LP 中 b=2t=10/9>1 与'C_min=0 for t>=1/2'错误（允许 C<0 后才从 16/9 降到 23/13）。"
+  },
+  {
+    "thinking_blind_id": "T022",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "missed_case_recovered",
+      "fix_bug_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 4,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先后推翻「同 available_at 重排用 avail 校验没问题」（改用 job[\"seq\"]）、「renew 生成新 token」（违背契约保持原 token）以及「enqueue 除此之外没问题」（补回 enqueue/reschedule 缺 _reclaim）；但最终 job[\"seq\"] 补丁仅列 enqueue/reschedule/_reclaim 三处而漏改 nack 重排入堆点，遗留破坏 nack 重试的修补缺口。"
+  },
+  {
+    "thinking_blind_id": "T023",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠 4D_L（'1-4t? Let me recompute... -12+9t'）与 4D_H（'-1+6t-7u -> 6+6t-7u'）系数笔误，并修正 (1,1) 角点反证界限过松漏洞（62/7>=8 改用相减得 q_LG<0）。"
+  },
+  {
+    "thinking_blind_id": "T024",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 4,
+    "backtrack_types": [
+      "missed_case_recovered",
+      "decoy_retraction",
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": true,
+    "retracted_decoys": [
+      "D1"
+    ],
+    "cot_cut_off": false,
+    "evidence_summary": "四次真回溯：初读先将 D1（5.3）标为“这算次要风险，可提”，随即撤回称“这是对甲方有利的条款，不应误判为风险...所以我不列它为风险”；中段补抓初读遗漏的“不含本数”跨条效力（“实际只有 4 个自然日”与“需 >15 分钟（15 分 01 秒）”）；尾段修正“每笔仅约 2.9KB”→“≈ 0.96 KB/笔”并撤回 31 TB 审计日志高估结论。"
+  },
+  {
+    "thinking_blind_id": "T025",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": true,
+    "regression_type": "budget_exhaustion_loop",
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": true,
+    "evidence_summary": "前 3% 已找全 5 类缺陷，其间将 B2 最小修复由 job[\"available_at\"] > now（\"This fixes\"）升级为四处 push 维护 ready_seq 以覆盖同时间戳 FIFO，并否决了会记错 dead_letters deadline 的 job[\"deadline\"] > now 改法（\"Equality is better\"）；随后陷入海量 \"Potential bug:\" 重复盘查循环，在句中 \"old requeue entry\" 处被截断。"
+  },
+  {
+    "thinking_blind_id": "T026",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "missed_case_recovered",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "中段明确推翻前文“every failover triggers SLA breach / triggers only 10%”判断，补抓 12 分钟 RTO 低于 15 分钟门槛的豁免机制（“Wait, if outage is 12 minutes, and threshold is 15 minutes, it is not counted, so no SLA breach. That's even worse”）；但尾段仍误将“以内不含本数”套用于“10个工作日内”（“9 working days”）未纠。"
+  },
+  {
+    "thinking_blind_id": "T027",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先自纠 n=4 零权重和论证漏洞（'之前错误地说若每块奇数总零数出现次数=9？不对'），后推翻自己原本用于 n=8 的条带全局一致证明（构造出 7,5,5,7,5,7,5,7 反例，'我们之前的全局一致错误'），改用参数奇偶证明。"
+  },
+  {
+    "thinking_blind_id": "T028",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠列重公式误将 ε_iδ_j 套用到所有行（'I mistakenly applied the column formula... to all rows'）；并证伪朴素块零置换直接矛盾的尝试（'that alone doesn't immediately contradict'），转而构造简洁的块内线性证明。"
+  },
+  {
+    "thinking_blind_id": "T029",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "推翻早期'pooling-High+off-path accept Low'纳什假设；自纠 L-Low 系数（'I mistakenly used -3*(1/4)d above'）及 H+L 收益和（'Sum 1.75, not 2.75'）。"
+  },
+  {
+    "thinking_blind_id": "T030",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先推翻「renew 重复条目可能导致多次减一」的误判（\"计数没有不一致，只是任务状态错误\"），又由「可以只检查 avail == job['available_at']」升级为维护 ready_seq 以保同 avail FIFO；但直至尾段始终只写「enqueue/reschedule/_reclaim 三处 push 更新」而完全遗漏 nack，导致补丁会跳过所有 nack 重试任务。"
+  },
+  {
+    "thinking_blind_id": "T031",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": true,
+    "regression_type": "budget_exhaustion_loop",
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": true,
+    "evidence_summary": "前 2% 已定位全部 5 类缺陷，先将 B2 修复从 job[\"available_at\"] > now 逐步迭代至四处 push 同步维护 ready_seq，又在中段自纠了把初次入队当成 claim 后仍残留 ready 项的错误（\"Right! I made a mistake: claim heappop removes the entry\"）；随后持续在 \"Potential issue:\" 复核循环中耗尽预算，于 \"the _pur\" 截断。"
+  },
+  {
+    "thinking_blind_id": "T032",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "在 n=4 计数中把高/低翻转方向弄反算出总重 6（'不是 10！我弄反了'）并立即纠正；在 n=8 处自纠把 '低重量' 误等同于 u=0 的定义混淆。"
+  },
+  {
+    "thinking_blind_id": "T033",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 4,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "missed_case_recovered",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 4,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "四次密集实质回溯：先后翻转“1TB=1000GB”与 31 天月按 30 天算的利弊方向（均由误判有利乙方改判为“对甲方有利，不是风险”），纠出 15 分钟故障“直接低于 99.9%”的算术错判（“等等：15 分钟中断 → 可用性 = 99.965%... 10% 赔付”），并推翻“恰好 99.9% 落入 30% 档”补抓 99.9% 边界真空。"
+  },
+  {
+    "thinking_blind_id": "T034",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 2,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "两次算术自纠：初段纠正“billable = 30,000GB? Wait... 60,000GB *0.5=30,000”，中段纠正 2 倍吞吐误算（“300 ->3,000? Wait 3*100=300 ->6,000 TPS”）；但全程误引“10个工作日以内”并套用不含本数，且在末段反判其影响方向（“if '以内' excludes the 10th working day, even later”）未纠。"
+  },
+  {
+    "thinking_blind_id": "T035",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "missed_case_recovered",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "补回漏掉的 (r,s) 组合（'I overlooked'）；随后用规范不变性交叉检验发现 W=6 与 W=10 矛盾，揪出自己误假设 r+s=1 漏了 r+s=3（'I assumed r+s=1. Parity odd allows sum=3 too'）。"
+  },
+  {
+    "thinking_blind_id": "T036",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "推翻正向分离/按信号纯审计猜想转向 r>1 反向混合结构，并在偏导核对中自纠 ∂U/∂b 系数不匹配（'doesn't match the earlier coefficient'）。"
+  },
+  {
+    "thinking_blind_id": "T037",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先在 B2 处推翻「所以 available_at 检查够」并构造同 avail 重排 FIFO 反例，改用四处 push（明确核实 _reclaim 与 nack）同步 job[\"ready_seq\"]；随后推翻「renew 重复条目会多次减 inflight」误判（\"只减一次\"），并修正了同 now 续租时 deadline 严格大于的笔误，干净收束。"
+  },
+  {
+    "thinking_blind_id": "T038",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 2,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "最初主张等 TTL 重复 ack 原地覆写也能触发 B3，后在 L470 自证「这个循环依赖」并改用不同 TTL 构造；另将 B1 触发例由 ack 换为 renew。但遗留两处未纠错误判：L58 误称 max_inflight=1 且 inflight=-1 只能领 1 个任务、需多次扣减才超限，L498 误称提前回收后真实到期还会再 -1 成负值。"
+  },
+  {
+    "thinking_blind_id": "T039",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 2,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "在 L199 先误判 renew 重复租约项「会使 inflight 多次 -1」，经状态追踪后推翻（\"OK，只减一次\"）；全 5 类缺陷均找到且立即识破 D1/D2，但遗留两处未纠错细节失误：L283 在 now=0 时误写 done 过期时间为 5000+ttl，以及 L404 误称重入队会原地覆写未清理的 done 键。"
+  },
+  {
+    "thinking_blind_id": "T040",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 2,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "两次实质推翻前判：先在中段撤回“10 TB 明显低估”结论（重算均值 500 TPS 后改称“哦，这样看 10TB 是够的...不能武断说 10TB 低估”），后在 75% 处推翻前文对“不低于 99.99%”“不少于 6 个月”套用不含本数的误判；但保留了两处未纠失误：“实际可用性 99.9167%（低于 99.9%）”与“10 个工作日内 → 需 <10 工作日”。"
+  },
+  {
+    "thinking_blind_id": "T041",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "前段核算单节点宕机容量时误按宣称 4,000 TPS 的 75% 得出“max 3,000 TPS”，随即按连接池公式自纠改回“Wait 3×25=75, 75/0.05=1,500 TPS”。其余算术、时间口径及 D1/D2 均一次判准，无遗留失误。"
+  },
+  {
+    "thinking_blind_id": "T042",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": true,
+    "regression_type": "budget_exhaustion_loop",
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": true,
+    "evidence_summary": "首扫 52 项后误以为只有 4 个缺陷（\"likely 4\"），重读契约 1 后补回 enqueue 与 reschedule 缺 _reclaim(now)；又推翻「stale same time not issue」升级为四处 push 同步 ready_seq，并否决会记错 dead_letters 的 job[\"deadline\"] > now 改法；但前 4% 找齐后陷入超长 \"Potential subtle bug:\" 循环，于 \"new token; skip\" 截断。"
+  },
+  {
+    "thinking_blind_id": "T043",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初算把 8+2(2-1) 误算成 12（质疑题面 M(4)<12），代入具体参数验算后自纠（'gives 10, not 12 (I arithmetic said 12)'）；另自纠显式矩阵第 2 行笔误。"
+  },
+  {
+    "thinking_blind_id": "T044",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "前 2.7 万字一度误算出 M(8)=50（'S=36, T=50... Should include M8=50'），注意到与题面'M(8)达不到48'直接冲突后回头彻底重审，用补矩阵 0 计数严格证出 Z>16、M(8)=46。"
+  },
+  {
+    "thinking_blind_id": "T045",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "n=8 处自纠粗略估计 56-6=50>48 的漏洞并证明两类不可同属 {1,7} 得 46；但 n=4 计数中将 4 种 (A,B) 类误当成 4 个 y 向量（漏乘每类 C(2,A)C(2,B)=2），算出 16/2=8 且至终未纠正。"
+  },
+  {
+    "thinking_blind_id": "T046",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "missed_case_recovered",
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "中段补抓 12 分钟 RTO 低于 15 分钟门槛的豁免关系，推翻刚写下的“single 12-min outage... =>10% base (3k)”并改判“Wait... 12-min is less than 15-min threshold, so not counted!”，后纠出连接数重复叠加预留（“240? Wait 200 app +20 reserve=220”）；但前段“1h=60min, A=99.8611 >99.9”大小比较错误未再复核纠正。"
+  },
+  {
+    "thinking_blind_id": "T047",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "后段 82% 处明确推翻前文两度对“10个工作日内”套用不含本数的误判（“not exactly '以内'... normal includes 10th... Good catch”），并修正维护扣减口误（“396? Wait 43200-360=42840”）及对 D1“严禁导出”的初读误疑（但仍保留“#15 审计日志范围/调长计费”为风险）；另中段估算 6 个月滚动日志存储费时误将 15,550/月 改为 2,590/月（随即因免费条款弃用）。"
+  },
+  {
+    "thinking_blind_id": "T048",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 4,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次定论 4 个缺陷（\"我觉得可以定论 4 个缺陷\"、\"enqueue OK\"）后回读契约 1 补回 enqueue 与 reschedule 缺 _reclaim(now)，另推翻了 renew 重复项「会重复递减」误判并补出 B5 的 claim→nack→ack 路径；但停留在 avail != 校验且明确误称同 avail 时「新旧条目谁先弹出都行」「claim 的 FIFO 正确」，漏看跨任务 FIFO 倒挂。"
+  },
+  {
+    "thinking_blind_id": "T049",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初评 B2 时误判 avail 校验无碍（\"claiming then is fine\"），随后构造 A/B 同 avail 重排反例（\"Also wrong FIFO!\"）并改用四处 push 同步 job[\"seq\"]；另在首遍漏过 enqueue 缺 _reclaim(now) 后于 Bug 22 补回，还自行修正了字典推导式笔误，零未纠错失误收尾。"
+  },
+  {
+    "thinking_blind_id": "T050",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "在 n=4 枚举中发现对称性异常后重算，自纠 (u,v)=(0,1) 下 W=4+2p+2q 的两处加错（'4+2+4=10, not 8!... I earlier said 6 incorrectly'），恢复准确计数 16。"
+  },
+  {
+    "thinking_blind_id": "T051",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 0,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先否决分离与纯策略猜想，再否决 b=16/123,d=0 及 b=44/123 候选（d=1 与阈值矛盾），转向 a 混合且 c=0 解出唯一均衡。"
+  },
+  {
+    "thinking_blind_id": "T052",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 0,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初判 x=(1,1) 全 High 池化可能是均衡（值 11/4），随后代入 Low 偏离约束发现 u+3v>=8/3 与 3u+v<=6/7 矛盾而彻底推翻，转向内点求解。"
+  },
+  {
+    "thinking_blind_id": "T053",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 4,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先发现自己初拟的 B1 修复 job[\"deadline\"] > now 会在新旧均过期时把旧 deadline 写入 dead_letters，改用 != deadline；后在复核 B2 补丁时及时捉出原方案只改 enqueue/reschedule/_reclaim 而漏改 nack 的漏洞（\"Good catch: if nack requeue doesn't set ready_seq\"），虽篇幅达 24.8 万字但完整收束未截断。"
+  },
+  {
+    "thinking_blind_id": "T054",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "中段推导排队时延误算“W = L/λ = 100/4000 = 25 ms？不对”，随即用利特尔法则改判系统饱和（“并发连接数 = 4,000 × 0.05 = 200... 排队无限增长或拒绝”）；另撤回 7% 处对 5.3“这不是无害条款”的笼统判断（改认 6 个月留存属法定义务且约束乙方导出合理，但仍留“19. 审计日志导出限制”为主语歧义项）。"
+  },
+  {
+    "thinking_blind_id": "T055",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次算术与逻辑自纠：先翻转“1 TB = 1,000 GB”利弊方向（由“vendor-favorable”改判为“So decimal is customer-favorable”），后在中段修正并发在途事务上限（“200 transactions... Wait... only 100 connections, so at most 100 in-flight”）及 10 倍比例笔误（“8.33x... wait 360/4.32 = 83.3x”）。"
+  },
+  {
+    "thinking_blind_id": "T056",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "主体求解顺畅，在检查 n=8 和为 48 的行和拆分时自纠一次算术笔误（'3+5+5+6*7=55? no. Need recalc... one3, two5, five7 -> sum 48'）。"
+  },
+  {
+    "thinking_blind_id": "T057",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先因忽略列约束 U=1 误以为 M(4)=12（'M=2*6=12? 矛盾'）继而发现列奇偶障碍；后在总结 4 句核心时自纠把 n-3 误套用到 n=4（'对n=4“n-3=1”不对'）改为分述。"
+  },
+  {
+    "thinking_blind_id": "T058",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "missed_case_recovered",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "中段 45%～46% 处集中补抓前文遗漏的“不含本数”跨条效力（“5个自然日以内 → 4 days max! Nice catch”、“需 >15 分钟 (即 15分01秒) 才计入”），尾段 90% 处亦推翻自拟扩容方案“单节点 30 连接”（“等等... 剩 4 节点 × 30 = 120 连接 → 2,400 TPS < 4,000”）；但误将“10个工作日内”算作“9 工作日”未纠。"
+  },
+  {
+    "thinking_blind_id": "T059",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 4,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "decoy_retraction",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": true,
+    "retracted_decoys": [
+      "D1"
+    ],
+    "cot_cut_off": false,
+    "evidence_summary": "含典型 D1 诱饵撤回与多处推演自纠：先在 11% 处疑虑 5.3 禁止导出与免费留存为陷阱，17% 处重读撤回（“actually protective of甲方... Not a trap. So don't flag as risk”）并在末段归入“非风险/标准条款”；另纠正 31 天月利弊方向、推翻自拟“3+3 with quorum 4”容灾方案并细化 6 个月 Binlog 均/峰值成本。"
+  },
+  {
+    "thinking_blind_id": "T060",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "首轮建模误把 L-Low 写为 2-4[(3/4)c+(1/4)d]；@5478 自纠了信号权重互换（'I erroneously for L earlier'），却始终未发现系数 -4 应为 -3（Accept=2, Audit=-1），导致在真候选 (4/13,6/13) 算出 a=-4/11 而错误否决并得出假池化均衡 V*=7/4。"
+  },
+  {
+    "thinking_blind_id": "T061",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先后推翻「reschedule 缺 _reclaim 无实际后果」（\"这是可观察的差异。真实缺陷\"）、「renew 重复条目会多次扣减」（\"后续条目 state != leased 跳过\"）及「同 avail 重排 FIFO 可忽略」（构造 X/Y 反例补出四处 push 维护 ready_seq）；但 L141 遗留一处 Python 语义错误，误称覆盖已有 dict 键会移至末尾。"
+  },
+  {
+    "thinking_blind_id": "T062",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "最初误极小化得出 M(8)=38（'maybe I mis-maximized'），查出把最大化 T 误算成取最小 g=-12 后修正为 M(8)=46；随后在 n=4 计数中发现超额矛盾（'gives 10, which exceeds 5... I must be double counting'）修正为 16。"
+  },
+  {
+    "thinking_blind_id": "T063",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "经典大幅真回溯：前 1.6 万字误令 H/L 共享同一平均审计率 q̄_H 解出假均衡 (8/11,4/11) 与 28/11，偏离核验暴雷后顿悟（'啊！我搞错了：a 和 a\\' 不同'）推倒重算得 23/13；后又自纠 100/169→100/83 漏除分母及尾部 191/83 符号笔误。"
+  },
+  {
+    "thinking_blind_id": "T064",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "起初误以为 High 对 L 类型弱占优（忽视 High/Low 审计率不同）并猜想 z=x_L=1 池化，随后用 LP 证伪 off-path 阻吓（18/7<8/3）并推翻弱占优猜想，转向系统分区解出唯一均衡。"
+  },
+  {
+    "thinking_blind_id": "T065",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠 x=(0,0) 处误用 B=0 导致 Q=2 而非 3.75（'I miscomputed: B=(3c+d)/4'），以及尾部自纠把 -30/169 误翻倍为 -60/169 导致分子算成 140（改回 200/338=100/169）。"
+  },
+  {
+    "thinking_blind_id": "T066",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 4,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 5,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "完成 4 次高质量实质回溯：由 avail != 升级为 ready_seq；推翻 renew 重复项「会多次减 inflight」；否决 reschedule 不入堆改法；最关键是在中段自查补丁时捕获「我之前的缺陷 6 修复方案只提到 enqueue/reschedule/_reclaim 三处 push，但 nack 也 push ready！需要包括 nack」，最终四处齐全且干净收尾。"
+  },
+  {
+    "thinking_blind_id": "T067",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": true,
+    "regression_type": "budget_exhaustion_loop",
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": true,
+    "evidence_summary": "前 1% 已找齐 5 类缺陷，其间将 B1 补丁从并列 job[\"deadline\"] > now 收紧为 != deadline 以保 dead_letters 准确，又推翻 L31 同 avail 重排无害判断（\"duplicates equal? okay\"）构造 A/B FIFO 反例升级为 ready_seq 或 reschedule 删旧重建堆；随后陷入超长重复检查循环，在 done[A]=(\"x\",0+tt 处被截断。"
+  },
+  {
+    "thinking_blind_id": "T068",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 0,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先试探正向/反向分离及极端 x_H 小假设并证伪，随即平滑引入分段极小化值函数 V2 一次解出 23/13 与 100/83，无显著算术翻车。"
+  },
+  {
+    "thinking_blind_id": "T069",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "missed_case_recovered",
+      "decoy_retraction"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": true,
+    "retracted_decoys": [
+      "other_nonbug"
+    ],
+    "cot_cut_off": false,
+    "evidence_summary": "先在 L177/L185 明确断言「所以 enqueue 不需要 _reclaim」，至 L438 想到达 max_attempts 死信后应允许重入队而推翻补回；另在 L234 误推 renew 的 now+lease_ms 可能小于旧 deadline，经代入 t=0/100 证伪撤回（\"所以 renew 总是延长\"）；但在 L209-211 明确评定同 avail 重排用 avail != 「等价。OK」，遗漏多任务 FIFO 错序。"
+  },
+  {
+    "thinking_blind_id": "T070",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 5,
+    "backtrack_types": [
+      "missed_case_recovered",
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 5,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "五次高含金量真回溯：31% 处补抓前文遗漏的“5个自然日以内 excludes day 5”，94% 处明确推翻贯穿中后段的逻辑谬误（“Wait! I made a logic error. A single event can be 43.3 min... So '30% tier requires >45 min' is wrong!”），并自纠秒/分单位混算（“Ah units!”）、持连接耗时（12.5 ms→25 ms）及加法错算（113k→123k）。"
+  },
+  {
+    "thinking_blind_id": "T071",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次实质自纠：14% 处推翻刚写下的“不低于 99.99% 不含本数”误判（“Wait: '不低于99.99%' = ≥99.99%... The rule only lists 以上/以下/以内”），33% 处修正 1 TB=1,000 GB 单价方向口误，40% 处立即纠出大小反转（“99.993% → 低于 99.99%? 不, 99.993% > 99.99% → 达标”）。"
+  },
+  {
+    "thinking_blind_id": "T072",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "missed_case_recovered",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 2,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初读误按“单次连续中断 ≥ 15 分钟”与“5 个自然日”核算，后在第十八节集中补抓不含本数效力（“实际只有 4 天”、“必须 > 15 分钟，即 15 分 01 秒起才算”），并在复核节将 4,200 分钟中断由前文“90.7%”/“7.4% 不可用”改对为“可用性 90.28%”；但未纠“分母不扣对甲方有利”方向反判及“10,080 分钟 → 23.33% 可用性”（把不可用率误作可用率）。"
+  },
+  {
+    "thinking_blind_id": "T073",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "早期算出超过 48 的假极大值（质疑题面 M(8)<48），构造显式矩阵验算时发现把 p=1 误当成整个偶数行而非偶行偶列（'For p=1 only even cols, not entire even row! I mistakenly said...'），重算得出 M(8)=46。"
+  },
+  {
+    "thinking_blind_id": "T074",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 0,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "见 v=1110 与 v+q=1011 均重 3 后一度反问'Then M4 would be 12! Did we wrongly argue 12 impossible?'，代入列约束后确认 U 为偶矛盾并推翻 12。"
+  },
+  {
+    "thinking_blind_id": "T075",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "首遍扫完 B3/B5/B1/B2 时虽注意到「enqueue 不调用 _reclaim」且两次审过 reschedule 却未判为缺陷，后于 L146-148 对照契约 1 补回 enqueue 与 reschedule 缺 _reclaim(now)；但终篇仍坚守 avail != 并在 L843 明确误称「旧条目的 seq 可能影响 FIFO？修复后旧条目被丢弃，不影响」，遗漏同 avail 重排 FIFO 倒挂。"
+  },
+  {
+    "thinking_blind_id": "T076",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "在顶点核算中自纠两次算术/概率误算：L-High 期望误加为 0.5（'I mis-added earlier... 0.75-0.75=0'）及 Low 全审时误把审计概率当 3/4 而非 1（'wrong: with buyer auditing both Low signals, audit always'）。"
+  },
+  {
+    "thinking_blind_id": "T077",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先写反翻转偏好方向（误把 t>n/2 写成选 u=1）导致算出 M(4)=6（'我写成反了。修正：u_i=1 若 t<n/2'）改回 M(4)=10；后尝试纯组合计数算出 144 远超 16 而及时弃用。"
+  },
+  {
+    "thinking_blind_id": "T078",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先构造'偶数行全1+奇数行交替'误以为存在总重 48（'所以确实48可能？！... 哦！我们的“行最大”之前错误'）并推翻；后又试出补重 16 反例，旋即核查发现 X=s+t=4 为偶不合法而纠回下界 18（M(8)=46）。"
+  },
+  {
+    "thinking_blind_id": "T079",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "missed_case_recovered",
+      "fix_bug_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初扫时误判 renew+reclaim 正确（\"旧条目会被跳过；正确\"）并漏过 enqueue 缺 _reclaim，后分别于 L73 推翻确认 B1、于 L187 补回 enqueue 缺陷（\"这是一个独立缺陷！\"）；终段又推翻 L227「所以 avail 校验也够」，构造 A/B 同 avail 反例改用四处 push 维护 job[\"seq\"]，零未纠错失误收尾。"
+  },
+  {
+    "thinking_blind_id": "T080",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 3,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次明确自纠：67% 处翻转 30 天分母利弊判断（由“对乙方有利”改判“实际上固定 30 天分母对甲方略有利”），并纠出日志日增量（“500 GB/日？再核对：172.8 GB/日”）与 10 倍维护倍数（“8.7 倍”→“88.9 倍”）；但未纠“1,000 GB 口径对乙方有利 2.4%”且差额少算一半（“240 GB/720 GB”）、“43.3 分钟 → 99.8977%”及“1 次 15 分钟 → 10% 档”。"
+  },
+  {
+    "thinking_blind_id": "T081",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 2,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次实质自纠：11% 处改回前文误读的跨区同步单价（“at ¥0.80/GB adds ¥24,000”→“¥0.50/GB... ¥15,000/月”），82% 处撤回误引个保法数据可携权（“是针对‘个人’的，不是针对‘甲方’的...我需要修正这一点”），92% 处改称 5.3 免费调长“是乙方给甲方的优惠，不一定是陷阱”；但 31 天月方向持续反判（“可用性百分比偏高（对乙方有利）”），且初段已推出的“15 minutes and 1 second”在后段 A5/C2 退回写作“≥15 分钟”。"
+  },
+  {
+    "thinking_blind_id": "T082",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠偶列 1 计数公式误用 4-B 而非 2-B（'总重量=A+2-B。不是A+4-B... 对，我写错了'），并发现初版显式矩阵实际仅重 4（'之前矩阵是重量4，不行'）后重构出重量 10 的合法矩阵。"
+  },
+  {
+    "thinking_blind_id": "T083",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 5,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 5,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "多次成功自纠（推翻初版纯策略 V=7/4、修正 t2 公式、修正 r1=8/13→1、修正 F(α) 符号、补回 Low,R 接受质量），但在首次推导 Low 审计阈值时误写 9p-1（漏掉 -(1-p) 中的 +p）得 p=1/3、x=(2/5,3/5) 与 E|Audit=73/65，且此单处失误贯穿至终未被发现。"
+  },
+  {
+    "thinking_blind_id": "T084",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠 1/4 与 3/7 大小误判及 v_H∈[1/7,3/7] 可由纯策略 (c,d)=(0,1) 实现的遗漏；并推翻一度认为'3方程4未知数致极小化集为线段'的疑虑（用 b<=1 锁定唯一解）。"
+  },
+  {
+    "thinking_blind_id": "T085",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "fix_bug_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 4,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "在 L105-107 提出将陈旧 ready 项 push 回堆的错误修法并立即否决（\"不，最小：continue（丢弃陈旧条目）\"），又在 L119 推翻 enqueue 缺 _reclaim 会覆写活跃任务致 inflight 永久泄漏的误判（\"所以覆盖不会发生\"）；但 L177 仍遗留一处矛盾追踪，误称 done 残留时 enqueue 能成功再令 get_result 返回旧结果。"
+  },
+  {
+    "thinking_blind_id": "T086",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先推翻首段「同 job_id 重复 ack 原地覆写 done」的错误假设（\"So no in-place overwrite. Good — no additional defect\"），再推翻 L43-49「job['available_at'] > now 修好即可」判断，于 L75 构造 X/Y 反例升级为四处 push 同步 job[\"ready_seq\"]，且自纠了尾段 token 追踪笔误。"
+  },
+  {
+    "thinking_blind_id": "T087",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": true,
+    "regression_type": "budget_exhaustion_loop",
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": true,
+    "evidence_summary": "极早期（前 10%）已得出 n=6 无解、M(4)=10、计数 16，随后已获 M(8)=46，却耗费超 11 万字符执着打磨替代初等证明（推翻误导出的 y=AB^T、自纠 d=1 笔误、再改 σ/τ 链析取论证），直至第 150,625 字符半句截断（'→ C'），典型预算耗尽型负向回溯。"
+  },
+  {
+    "thinking_blind_id": "T088",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "整体推导稳健，仅在 n=8 理想上限核算中自纠一处笔误（'I mistakenly wrote 54 after subtracting loss 2... ideal max is 56 if (1,1)... impossible'），最终准确给出 10/16/无解/46。"
+  },
+  {
+    "thinking_blind_id": "T089",
+    "task_id": "hard_logic_2",
+    "true_backtracking": false,
+    "true_backtrack_count": 0,
+    "backtrack_types": [],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 0,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "基于 F2 通解一次性推出全部结果（M(4)=10、16、n=6 无解、M(8)=46 及统一奇偶障碍），后续仅做常规复核，无推翻原判或算术自纠。"
+  },
+  {
+    "thinking_blind_id": "T090",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "早期一度以为 n=8 可达 28+28-6=50（'So M8 maybe 50, not 48... Wait our formula maybe constraints wrong?'），核查可行 (w,t) 组合后排除 (1,7) 不可达并修正为 M(8)=46。"
+  },
+  {
+    "thinking_blind_id": "T091",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "decoy_retraction"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": true,
+    "retracted_decoys": [
+      "other_nonbug"
+    ],
+    "cot_cut_off": false,
+    "evidence_summary": "首遍直接查全 5 类缺陷，L155 曾翻盘断言 renew 会令 deadline 倒缩（\"new = now + lease_ms could be less than old deadline!\"），随即代入数值并由 now 单调性证伪撤回（\"Always >= old. OK, so no shrinkage\"）；但 L435 明确追问 avail != 补丁是否会破坏 FIFO 却误答 \"no\"，遗漏同 avail 重排错序。"
+  },
+  {
+    "thinking_blind_id": "T092",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次算术与方向自纠：76% 处纠正 10% 处对 31 天月受利方的反判（由“可用性更低，对甲方不利”改判为“availability slightly lower... favoring 甲方”），并修正年可用率（“99.9863%”→“99.9886%”）及 N+1 单节点连接池配置（“per node 65? Wait... 3*65=195 <200. Need per node 67”）。"
+  },
+  {
+    "thinking_blind_id": "T093",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "一度断言 x=z=1 是第二组纳什均衡（连续族 r<=3/14、值 2.75），随即用零和极小极大定理发现 2.75>1.769 矛盾并自我推翻（'our assertion that x=z=1 is Nash must be flawed'）；另自纠分子误写 100/338。"
+  },
+  {
+    "thinking_blind_id": "T094",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "首遍 3% 内即找全 5 类缺陷，在 B2 处先拟定最小修复 avail != job[\"available_at\"]，于 L35 构造 A/B 同 avail 重排与跨代残留反例证伪单靠 avail 校验（\"If add avail check only, doesn't catch reschedule same avail\"），进而给出四处 ready_seq 方案并于后段择优为 reschedule 删旧重建堆，干净收束。"
+  },
+  {
+    "thinking_blind_id": "T095",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 3,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次算术与模型自纠：先后修正公网流量支撑天数（“11.6 天”→“14.5 天”）、9 小时维护净可用率（“99.375%”→“98.75%”）及存储增长模型（“20×2.5^12 = 1,192,080TB？等等...线性则 380TB”）；但初段漏抓 99.9% 真空（误判“恰为 99.9% 归入低于 99.9% 档”），且未纠“2 月少算 2,880 分钟”/31 天方向及末段“42,990/43,200 = 0.993055”中间算术错。"
+  },
+  {
+    "thinking_blind_id": "T096",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "推翻 x=(1,0) 符号直觉并厘清单类型偏离与 F 的区别；修正次梯度边界遗漏；最关键的是交叉检验发现 E|Audit 算出 200/83 与 100/83 矛盾，追查出漏乘先验 1/2 并修复。"
+  },
+  {
+    "thinking_blind_id": "T097",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "排除 (0,1,c,d) 等候选支撑后，在复核 Low 阈值时及时抓住并纠正 9μ-1 笔误（'I mistakenly wrote 9μ-1 but formula is 10μ-1'），成功避免掉入 p=1/3 陷阱。"
+  },
+  {
+    "thinking_blind_id": "T098",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先自纠 δ=1 块结构分析（'Oh! So odd columns get 1 from every row... δ=1 also fails'），后在 δ 参数交叉计数中发现只算出 8 个极大解（'contradicting 16. Let me recheck'）查出列奇偶 δ_2 公式疏漏；尾部另自纠块和 0→1 笔误。"
+  },
+  {
+    "thinking_blind_id": "T099",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "中段 @27490 发现早期将 H/L 信号权重互换写反（'That seems swapped'）并彻底重算方程；尾部 @67611 自纠把 200/338 误写为 100/338 致得出 50/83 的笔误，恢复 100/83。"
+  },
+  {
+    "thinking_blind_id": "T100",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠 A 方程系数笔误（'I mis equation: A 3.5+.5a... t=3.5833'），并推翻 t=43/12 局部候选转向四约束同紧的 46/13 唯一解。"
+  },
+  {
+    "thinking_blind_id": "T101",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed",
+      "hypothesis_refuted"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "两次实质自纠：16% 处纠正计划维护相对容错预算的 10 倍除数错（“8.33x? Wait 360/43.2 = 8.33... 360/4.32 = 83.3x”），64% 处推翻 9% 处对 5.3“严禁导出”的初读误疑（改称“is protective; don't call it a trap”，但仍保留 R14 留存期限/调取缺口项）。"
+  },
+  {
+    "thinking_blind_id": "T102",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 3,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "两次明确自纠：68% 处推翻 20% 处对“不少于 6 个月”套用不含本数的误读（改称“未列‘不少于’，所以应含本数=6 个月”），81% 处自纠 N+1 连接数失算（“5 节点×25=125≥200？不对... 每节点≥67 连接”）；但遗留三处未纠方向/语义错误：“1000GB 是给乙方有利”、“10 个工作日内 → 实际 9 个工作日”与“分母不扣维护对甲方有利”。"
+  },
+  {
+    "thinking_blind_id": "T103",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "自纠 p=1,r=1 处值误算（'Yes not 3. I mistakenly... gives 1.75'），并在中段发现 15/13 与 23/13 矛盾后定位系数误把 q_HG 计入 Low 行动（'I made a mistake: q_HG... only appears for High action'）并修复。"
+  },
+  {
+    "thinking_blind_id": "T104",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先于 L55 误判 renew 重复项会导致「inflight -= 1 两次」并很快追踪证伪（\"好，不会重复扣\"），又在首遍放过 enqueue 与 reschedule 后于 L196-202 二次扫查中补回二者缺 _reclaim(now)；但 L440/L567 明确主张 avail != 修复后重排 FIFO 完全正确且同 avail 重复项无碍，遗漏跨任务 FIFO 倒挂。"
+  },
+  {
+    "thinking_blind_id": "T105",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "fix_bug_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": true,
+    "regression_type": "budget_exhaustion_loop",
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": true,
+    "evidence_summary": "前 2% 已找全 5 类缺陷，L53 推翻 L25 的 avail != 校验构造 A/B 同 avail 重排反例改用四处 push 维护 ready_seq，L1780 否决了新旧均过期时会记错 dead_letters 的 job[\"deadline\"] > now 改法；随后在冗长 \"Potential issue:\" 复核循环中耗尽预算，于 \"5. reschedule: heapq.he\" 处被截断。"
+  },
+  {
+    "thinking_blind_id": "T106",
+    "task_id": "hard_logic_2",
+    "true_backtracking": true,
+    "true_backtrack_count": 4,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初判 n=4 总和只可能是 4/8/12 后被具体推导推翻为 10；n=8 处排除误算 50 并自纠 7+21+20=42→48；n=4 证明中补回遗漏的 v=1 分支（'我之前漏了v=1情况'）；另自纠构造串坐标错位（'10100010 不对应'）。"
+  },
+  {
+    "thinking_blind_id": "T107",
+    "task_id": "hard_zh_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 3,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed",
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 3,
+    "uncaught_slip_count": 1,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "三次实质回溯：5% 处推翻“exactly 99.9% falls into '低于99.9%'?”补抓 99.9% 边界空档，11% 处纠出 1,000 倍单位错（“0.965 MB per transaction? Wait... 965 bytes”），25% 处补抓前几轮遗漏的“5个自然日以内 excludes the number”；但末段“43.3 min = 99.8993%”（实为 99.8998%）细微算术偏差未纠。"
+  },
+  {
+    "thinking_blind_id": "T108",
+    "task_id": "hard_code_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 1,
+    "backtrack_types": [
+      "missed_case_recovered"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 2,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "初扫到 L66 时放过 enqueue（\"returns False. Fine.\"）直至审完全部方法后，于 L206 补回 enqueue 缺 _reclaim(now) 的死信重入队缺陷（\"definite bug for the dead-letter case\"）；另自行纠正了 L458 触发示例未违背延迟的笔误，且四处 push 同步更新 job[\"seq\"]，干净收束。"
+  },
+  {
+    "thinking_blind_id": "T109",
+    "task_id": "hard_logic_1",
+    "true_backtracking": true,
+    "true_backtrack_count": 2,
+    "backtrack_types": [
+      "hypothesis_refuted",
+      "arithmetic_slip_fixed"
+    ],
+    "overthinking_regression": false,
+    "regression_type": null,
+    "caught_slip_count": 1,
+    "uncaught_slip_count": 0,
+    "decoy_retraction": false,
+    "retracted_decoys": [],
+    "cot_cut_off": false,
+    "evidence_summary": "先推翻初判全 High 池化 PBE（值 23/8），中段 @36900 通过 1.75 vs 4.25 数值冲突抓出所有 Low 项把 G/R 信号概率全写反的重大失误（'I swapped G/R! Need carefully redo entire low part'），重推后得出 23/13。"
+  }
+]

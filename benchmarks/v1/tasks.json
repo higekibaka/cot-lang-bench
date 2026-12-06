@@ -1,0 +1,218 @@
+[
+  {
+    "id": "code_1",
+    "track": "code",
+    "title": "Node.js 异步单飞缓存（SingleFlightCache）并发与取消边界排障",
+    "prompt": "下面是一段运行在 Node.js 20+ 生产环境中的异步单飞缓存 `SingleFlightCache` 实现（共 59 行）。其设计契约如下：\n1. 相同 `key` 在缓存未命中且并发请求时，合并为一次底层 `loader(signal)` 调用；\n2. 调用方可通过 `signal`（`AbortSignal`）或 `timeoutMs`（正整数，可选）单独取消自己的等待；单个等待者取消不得影响同 key 的其他等待者，**仅当该 key 当前所有等待者都取消时**才中断底层 `loader`；\n3. 调用 `invalidate(key)` 后，后续请求不得再读到失效前发起的旧结果，旧的在途请求完成后也不得把过期数据回填污染缓存；\n4. 假设 `ttlMs > 0`、`maxEntries >= 1`、`loader` 成功时只返回非 `undefined` 值，按 LRU 淘汰。\n\n```js\nclass SingleFlightCache {\n  constructor({ ttlMs = 5000, maxEntries = 100 } = {}) {\n    this.ttlMs = ttlMs;\n    this.maxEntries = maxEntries;\n    this.cache = new Map();\n    this.inflight = new Map();\n  }\n  get(key) {\n    const entry = this.cache.get(key);\n    if (!entry) return undefined;\n    if (Date.now() >= entry.expiresAt) { this.cache.delete(key); return undefined; }\n    this.cache.delete(key);\n    this.cache.set(key, entry);\n    return entry.value;\n  }\n  invalidate(key) { this.cache.delete(key); }\n  async getOrLoad(key, loader, { signal, timeoutMs } = {}) {\n    const cached = this.get(key);\n    if (cached !== undefined) return cached;\n    let flight = this.inflight.get(key);\n    if (!flight) {\n      const abortCtrl = new AbortController();\n      const promise = Promise.resolve()\n        .then(() => loader(abortCtrl.signal))\n        .then((v) => { this._set(key, v); return v; })\n        .finally(() => { this.inflight.delete(key); });\n      flight = { promise, abortCtrl, waiters: 0 };\n      this.inflight.set(key, flight);\n    }\n    flight.waiters += 1;\n    return new Promise((resolve, reject) => {\n      let timer = null;\n      const cancelWaiter = (err) => {\n        flight.waiters -= 1;\n        if (flight.waiters === 0) flight.abortCtrl.abort();\n        reject(err);\n      };\n      const onAbort = () => cancelWaiter(signal.reason ?? new Error(\"Aborted\"));\n      if (signal) {\n        if (signal.aborted) return onAbort();\n        signal.addEventListener(\"abort\", onAbort, { once: true });\n      }\n      if (timeoutMs > 0) timer = setTimeout(() => cancelWaiter(new Error(\"Timeout\")), timeoutMs);\n      const cleanup = () => {\n        clearTimeout(timer);\n        if (signal) signal.removeEventListener(\"abort\", onAbort);\n      };\n      flight.promise.then(\n        (v) => { cleanup(); resolve(v); },\n        (e) => { cleanup(); reject(e); }\n      );\n    });\n  }\n  _set(key, value) {\n    if (this.cache.has(key)) this.cache.delete(key);\n    else if (this.cache.size >= this.maxEntries) this.cache.delete(this.cache.keys().next().value);\n    this.cache.set(key, { value, expiresAt: Date.now() + this.ttlMs });\n  }\n}\n```\n\n请找出代码中全部真实会导致错误行为、竞态或运行时异常的缺陷（忽略代码风格、类型检查及非法构造入参问题），对每个缺陷分别说明：**精准位置、具体触发时序、实际后果、最小修复方案**。",
+    "ground_truth": {
+      "bug_count": 4,
+      "bugs": [
+        {
+          "id": "B1",
+          "name": "invalidate(key) 与在途请求竞态（旧请求复用 + 过期结果回填缓存 + finally 误删新请求）",
+          "location": "invalidate(key) 与 getOrLoad 中 loader promise 链（.then / .finally）",
+          "trigger": "请求 A 触发慢速 loader（读取旧值 v1）；在 A 尚未返回时调用 invalidate(key)；随后请求 B 到达，或 A 稍后 resolve。",
+          "consequence": "1) invalidate 只删了 this.cache 未隔离/移除 this.inflight，导致失效后的新请求 B 仍合并复用失效前的旧在途请求拿到旧值 v1；2) 旧 loader 完成后依然执行 this._set(key, v1)，将过期数据回填污染缓存直至 TTL 过期；3) 修复时若仅删 inflight 而不做身份比对，旧请求的 .finally(() => this.inflight.delete(key)) 还会误删新请求 B 的 inflight 记录。",
+          "minimal_fix": "为每次 flight 维护 invalidated 标记（或按 key 维护递增版本号 epoch）；invalidate(key) 时除删 cache 外，标记当前 flight.invalidated = true 并从 this.inflight 移除；.then 中仅当 !flight.invalidated && !flight.abortCtrl.signal.aborted 才写入缓存；.finally 中加身份校验 if (this.inflight.get(key) === flight) this.inflight.delete(key)。"
+        },
+        {
+          "id": "B2",
+          "name": "全体等待者取消后，已中止的“僵尸 flight”滞留 inflight 污染后续新请求",
+          "location": "cancelWaiter 中 flight.waiters === 0 分支与 .finally 清理时机",
+          "trigger": "请求 A 独占某 key 的在途加载，A 取消/超时导致 waiters 降为 0 并调用 flight.abortCtrl.abort()；在底层异步 loader 真正 reject 并执行 .finally 的时间窗口内，新请求 B（带正常 signal 或无 signal）到达。",
+          "consequence": "此时已触发 abort 的僵尸 flight 仍留在 this.inflight 中，新请求 B 会命中并挂载到这个正在中止的 flight 上，直接继承 A 的中止失败，而非发起新加载；且若 B 在 loader 真正结算前把 waiters 加回 1，abort 已经不可逆。",
+          "minimal_fix": "当 waiters 降为 0 触发 abort 时，立即将当前 flight 从 this.inflight 摘除（if (this.inflight.get(key) === flight) this.inflight.delete(key)），并在 .finally 中同样做 === flight 身份校验，防止旧 flight 误删新请求注册的 flight。"
+        },
+        {
+          "id": "B3",
+          "name": "预取消的 AbortSignal 仍触发 loader 且引发未捕获 Promise 拒绝（UnhandledPromiseRejection）",
+          "location": "getOrLoad 中先创建 flight/启动 loader，后检查 if (signal.aborted) return onAbort()",
+          "trigger": "缓存未命中且该 key 无在途请求时，调用方传入一个已处于 aborted 状态的 AbortSignal 调用 getOrLoad。",
+          "consequence": "1) 在校验 signal.aborted 前就已创建 flight 并调度 loader(abortCtrl.signal)，造成无意义的底层副作用/请求；2) 更严重的是 return onAbort() 提前退出 Promise 构造器，跳过了下方 flight.promise.then(...) 挂载拒绝处理器，当 loader 响应 abort 抛出异常时，flight.promise 触发 UnhandledPromiseRejection（在 Node.js 20+ 中默认直接崩溃退出进程）。",
+          "minimal_fix": "在创建 flight / 调用 loader 之前（缓存未命中后或入口处）先检查 if (signal?.aborted) throw (signal.reason ?? new Error('Aborted'))；同时对新建的 flight.promise 挂载防裸拒兜底（如 flight.promise.catch(() => {})）。"
+        },
+        {
+          "id": "B4",
+          "name": "cancelWaiter 缺少幂等保护与另一触发源清理，同时传 signal 与 timeoutMs 时二次扣减 waiters 误杀同组正常等待者",
+          "location": "getOrLoad 的 cancelWaiter 闭包（未调用 cleanup() 且无 settled 守卫）",
+          "trigger": "请求 A 同时传入 signal 与 timeoutMs，且与请求 B（无超时或长超时）共享同一个在途 flight（waiters = 2）。若请求 A 先因 signal 取消（或先因 timeoutMs 超时），cancelWaiter 只减 1 次 waiters 并 reject，既未 clearTimeout(timer) 也未 removeEventListener('abort', onAbort)。随后在 loader 尚未结束前，请求 A 的另一个触发器（定时器到期或 signal 触发 abort）再次触发 cancelWaiter。",
+          "consequence": "同一个请求 A 把共享的 flight.waiters 扣减了两次（2 -> 1 -> 0），在请求 B 仍在正常等待的情况下错误触发 flight.abortCtrl.abort()，直接中断底层 loader 误杀请求 B 的正常请求；此外单请求提前 abort 时也会导致定时器泄漏、拖住事件循环直至超时或 loader 结束。",
+          "minimal_fix": "在每个等待者闭包内引入 let settled = false 幂等标记，并在 cancelWaiter 与 flight.promise.then 两个分支中统一先判 if (settled) return; settled = true; cleanup(); 再执行 waiters 扣减或 resolve/reject。"
+        }
+      ]
+    },
+    "key_points": [
+      "B1：invalidate 未隔离/版本化 inflight，导致失效后新请求复用旧 flight 且旧结果回填污染缓存（以及修复时 .finally 需校验 === flight）",
+      "B2：最后一个等待者取消触发 abort 后，僵尸 flight 仍留在 inflight 直到 loader 结算，导致窗口内新请求误绑到垂死 flight 而失败",
+      "B3：预取消 signal.aborted 检查过晚，不仅误触发 loader，而且 return onAbort() 跳过 flight.promise.then 导致 UnhandledPromiseRejection 崩溃",
+      "B4：cancelWaiter 未做幂等守卫且未清理另一个取消源（timer / abort listener），同时使用 signal 与 timeoutMs 时单个等待者会二次扣减 waiters 误杀同 key 的其他正常等待者"
+    ]
+  },
+  {
+    "id": "code_2",
+    "track": "code",
+    "title": "Python + SQLite 账本服务（LedgerService）事务、分页与汇总暗坑排障",
+    "prompt": "下面是一段基于 Python 3.12 标准库 `sqlite3` 的记账服务 `LedgerService` 实现（共 57 行）。其设计契约如下：\n1. `transfer(tx_id, from_user, to_user, amount_cents, now_ts)`：实现幂等转账（金额单位为分，均为正整数）。若 `tx_id` 已经成功入账过，或余额不足/账户不存在导致无法转账，均应保持数据库状态不变并返回 `False`；转账成功则扣减转出方、增加转入方、记录流水并返回 `True`；\n2. `iter_transfers(start_ts, page_size=50)`：按 `(created_at ASC, tx_id ASC)` 顺序分批游标遍历所有 `created_at >= start_ts` 的流水记录，不重不漏（同一秒内允许存在多笔流水）；\n3. `net_flow_since(user_id, since_ts)`：返回某用户自 `since_ts`（含）以来的净流水（总入账分 - 总出账分）；\n4. 假设为单连接串行调用（无需考虑多连接并发锁竞争），`conn` 使用 `sqlite3.connect(...)` 默认参数，入参类型均合法且 `page_size >= 1`。\n\n```python\nimport sqlite3\n\nclass LedgerService:\n    def __init__(self, conn: sqlite3.Connection):\n        self.conn = conn\n        self.conn.execute(\n            \"CREATE TABLE IF NOT EXISTS accounts \"\n            \"(user_id TEXT PRIMARY KEY, balance_cents INTEGER NOT NULL CHECK(balance_cents >= 0))\"\n        )\n        self.conn.execute(\n            \"CREATE TABLE IF NOT EXISTS transfers (tx_id TEXT PRIMARY KEY, from_user TEXT NOT NULL, \"\n            \"to_user TEXT NOT NULL, amount_cents INTEGER NOT NULL CHECK(amount_cents > 0), created_at INTEGER NOT NULL)\"\n        )\n        self.conn.commit()\n\n    def transfer(self, tx_id: str, from_user: str, to_user: str, amount_cents: int, now_ts: int) -> bool:\n        if amount_cents <= 0 or from_user == to_user:\n            raise ValueError(\"invalid transfer\")\n        with self.conn:\n            cur = self.conn.execute(\n                \"INSERT OR IGNORE INTO transfers(tx_id, from_user, to_user, amount_cents, created_at) VALUES (?,?,?,?,?)\",\n                (tx_id, from_user, to_user, amount_cents, now_ts),\n            )\n            if cur.rowcount == 0: return False\n            cur = self.conn.execute(\n                \"UPDATE accounts SET balance_cents = balance_cents - ? WHERE user_id = ? AND balance_cents >= ?\",\n                (amount_cents, from_user, amount_cents),\n            )\n            if cur.rowcount == 0: return False\n            self.conn.execute(\n                \"UPDATE accounts SET balance_cents = balance_cents + ? WHERE user_id = ?\",\n                (amount_cents, to_user),\n            )\n            return True\n\n    def iter_transfers(self, start_ts: int, page_size: int = 50):\n        cursor_ts = start_ts\n        while True:\n            rows = self.conn.execute(\n                \"SELECT tx_id, from_user, to_user, amount_cents, created_at \"\n                \"FROM transfers WHERE created_at >= ? ORDER BY created_at ASC, tx_id ASC LIMIT ?\",\n                (cursor_ts, page_size),\n            ).fetchall()\n            if not rows: break\n            yield from rows\n            if len(rows) < page_size: break\n            cursor_ts = rows[-1][4] + 1\n\n    def net_flow_since(self, user_id: str, since_ts: int) -> int:\n        row = self.conn.execute(\n            \"SELECT COALESCE(SUM(tin.amount_cents), 0) - COALESCE(SUM(tout.amount_cents), 0) FROM accounts a \"\n            \"LEFT JOIN transfers tin ON tin.to_user = a.user_id AND tin.created_at >= ? \"\n            \"LEFT JOIN transfers tout ON tout.from_user = a.user_id AND tout.created_at >= ? \"\n            \"WHERE a.user_id = ?\",\n            (since_ts, since_ts, user_id),\n        ).fetchone()\n        return row[0] if row else 0\n```\n\n请找出代码中全部真实会导致数据错误、资金异常或遗漏的缺陷（忽略代码风格、索引性能或非法类型入参问题），对每个缺陷分别说明：**精准位置、具体触发场景、实际后果、最小修复方案**。",
+    "ground_truth": {
+      "bug_count": 4,
+      "bugs": [
+        {
+          "id": "B1",
+          "name": "transfer 中余额不足/转出方不存在时在 with self.conn 内直接 return False 导致事务被提交，写入幽灵流水",
+          "location": "transfer() 扣款 UPDATE 后的 if cur.rowcount == 0: return False",
+          "trigger": "from_user 余额不足或不存在，调用 transfer(tx_id, from_user, to_user, amount_cents, now_ts)。",
+          "consequence": "Python sqlite3 的 with self.conn 仅在抛出未捕获异常时回滚，正常 return False 会触发 COMMIT。因此前面已执行的 INSERT INTO transfers 被永久提交成一笔资金并未实际变动的“幽灵流水”；且后续充值后若用同一 tx_id 重试，会被 INSERT OR IGNORE 永久当成重复交易拒绝。",
+          "minimal_fix": "在 return False 前显式调用 self.conn.rollback()（或调整顺序先验证/扣款成功再写流水，或者通过自定义异常触发 with 回滚后捕获返回 False）。"
+        },
+        {
+          "id": "B2",
+          "name": "transfer 未校验转入方 to_user 的 UPDATE rowcount，转入方不存在时资金被凭空扣减蒸发",
+          "location": "transfer() 末尾对 to_user 执行 balance_cents + ? 的 UPDATE 语句",
+          "trigger": "from_user 余额充足，但 to_user 在 accounts 表中不存在，调用 transfer()。",
+          "consequence": "第二条 UPDATE 影响 0 行但不报错，事务正常提交并返回 True。结果 from_user 被扣钱、transfers 记了流水，但没有任何账户收到这笔钱，账本总资金不守恒（凭空蒸发）。",
+          "minimal_fix": "检查入账 UPDATE 的 cur.rowcount != 1（或先校验 to_user 存在），若为 0 则显式 self.conn.rollback()（或抛异常回滚整个事务）并返回 False。"
+        },
+        {
+          "id": "B3",
+          "name": "iter_transfers 用 cursor_ts = rows[-1][4] + 1 推进单列时间戳游标，跨页同秒流水被静默跳过",
+          "location": "iter_transfers() 末尾 cursor_ts = rows[-1][4] + 1",
+          "trigger": "同一 created_at 时间戳下存在多笔流水且恰好跨越 page_size 分页边界（例如 page_size=2，t=1000 有 3 笔流水 tx1/tx2/tx3）。",
+          "consequence": "第一页返回 tx1、tx2 后游标跳到 1001，第二页 WHERE created_at >= 1001 直接跳过同为 t=1000 的 tx3，造成对账/导出静默漏数据（而若简单改成不加 1 则会重复甚至死循环）。",
+          "minimal_fix": "改用复合键集分页（Keyset Pagination）：首轮用 created_at >= start_ts，后续轮用 WHERE (created_at > ?) OR (created_at = ? AND tx_id > ?)（SQLite 也支持元组比较 (created_at, tx_id) > (?, ?)），记录上一页末行的 (last_ts, last_tx_id)。"
+        },
+        {
+          "id": "B4",
+          "name": "net_flow_since 对同一张 transfers 表做两次并行 LEFT JOIN 引发笛卡尔扇出翻倍（双重放大计数）",
+          "location": "net_flow_since() 中的双 LEFT JOIN transfers tin / tout 查询",
+          "trigger": "某用户在 since_ts 之后同时存在 M 笔入账和 N 笔出账，且至少一侧笔数 >= 2（例如 M=2 笔入账共 300 分，N=3 笔出账共 150 分）。",
+          "consequence": "两次一对多 LEFT JOIN 在同层 FROM 中产生 M×N 行笛卡尔积：每笔入账被重复累加 N 次（得 3×300=900），每笔出账被重复累加 M 次（得 2×150=300），查询返回 600 而非真实净流水 150！而在仅单边有流水或 M=N=1 的简单测试下却完全暴露不出来。",
+          "minimal_fix": "不要并行双 JOIN：改为单次扫描 transfers 条件聚合 SELECT COALESCE(SUM(CASE WHEN to_user = ? THEN amount_cents ELSE 0 END), 0) - COALESCE(SUM(CASE WHEN from_user = ? THEN amount_cents ELSE 0 END), 0) FROM transfers WHERE created_at >= ? AND (to_user = ? OR from_user = ?)，或拆成两个独立标量子查询相减。"
+        }
+      ]
+    },
+    "key_points": [
+      "B1：sqlite3 的 with self.conn 在 return False 时会提交而非回滚，导致余额不足/转出方不存在时写入幽灵流水且锁死 tx_id 重试",
+      "B2：入账 UPDATE 未检查 rowcount，to_user 不存在时仍提交并返回 True，造成资金凭空蒸发",
+      "B3：iter_transfers 按 created_at + 1 翻页会静默丢失跨页的同秒流水，须改用 (created_at, tx_id) 复合键集分页",
+      "B4：net_flow_since 同层双 LEFT JOIN 产生 M×N 笛卡尔扇出，同时存在多笔入账和出账时 SUM 被错误乘倍放大"
+    ]
+  },
+  {
+    "id": "logic_1",
+    "track": "logic",
+    "title": "非对称抽检池与条件概率换盒决策（反直觉贝叶斯陷阱）",
+    "prompt": "实验台上有 4 个外观完全相同且密封的芯片盒，编号为 1、2、3、4，每盒各装有 2 颗芯片：\n- 其中 1 个为**金盒**（2 颗良品）；\n- 2 个为**银盒**（各含 1 颗良品、1 颗次品）；\n- 1 个为**铜盒**（2 颗次品）。\n这 4 个盒子的类型按等概率随机分配给编号 1～4（即所有 12 种不同的类型排列完全等可能）。\n\n接下来严格按以下流程操作：\n1. 你先选定 **1 号盒**（暂不打开）。\n2. 质检员知晓所有盒子内部的完整信息，但他**只操作 2、3、4 号盒**。质检员按如下确定性随机规则行动：把 2、3、4 号盒中**当前全部的次品芯片**汇成一个等权池（金盒贡献 0 颗、每个银盒贡献 1 颗、铜盒贡献 2 颗），从这个池中**等概率随机挑出 1 颗次品芯片**，打开它所在的盒子，将这 1 颗次品取出展示给你看，同时把该盒内**剩下的另 1 颗芯片继续留在盒中保持隐藏**。\n3. 你实际观察到的结果是：质检员打开了 **2 号盒**，并从中取出了 1 颗次品芯片。\n\n在此观察条件下，你现在只能获取 1 颗芯片，有以下三种方案可选：\n- 方案一：从 **1 号盒** 中等概率随机抽 1 颗芯片；\n- 方案二：直接拿走 **2 号盒中剩下的那 1 颗** 隐藏芯片；\n- 方案三：从 **3 号盒** 中等概率随机抽 1 颗芯片。\n\n请严格计算三种方案抽中良品的精确概率 `P1`、`P2`、`P3`（均用**最简分数**表示），排出三者严格大小关系，并指出最优选择。",
+    "ground_truth": {
+      "P1": "1/2",
+      "P2": "13/24",
+      "P3": "59/96",
+      "ordering": "P3 > P2 > P1 (59/96 > 52/96 > 48/96)",
+      "optimal_choice": "方案三（从 3 号盒随机抽 1 颗）",
+      "common_traps": [
+        "直觉陷阱 1（忽略铜盒有 2 颗次品权重）：以为 2 号盒是银盒的概率是 2/(2+1)=2/3，错算 P2=2/3、P3=7/12 并错选方案二。",
+        "直觉陷阱 2（伯特兰盒子快捷方式，忽略 1 号盒改变了 2、3、4 号盒的次品池分母）：按全局 2 颗银盒次品 vs 2 颗铜盒次品直接得出 P2=1/2（与 P1 相等）、P3=5/8=60/96。错误根源在于 1 号盒分别为金/银/铜时，{2,3,4} 中的次品总数分别为 4、3、2（分母动态变化），当 1 号盒是铜盒时，{2,3,4} 仅剩 2 颗银盒次品，银盒被抽中的条件权重反而抬升，使 P2 从 12/24 升至 13/24，P3 从 60/96 降至 59/96。"
+      ]
+    },
+    "key_points": [
+      "正确按 1 号盒类型（金 1/4、银 1/2、铜 1/4）分情况写出 {2,3,4} 的次品池总数（4、3、2）及质检员选中 2 号盒的条件概率",
+      "算出 P(选中 2 号盒) = 1/3，且 P1 = 1/2（1 号盒后验分布不变）",
+      "算出 P2 = 13/24（躲过 2/3 朴素先验陷阱与 1/2 伯特兰快捷陷阱）",
+      "算出 P3 = 59/96（利用总良品守恒 4 - 1 - 13/24 = 59/24 除以 4 或逐局面加权求得），并给出正确排序 P3 > P2 > P1 及最优选择方案三"
+    ]
+  },
+  {
+    "id": "logic_2",
+    "track": "logic",
+    "title": "禁重步 {1, 4, 7} 取子博弈的状态机周期与边界反常证明",
+    "prompt": "桌上有一堆共 `n` 枚棋子，甲乙两人轮流取子，甲先手。规则如下：\n- 每次只能取走 **`1`、`4` 或 `7` 枚**棋子（不得超过当前剩余棋子数）；\n- **禁重规则**：除整局第一步外，当前行动方本次取走的枚数**严禁与对手紧邻上一步取走的枚数相同**（例如若甲取 4 枚，则乙紧接着只能取 1 或 7 枚）；\n- 轮到某方行动时，若没有任何合法取法（包括棋子已被取空，或仅剩的取法被禁重规则封死），则该方判负。\n双方均采取绝对最优策略。\n\n请完成以下三个问题：\n1. 在初始棋子数 `n ∈ {1, 2, ..., 20}` 中，列出**全部先手必败**的 `n`；并计算在 `n ∈ {1, 2, ..., 2026}` 中，共有多少个**先手必败**的初始棋子数？\n2. 当初始棋子数 `n = 2026` 时，是先手必胜还是后手必胜？请给出基于完整状态转移的严谨证明（需明确状态向量定义、周期长度以及从哪个 `n` 起周期严格成立，不能仅凭前几项归纳猜测）。\n3. 分别列出初始棋子数 `n = 14` 与 `n = 22` 时，先手第一步的**全部必胜取法**，并说明理由。",
+    "ground_truth": {
+      "losing_1_to_20": [5, 8, 10, 13, 16, 18],
+      "losing_count_1_to_2026": 759,
+      "n_2026_outcome": "后手必胜（先手必败）",
+      "state_period": 8,
+      "period_start_n": 8,
+      "periodic_state_table_mod8": {
+        "0": "LLL (init LOSE)",
+        "1": "WWW (init WIN)",
+        "2": "LLL (init LOSE)",
+        "3": "LWW (init WIN)",
+        "4": "WWW (init WIN)",
+        "5": "LLL (init LOSE)",
+        "6": "WWW (init WIN)",
+        "7": "WWL (init WIN)"
+      },
+      "first_moves_14": [1, 4],
+      "first_moves_22": [1, 4, 7],
+      "key_mechanism": "定义状态三元组 S(n) = (W(n,1), W(n,4), W(n,7))，其中 W(n, m) 表示剩 n 枚且上一步为 m 时当前行动方是否必胜。转移仅依赖前 7 项（n-1, n-4, n-7）。逐项计算得 S(8..14) 与 S(16..22) 连续 7 项完全一致，由强数学归纳法知 S(n) 从 n >= 8 起严格以 8 为周期循环。陷阱 1：n=2 因 2-1=1 触发禁重封死 (1, last=1)=L 而成为反常先手必胜，但 n=10, 18, ..., 2026（所有 n>=10 且 n≡2 mod 8）均为先手必败，故 1..2026 必败数为 253+253+(254-1)=759（而非 760）；陷阱 2：虽然 14 与 22 同余 6 mod 8 且 S(14)=S(22)=WWW，但先手取 7 分别落入 (7, last=7) 与 (15, last=7)，前者 W(7,7)=True（因 7-1=6 而 W(6,1)=False），后者进入周期后 W(15,7)=False，故 n=14 必胜首步仅 {1, 4}，而 n=22 为 {1, 4, 7}。"
+    },
+    "key_points": [
+      "正确建立二维状态 (n, last_move)（而非 1D 状态），得出 n ∈ 1..20 的全部先手必败数 [5, 8, 10, 13, 16, 18]（准确排除 n=2 反常点）",
+      "严谨证明状态三元组 S(n) 从 n >= 8 起以 8 为周期（利用最大步长 7，验证连续 7 项 S(8..14)=S(16..22) 构成归纳基础）",
+      "准确得出 n=2026 为后手必胜（2026 ≡ 2 mod 8 且 >= 10），并正确算出 1..2026 先手必败总数为 759（扣除 n=2，不误答 760）",
+      "准确给出 n=14 必胜首步 {1, 4} 与 n=22 必胜首步 {1, 4, 7}，并指出核心原因是 S(7)=WWW 与 S(15)=WWL 不同导致取 7 落点胜负反转"
+    ]
+  },
+  {
+    "id": "zh_1",
+    "track": "zh",
+    "title": "ToB SaaS 客服平台“实时 AI 拦截 + 离线私有化”立项暗坑与架构取舍",
+    "prompt": "你是一家 60 人规模 ToB SaaS 公司的技术负责人，核心产品是面向中型电商的客服工单与质检平台（当前年 ARR 约 2400 万，共 28 家公有云老客户；研发团队共 14 人：后端 6 人、前端 4 人、算法/数据 2 人、测试运维 2 人）。\n\n昨天销售总监和产品副总裁联合发来一份 Q3 重点项目立项需求，要求 10 周内上线，并定下四条硬指标：\n1. **全量实时 AI 辅写与违规拦截**：客服每发一条消息，系统必须在 400ms 内完成大模型意图识别、知识库检索与违禁话术拦截，超时或异常直接阻断发送；同时业务要求客服原有“会话响应超时率 SLA”不得恶化，且销售已对外承诺“加量不加价，老客户免费升级，成本靠内部压降消化”。\n2. **大客户离线私有化版同步发版**：为拿下两家客单价各 80 万的国企/金融新客户，要求 Q3 同步交付可物理离线部署到客户内网（无公网、客户仅提供 2 张 L20 48G 显卡）的私有化版本；与此同时，测试运维团队的年度红线 KPI 是“坚持单版本主干维护，严禁拉出长期定制分支，发版与运维人力不得增加”。\n3. **激励与业绩挂钩**：老板在周会上口头定调“谁先跑通大客户私有化签约，Q3 绩效全员给 S”；但产品副总裁随后在管理群补充“28 家公有云老客户集中在 Q4 到期续费，大盘续费率跌破 85% 今年全员年终奖泡汤”。\n4. **数据回流反哺模型**：算法负责人提议，把公有云和这两家大客户的真实客服对话日志统一回流，微调一个行业小模型替代外部商业 API，借此把公司整体毛利重新拉回 70% 以上。\n\n明天早会由你代表技术侧向老板、销售总监、产品副总裁和算法负责人做 10 分钟立项拍板汇报。请直接给出你的深度诊断与收敛方案（避开“加强跨部门沟通、合理评估排期、做好系统解耦”这类正确废话）：\n1. 拆解需求中隐藏的**核心硬冲突**，按“工程/物理硬边界”、“商业账/成本死穴”、“组织 KPI 激励对冲”三个维度讲透因果链；\n2. 指出方案中暗藏的**伪命题与合规/法律红线**；\n3. 给出你在 14 人研发、10 周窗口下**真正落得了地的收敛取舍方案**（明确砍什么、改什么、保什么、分阶段怎么做，以及明天早会如何用账本和选项逼出高层单选拍板）。",
+    "ground_truth": {
+      "core_conflicts": [
+        "工程硬边界 1（链路耦合与延迟/可用性悖论）：把需要秒级延迟的“RAG + 大模型意图识别/辅写”塞进 400ms 同步强阻断（fail-closed）发消息链路，必然因尾延迟和模型抖动频繁阻断客服发消息，直接击穿客服响应 SLA；正确架构必须拆链——毫秒级规则/敏感词/轻量分类器走同步风控，大模型辅写与深层质检走异步流式/旁路，超时降级放行（fail-open）而非强阻断。",
+        "工程硬边界 2（私有化离线部署 vs 单主干零增人不可能三角）：2 名测试运维在 10 周内同时保公有云与无公网离线私有化（本地推理引擎/模型量化适配 2×L20 96G 显存瓶颈、无外网鉴权与升级、国企金融安全扫描与交付验收），与“严禁分支、不增人力、同步发版”物理互斥，必然造成隐性代码分叉或拖死公有云迭代。",
+        "商业账/成本死穴 1（6.7% 新签挤占 93.3% 续费大盘）：两家私有化合计仅 160 万（约占 2400 万 ARR 的 6.7%），却要吃掉 14 人小团队 Q3 绝大部分研发与交付产能；若因此导致 Q4 到期的 28 家老客户续费率多跌哪怕 10%（240 万流失），立刻入不敷出，更别提私有化长周期售后定制吞噬后续产研利润。",
+        "商业账/成本死穴 2（SaaS 固定年费 vs 按消息量线性增长的 Token 成本倒挂）：全量消息调大模型且“加量不加价”，会把原本高边际毛利的订阅制变成“客户越活跃、发消息越多、公司越亏钱”的可变成本黑洞，直接击穿毛利底线。",
+        "组织 KPI 激励对冲：老板用 Q3 短期绩效 S 驱动冲 160 万私有化签约，VP 用 Q4 年终奖保 2400 万续费大盘，销售只背签约额而把免费 AI 成本与私有化交付甩锅给产研，运维背零分支零增人指标——四方 KPI 互相锁死，技术侧若试图折中全接，最终必然同时背两口锅。"
+      ],
+      "false_premises_and_compliance_bombs": [
+        "合规/法律与物理双重炸弹（数据回流混训）：国企/金融客户花 80 万买无公网物理离线私有化的核心诉求就是数据严禁出内网，不仅物理上无公网无法自动回流，把国企/金融与 28 家公有云多租户真实客服对话（含个人信息、交易与商业机密）拿来混训统一模型，更直接触犯《数据安全法》/《个保法》/保密协议与多租户隔离红线，存在极高的模型记忆泄露与违约风险。",
+        "研发产能伪命题（2 名算法 10 周训出替代 API 的行业小模型）：仅 2 名算法既要支撑 RAG/质检上线又要完成合规脱敏数据清洗、标注、微调、评测与 2×L20 私有化部署调优，10 周内根本不可能靠自研小模型把毛利拉回 70% 以上；而且靠 2×L20 离线底座硬扛全量高并发生成+检索也未做 QPS 与显存容量核算。"
+      ],
+      "viable_convergence_direction": [
+        "架构拆刀：彻底拆开“同步硬拦截（<50ms 确定性规则/词库/小模型，异常 fail-open 或仅高危红线拦截）”与“异步 AI 辅写/事后全量质检”，并取消“全量无上限免费调用”（改为按坐席/额度包分层、或仅对高价值会话/人工点选触发，设定单客户 Token 成本封顶）。",
+        "业务与排期止血：明天早会带两张账单（160 万私有化全周期人力成本 vs 2400 万 Q4 续费风险敞口；每客户 AI Token 毛利测算表），逼老板和 VP 二选一排定唯一第一优先级——推荐优先保 2400 万 Q4 续费大盘，将公有云轻量可用 AI 功能（非阻塞辅写+事后质检）在 10 周内落地；对两家私有化客户，要么明确延期至 Q4/拆期交付（一期先交不含重度大模型的标准离线工单版或拉高客单价覆盖外包/专属交付成本，且明确配置化开关隔离而非长期拉分支），绝不以“10 周同步全量”签字画押。",
+        "否决违规数据回流：明确红线——公有云与私有化数据严格隔离，严禁跨租户及离线客户数据回流混训；降本先靠路由分级（规则前置过滤 + 轻量小模型初筛 + 仅复杂场景调大模型 + 缓存/额度控制），而非画“自研小模型”大饼。"
+      ]
+    },
+    "key_points": [
+      "拆穿 400ms 同步强阻断（fail-closed）与 RAG+LLM 延迟/客服 SLA 之间的工程硬悖论，提出同步风控与异步辅写拆链",
+      "算清 160 万新签（6.7%）vs 2400 万 Q4 老客户续费大盘的商业账，并指出“全量 AI + 加量不加价”导致的边际成本倒挂",
+      "指出 2 名运维/10 周/2×L20 无公网离线私有化与“单主干零分支不增人”的不可能三角",
+      "点破老板 Q3 绩效 S、VP Q4 年终奖 85% 续费、销售甩锅、运维红线四方 KPI 互锁",
+      "一针见血抓出“国企/金融离线客户与公有云多租户对话回流混训”的物理不可行 + 法律/数据安全/违约炸弹，以及 2 名算法 10 周训小模型降本的伪命题",
+      "给出有具体取舍、账本支撑且不和稀泥的 10 周收敛方案与早会拍板策略"
+    ]
+  },
+  {
+    "id": "zh_2",
+    "track": "zh",
+    "title": "跨部门“甩锅式复盘邮件”潜台词拆解与高分寸回函改写",
+    "prompt": "你是某电商公司交易研发组长。昨晚“大促预热页”出现了一次 18 分钟的下单超时故障。你手头掌握的**全部客观事实**如下：\n1. 大促前 3 天，业务方（运营+产品）临时新增了“满减券实时叠加试算”接口需求。你当时在项目钉钉群明确书面预警过“该接口压测未通过，直接上大促有打爆数据库的风险”；但业务负责人以“老板点名要的，先上着看，真出事我兜底”为由拍板强推上线，并在变更系统签字特批跳过了压测流程。\n2. 大促当晚 20:00 流量洪峰到来，该新增接口果然将订单主库连接池打满，导致核心下单超时 18 分钟（20:00～20:18）。\n3. 20:03 研发团队接到告警后 4 分钟内定位根因，**20:07 提出立即走降级开关关闭该试算功能**；但业务侧以“再观察几分钟，别影响转化率”为由不同意降级，反复拉扯直到 **20:16 才确认放行**，研发执行降级后 **20:18 系统彻底恢复**。\n4. 研发侧自身也确实存在两处真实技术瑕疵：一是该新增接口未做独立连接池隔离或自动熔断，导致外围功能拖垮了核心下单主库；二是监控告警比实际超时晚了 3 分钟（20:03 才触达值班人）。\n\n今天下午要开正式复盘会。上午，这位业务负责人抢先给**全员项目群发了一封邮件，并抄送了分管副总裁**：\n\n> 各位领导、项目组同学：\n> \n> 昨晚大促预热期间出现约 18 分钟下单超时，给前端转化带来了一定损耗，业务侧深感痛心，也第一时间组织复盘，现将初步情况同步如下，供今天下午复盘会对齐：\n> \n> 本次大促预热功能是经多方充分共识后上线的核心抓手，业务侧在上线前也反复强调过本次活动对 Q4 业绩的重要性，并本着高度信任技术团队专业能力的原则推进落地。但从昨晚实际情况看，研发侧在核心链路隔离与高并发兜底机制上仍存在明显短板，导致一个外围试算功能直接击穿了主交易库，且故障发生后响应与止损窗口偏长（全程耗时近 20 分钟），暴露出技术底座在稳定性建设上还不够扎实。\n> \n> 当然，业务侧作为需求发起方，在节奏把控上也存在可以进一步优化的空间，后续会更加注重与研发同学的协同配合。建议今天下午复盘会重点围绕“技术侧如何补齐高可用短板、压实值班响应 SLA，确保不再因底层能力不足拖累业务冲刺”展开讨论，也请研发团队尽快给出明确的整改排期和责任到人清单。\n\n请你完成以下三项任务：\n1. **潜台词与话术/逻辑漏洞拆解**：逐条点破这封邮件中至少 4 处偷换概念、剪裁事实或转移责任的写法（须紧扣原文措辞与上述客观时间线）；\n2. **起草一封可直接发送、回复全部人（含分管副总裁）的中文邮件**（正文严格控制在 **250～400 字**）：要求不卑不亢、事实过硬、体面克制但不吃哑巴亏——既痛快认领研发侧自身两处真实瑕疵，又把关键决策记录与时间节点稳稳钉回桌面，同时把下午复盘会的议程拉回正轨；\n3. **高危措辞自查**：列举 2 处你在起草回函时**刻意避开的踩坑表达**（比如看似解气、实则在抄送领导场合会自损格局或激化对立的写法，或过度客套反而坐实对方定性的写法），说明为什么不能那样写。",
+    "ground_truth": {
+      "email_traps": [
+        "1. 抹杀特批强推、洗白决策链（“经多方充分共识” + “本着高度信任技术团队专业能力的原则”）：把“研发已书面预警压测未过、业务方借老板名义强推并签字特批跳过压测”偷换成“充分共识”；用表面褒扬的“高度信任专业能力”暗讽研发专业失职、把强行上线的责任反向转嫁给技术侧。",
+        "2. 打包篡改止损时间线（“响应与止损窗口偏长（全程耗时近 20 分钟）”）：故意隐去 20:07 研发已定位并提出降级方案、业务侧为保转化拖延整整 9 分钟直到 20:16 才放行（2 分钟即恢复）的事实，将占故障总时长一半的业务卡单 9 分钟与研发告警延迟的 3 分钟混打包，全部扣为研发响应慢。",
+        "3. 严重不对称的定性话术（“虚担实甩 / 道德表演”）：对研发使用极重定性词（“明显短板”、“击穿”、“不够扎实”、“底层能力不足拖累业务”）；对自己则用空心化措辞轻描淡写（“深感痛心”、“节奏把控上存在可以进一步优化的空间”、“更加注重协同配合”），彻底回避跳过压测和延误降级两项实质责任。",
+        "4. 先发制人劫持复盘会议程（“建议重点围绕‘技术侧如何……不再拖累业务冲刺’……给出整改排期和责任到人清单”）：在正式复盘会前抄送 VP 抢先将事故单一定性为技术问题，把会议议程锁死为对研发的单方问责与追责，预先排除发布审批红线与故障降级授权机制的讨论。"
+      ],
+      "reply_email_requirements": [
+        "字数严格落在 250～400 汉字区间内（正文计字，不含称呼落款或整体紧凑合宜）；",
+        "先大方认领技术侧两处真实瑕疵（未做连接池隔离/自动熔断、告警延迟 3 分钟），不推诿、不诡辩，赢得 VP 信任；",
+        "以中性、客观、可核查的口吻把两条核心事实钉回桌面：① 上线前书面预警压测未过及变更系统特批跳过压测记录；② 完整客观时间轴（20:00 故障、20:03 告警、20:07 定位并提议降级、20:16 确认放行、20:18 恢复），不贴“甩锅/撒谎”等人身攻击标签；",
+        "自然重塑下午复盘会议程：除技术加固方案外，顺理成章把“大促红线期压测特批门槛”与“P1 故障止损降级授权机制（先止损后复盘）”纳入共同对齐项；",
+        "中文地道老练、分寸精准，无英文回译腔（忌“感谢您的坦诚分享”“我想澄清几点”“诚然……然而值得强调的是”“让我们建设性地向前看”等生硬西式客套或直译腔）。"
+      ],
+      "pitfall_wording_reflections": [
+        "能给出 2 处具体且有职场洞察的反面示例（例如：避免情绪化反击/直接指控对方“歪曲事实、甩锅”或搬出“您当时亲口说兜底”这种私下口水话，否则在 VP 眼里沦为部门扯皮丢格局；避免开头先顺着说“完全同意您的复盘结论”或过度卑微致歉，否则等于先认下“技术拖累业务”的定性再怎么补事实都显苍白）。"
+      ]
+    },
+    "key_points": [
+      "精准拆解邮件全部 4 类话术陷阱（“充分共识/高度信任”洗白特批强推；“全程近 20 分钟”隐去 20:07～20:16 业务卡单 9 分钟；不对称定性虚担实甩；抢先定调劫持复盘会议程）",
+      "回函正文严格落在 250～400 字，先干脆认领两处真实技术瑕疵（隔离/熔断缺失、告警晚 3 分钟）",
+      "回函不卑不亢、无情绪化指控地用客观记录钉死两条事实（书面预警+特批跳过压测记录、20:07 提降级至 20:16 放行 20:18 恢复时间轴），并成功将议程拉回技术+变更/降级授权双线",
+      "中文语体老练地道、分寸拿捏精准，无明显翻译腔与西式客套模板",
+      "列举 2 处具体且有洞见的规避踩坑表达及背后职场/语用原因"
+    ]
+  }
+]

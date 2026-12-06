@@ -1,0 +1,5 @@
+# Core runners (runner/), statistical reproduction (analysis/), chart SVG generation (scripts/generate_charts.py),
+# and privacy audit (scripts/privacy_audit.py) require Python 3.10+ standard library ONLY.
+#
+# Optional dependency for exact symbolic LP & GF(2) ground-truth verification in benchmarks/v2/verify_gt_v2.py:
+sympy>=1.12

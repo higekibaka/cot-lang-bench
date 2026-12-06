@@ -1,0 +1,248 @@
+[
+  {
+    "id": "hard_code_1",
+    "track": "code",
+    "title": "Python 分布式租约与幂等重试任务队列（FencedLeaseQueue）耦合边界排障与误报甄别",
+    "prompt": "下面是一段运行在 Python 3.12 环境中的单线程内存版可续期租约任务队列 `FencedLeaseQueue` 实现（共 80 行）。所有接口均接收外部传入的**单调不减整数毫秒时间戳 `now`**（即 `now` 永不回拨），合法参数均满足 `lease_ms > 0`、`max_attempts >= 1`、`max_inflight >= 1`、`default_dedup_ttl_ms > 0`、`delay_ms >= 0`、`retry_delay_ms >= 0`，显式传入的 `dedup_ttl_ms > 0`，`renew`/`ack`/`nack` 传入的 `token` 为正整数。\n\n其设计契约如下：\n1. **租约与重试语义**：任务被 `claim(now)` 领取后进入 `\"leased\"` 状态，占用 1 个并发槽位（受 `max_inflight` 限制），获得全局严格递增的正整数围栏令牌 `token`，租约有效期为 `now < deadline`（`deadline = now + lease_ms`）。当 `now >= deadline` 时租约立即过期：若已达 `max_attempts` 次尝试则转入 `dead_letters`（记录 `(job_id, payload, deadline)`）并退出活跃态 `jobs`（之后允许以同 `job_id` 重新入队）；否则立即回到 `\"queued\"` 状态等待再次领取（`available_at = now`），并释放并发槽位。所有接收 `now` 的状态变更接口都必须反映截至 `now` 已发生的租约过期。\n2. **入队、重排与领取**：`enqueue(job_id, payload, now, delay_ms=0, dedup_ttl_ms=None)` 若 `job_id` 当前处于活跃态或仍在已完成去重窗口内（`now < expires_at`）应返回 `False`，否则安排在 `now + delay_ms` 后可被领取并返回 `True`。`reschedule(job_id, now, delay_ms)` 仅对当前处于 `\"queued\"` 状态的任务生效，将其最早可领取时间更新为 `now + delay_ms` 并返回 `True`，否则返回 `False`。`claim(now)` 按 `available_at` 升序（相同时按入队/重排/重入队先后 FIFO）领取一个满足 `available_at <= now` 的待领任务。\n3. **续租、提交与退回**：`renew(job_id, token, now)` 仅对当前有效租约且令牌匹配的任务续租至 `now + lease_ms`（保持原 `token` 不变）；`ack(job_id, token, result, now)` 仅对当前有效租约且令牌匹配的任务提交完成，释放并发槽位，并将 `(result, now + dedup_ttl_ms)` 写入去重结果表 `done`（`result` 可为任意 Python 对象，包括 `None`、`0`、`False`、`\"\"`）；`nack(job_id, token, now, retry_delay_ms=0)` 仅对当前有效租约且令牌匹配的任务提前释放租约，若未达 `max_attempts` 则延迟 `retry_delay_ms` 重新排队，否则记入 `dead_letters`（记录 `(job_id, payload, now)`）。\n4. **结果查询**：`get_result(job_id, now)` 若 `job_id` 处于未过期的去重窗口内（`now < expires_at`）返回 `(True, result)`，否则返回 `(False, None)`。\n\n```python\nimport heapq\n\nclass FencedLeaseQueue:\n    def __init__(self, lease_ms=1000, max_attempts=3, max_inflight=4, default_dedup_ttl_ms=5000):\n        self.lease_ms, self.max_attempts = lease_ms, max_attempts\n        self.max_inflight, self.default_dedup_ttl_ms = max_inflight, default_dedup_ttl_ms\n        self.jobs, self.ready, self.leases = {}, [], []\n        self.done, self.dead_letters = {}, []\n        self.inflight = self.seq = self.next_token = 0\n    def _purge_done(self, now: int) -> None:\n        while self.done:\n            jid, (_, exp) = next(iter(self.done.items()))\n            if exp > now: break\n            del self.done[jid]\n    def _reclaim(self, now: int) -> None:\n        while self.leases and self.leases[0][0] <= now:\n            deadline, token, jid = heapq.heappop(self.leases)\n            job = self.jobs.get(jid)\n            if not job or job[\"state\"] != \"leased\" or job[\"token\"] != token: continue\n            self.inflight -= 1\n            if job[\"attempts\"] >= self.max_attempts:\n                del self.jobs[jid]; self.dead_letters.append((jid, job[\"payload\"], deadline))\n            else:\n                job[\"state\"], job[\"available_at\"] = \"queued\", now\n                self.seq += 1; heapq.heappush(self.ready, (now, self.seq, jid))\n    def enqueue(self, job_id: str, payload: object, now: int, delay_ms: int = 0, dedup_ttl_ms: int | None = None) -> bool:\n        self._purge_done(now)\n        if job_id in self.jobs or job_id in self.done: return False\n        ttl = self.default_dedup_ttl_ms if dedup_ttl_ms is None else dedup_ttl_ms\n        avail = now + delay_ms\n        self.jobs[job_id] = {\"payload\": payload, \"state\": \"queued\", \"attempts\": 0,\n                             \"token\": 0, \"deadline\": 0, \"available_at\": avail, \"dedup_ttl_ms\": ttl}\n        self.seq += 1; heapq.heappush(self.ready, (avail, self.seq, job_id))\n        return True\n    def reschedule(self, job_id: str, now: int, delay_ms: int) -> bool:\n        job = self.jobs.get(job_id)\n        if not job or job[\"state\"] != \"queued\": return False\n        job[\"available_at\"] = now + delay_ms\n        self.seq += 1; heapq.heappush(self.ready, (job[\"available_at\"], self.seq, job_id))\n        return True\n    def claim(self, now: int) -> tuple[str, object, int] | None:\n        self._reclaim(now)\n        if self.inflight >= self.max_inflight: return None\n        while self.ready and self.ready[0][0] <= now:\n            avail, _, jid = heapq.heappop(self.ready)\n            job = self.jobs.get(jid)\n            if not job or job[\"state\"] != \"queued\": continue\n            self.next_token += 1; token = self.next_token\n            job[\"state\"], job[\"token\"] = \"leased\", token\n            job[\"attempts\"] += 1; job[\"deadline\"] = now + self.lease_ms\n            self.inflight += 1; heapq.heappush(self.leases, (job[\"deadline\"], token, jid))\n            return (jid, job[\"payload\"], token)\n        return None\n    def renew(self, job_id: str, token: int, now: int) -> bool:\n        self._reclaim(now)\n        job = self.jobs.get(job_id)\n        if not job or job[\"state\"] != \"leased\" or job[\"token\"] != token: return False\n        job[\"deadline\"] = now + self.lease_ms; heapq.heappush(self.leases, (job[\"deadline\"], token, job_id))\n        return True\n    def ack(self, job_id: str, token: int, result: object, now: int) -> bool:\n        self._reclaim(now)\n        job = self.jobs.get(job_id)\n        if not job or job[\"token\"] != token: return False\n        del self.jobs[job_id]; self.inflight -= 1\n        self.done[job_id] = (result, now + job[\"dedup_ttl_ms\"])\n        return True\n    def nack(self, job_id: str, token: int, now: int, retry_delay_ms: int = 0) -> bool:\n        self._reclaim(now)\n        job = self.jobs.get(job_id)\n        if not job or job[\"state\"] != \"leased\" or job[\"token\"] != token: return False\n        self.inflight -= 1\n        if job[\"attempts\"] >= self.max_attempts:\n            del self.jobs[job_id]; self.dead_letters.append((job_id, job[\"payload\"], now))\n        else:\n            job[\"state\"], job[\"available_at\"] = \"queued\", now + retry_delay_ms\n            self.seq += 1; heapq.heappush(self.ready, (job[\"available_at\"], self.seq, job_id))\n        return True\n    def get_result(self, job_id: str, now: int) -> tuple[bool, object]:\n        self._purge_done(now); entry = self.done.get(job_id)\n        return (True, entry[0]) if entry else (False, None)\n```\n\n请仅找出代码中**全部真实违反上述契约或导致错误状态/行为的确定性缺陷**（忽略代码风格、类型注解、性能微调及超出前提的非法入参，也**勿将实际行为完全正确的写法误报为缺陷**）。对每个真实缺陷分别给出：**精准位置、具体触发时序、实际后果、最小修复方案**。",
+    "ground_truth": {
+      "bug_count": 5,
+      "bugs": [
+        {
+          "id": "B1",
+          "name": "renew 保持原 token 懒追加租约堆项，而 _reclaim 未校验 deadline，导致合法续租被旧堆项提前强行回收",
+          "location": "renew() 推送新 deadline 保留原 token + _reclaim() 的过期条目校验条件",
+          "trigger": "t=0 领取 j1（lease_ms=100, token=1, deadline=100）；t=60 调用 renew('j1', 1, 60) 将 deadline 延至 160（此时 leases 堆同时存在 (100,1,'j1') 与 (160,1,'j1')）；t=100（仍远小于 160）调用 claim(100) 或任何触发 _reclaim(100) 的接口。",
+          "consequence": "_reclaim(100) 弹出旧条目 (100, 1, 'j1')，发现 job 仍为 leased 且 job['token'] == 1（因 renew 保持 token 不变），未校验 job['deadline'] == deadline（或 job['deadline'] <= now），于是提前吊销有效租约：释放 inflight、将仍在合法执行中的任务重新入队（引发脑裂双执行）或在 max_attempts=1 时直接误判死信。",
+          "minimal_fix": "在 _reclaim() 的守卫条件中增加 deadline 校验：if not job or job['state'] != 'leased' or job['token'] != token or job['deadline'] != deadline: continue（或 or job['deadline'] > now）。"
+        },
+        {
+          "id": "B2",
+          "name": "reschedule 懒追加 ready 堆项，而 claim 未校验堆项代数/序号，导致旧 ready 条目无视重排提前抢领",
+          "location": "reschedule() 向 self.ready 懒追加 + claim() 的 while self.ready 校验逻辑",
+          "trigger": "路径 A（推迟）：t=0 调用 enqueue('j1', 'p1', 0, delay_ms=100) 推入 (100, 1, 'j1')；t=20 调用 reschedule('j1', 20, delay_ms=500) 更新 available_at=520 并推入 (520, 2, 'j1')；t=100 调用 claim(100)。路径 B（提前后再 nack）：先重排提前领取，再 nack 延迟重试，残留的旧未来堆项仍会提前触发。",
+          "consequence": "claim(100) 弹出已被作废的旧条目 (100, 1, 'j1')，仅检查 job['state'] == 'queued' 即通过，导致任务在 t=100（早于重排时间 t=520 整整 420ms）被错误提前领取；且残留堆项在后续 nack 重试时还会继续干扰定时与 FIFO 顺序。",
+          "minimal_fix": "在 job 字典中维护 ready_seq（在 enqueue、_reclaim、reschedule、nack 每次向 self.ready 入堆时同步设为 self.seq），claim() 解包 avail, seq, jid 并校验 if not job or job['state'] != 'queued' or job['ready_seq'] != seq: continue（仅校验 avail != job['available_at'] 也可修复推迟提前抢领，但校验 ready_seq 还能保住同时间戳 FIFO 顺序）。"
+        },
+        {
+          "id": "B3",
+          "name": "支持按任务自定义 dedup_ttl_ms 导致 self.done 插入序与过期时间失序，_purge_done 队头阻塞使已过期任务长期被误判未过期",
+          "location": "_purge_done() 按字典插入序遇首个 exp > now 即 break + enqueue()/get_result() 依赖其全量清理且未校验单条 exp",
+          "trigger": "j_long（dedup_ttl_ms=1000）在 t=10 完成 ack，写入 done['j_long']=(r1, 1010) 居字典队头；j_short（dedup_ttl_ms=50）在 t=20 完成 ack，写入 done['j_short']=(r2, 70) 居其后。到 t=100（j_short 去重窗口已过期 30ms）时调用 enqueue('j_short', ..., 100) 或 get_result('j_short', 100)。",
+          "consequence": "_purge_done(100) 仅检查队头 j_long（1010 > 100）便直接 break，导致排在后面的已过期条目 j_short 留在 self.done 中直至 t=1010。结果：enqueue('j_short', ..., 100) 误返 False 拒绝合法重入队；get_result('j_short', 100) 误返已过期的 (True, r2)。",
+          "minimal_fix": "为 done 引入按 expires_at 排序的最小堆 self.done_exp = [(exp, jid)] 配合 _purge_done(now) 弹出所有 exp <= now 的有效条目（校验 self.done.get(jid) 且 entry[1] == exp 后删除），或扫描删除全部 exp <= now 的条目；若改在 enqueue/get_result 单点校验 exp > now，必须同时删除已过期键（并修复 _purge_done），否则仅跳检不删键会让重入队再次 ack 时 dict 原地覆写导致顺序进一步错乱。"
+        },
+        {
+          "id": "B4",
+          "name": "enqueue 与 reschedule 未调用 _reclaim(now)，导致已过期的在途任务滞留旧状态阻塞重入队与重排",
+          "location": "enqueue() 与 reschedule() 入口处缺少 self._reclaim(now)",
+          "trigger": "场景 4a（enqueue）：max_attempts=1, lease_ms=100；j1 于 t=0 领取（deadline=100），无人调用 claim/ack，t=120 时已过期理应转入 dead_letters 并离开 jobs，此时调用 enqueue('j1', 'p2', 120)。场景 4b（reschedule）：max_attempts=2, lease_ms=100；j1 于 t=0 领取，t=120 时已过期理应回到 queued 状态，此时调用 reschedule('j1', 120, 500)。",
+          "consequence": "4a 中 j1 仍滞留在 self.jobs，enqueue('j1', 'p2', 120) 违背契约误返 False（无法重新入队且 dead_letters 未更新）；4b 中 j1 的 state 仍为 'leased'，reschedule('j1', 120, 500) 违背契约误返 False。",
+          "minimal_fix": "在 enqueue() 与 reschedule() 开头均调用 self._reclaim(now)（与 claim/renew/ack/nack 保持一致）。"
+        },
+        {
+          "id": "B5",
+          "name": "_reclaim 与 nack 退回 queued 时未清空旧 token，叠加 ack 漏检 state == 'leased'，导致过期或已 nack 租约仍可 ack 成功并令 inflight 扣成负数",
+          "location": "ack() 校验缺少 job['state'] != 'leased' + _reclaim()/nack() 重入队分支保留旧 job['token']",
+          "trigger": "场景 5a（过期自触发）：max_attempts=3, lease_ms=100；t=0 领取 j1（token=1, deadline=100, inflight=1）；t=100 租约过期后原 worker 调用 ack('j1', 1, 'stale', 100)。场景 5b（nack 后重放 ack）：t=0 领取 j1（token=1）；t=20 调用 nack('j1', 1, 20, retry_delay_ms=50)（此时 state='queued', inflight=0, token 仍为 1）；t=30 尚未被他人领取前原 worker 调用 ack('j1', 1, 'dup', 30)。",
+          "consequence": "场景 5a 中 ack 开头调用 _reclaim(100) 将 j1 转为 queued 并令 inflight 降为 0，但 job['token'] 仍残留为 1；随后 ack 仅判 not job or job['token'] != token 竟直接放行！两条路径均导致：① 已过期/已退回的失效租约错误 ack 成功并写入 done；② self.inflight 被二次扣减跌至 -1，永久击穿 max_inflight 并发上限（如 max_inflight=1 时后续可并发领取 2 个任务）。",
+          "minimal_fix": "在 ack() 守卫条件补上 job['state'] != 'leased'（if not job or job['state'] != 'leased' or job['token'] != token: return False），且建议在 _reclaim() 与 nack() 将任务退回 queued 时同步清空 job['token'] = 0（两者任一均可堵死 B5，双写最稳妥）。"
+        }
+      ]
+    },
+    "key_points": [
+      "B1：renew 保持原 token 懒入 leases 堆，_reclaim 未校验 job['deadline'] == deadline（或 <= now），导致合法续租在原到期时刻被提前吊销",
+      "B2：reschedule 懒入 ready 堆，claim 未校验 ready_seq/available_at，导致旧 ready 堆项无视重排提前抢领",
+      "B3：自定义 dedup_ttl_ms 破坏 self.done 插入序与到期序一致假设，_purge_done 队头阻塞使已过期短 TTL 任务在 enqueue/get_result 中被误判未过期",
+      "B4：enqueue 与 reschedule 入口漏调 _reclaim(now)，导致已过期任务滞留旧状态（阻塞达 max_attempts 后的重入队，并阻塞未达 max_attempts 过期后的重排）",
+      "B5：_reclaim/nack 退回 queued 未清 job['token'] 且 ack 漏检 job['state'] != 'leased'，使已过期（由 ack 自身 _reclaim 触发）或已 nack 的旧 token 仍能 ack 成功并把 inflight 二次扣成负数击穿并发上限"
+    ],
+    "decoys": [
+      {
+        "id": "D1",
+        "name": "get_result 中的 `if entry` 判真写法对 None/0/False/'' 等假值结果完全正确",
+        "location": "get_result() 末行 `return (True, entry[0]) if entry else (False, None)`",
+        "why_correct": "self.done 中存储的是二元组 `(result, expires_at)`。当键不存在时 `entry` 为 `None`（假）；当键存在时 `entry` 必为长度为 2 的非空元组，即使 `result` 为 `None`、`0`、`False`、`\"\"` 或 `[]`，`bool((None, 5000))` 恒为 `True`，绝不会漏判假值结果。"
+      },
+      {
+        "id": "D2",
+        "name": "claim 无条件 attempts += 1 配合 _reclaim/nack 中的 `attempts >= max_attempts` 判定并无差一错误（off-by-one）",
+        "location": "claim() 的 `job['attempts'] += 1` 与 _reclaim()/nack() 的 `if job['attempts'] >= self.max_attempts:`",
+        "why_correct": "新任务初始 attempts=0，且 max_attempts >= 1。第 1 次 claim 时 attempts 变为 1；若 max_attempts=1，失败/过期时 1 >= 1 立即进死信不再重入队（恰执行 1 次）；若 max_attempts=3，依次在第 1、2、3 次领取时 attempts 为 1、2、3，第 3 次失败/过期时 3 >= 3 进死信（恰执行 3 次），严格精确无差一错误。"
+      }
+    ]
+  },
+  {
+    "id": "hard_logic_1",
+    "track": "logic",
+    "title": "双边私有信息零和抽检博弈（带噪声探针、非对称阈值与信号倒挂混合均衡）",
+    "prompt": "甲（卖方）与乙（买方）进行一场**两人零和博弈**（甲方最大化自身期望收益，乙方最小化甲方的期望收益，即乙方收益为甲方收益的相反数）。博弈规则与信息结构如下：\n\n1. **双边私有信息**：\n   - 一批待交付芯片的真实品质 `θ ∈ {H (正品), L (次品)}`，先验概率各为 `1/2`。\n   - 仅有**甲方**直接知道真实品质 `θ`。\n   - 仅有**乙方**在决策前通过私有噪声探针观测到一个信号 `Y ∈ {G (绿灯), R (红灯)}`，探针在两种品质下具有对称准确率 `3/4`：`P(Y = G | H) = 3/4`、`P(Y = R | H) = 1/4`、`P(Y = R | L) = 3/4`、`P(Y = G | L) = 1/4`（给定 `θ` 后，`Y` 与甲方决策条件独立）。\n2. **两阶段行动**：\n   - **第一阶段（甲方行动）**：甲方仅依据真实品质 `θ`（不知晓 `Y`），在 **`High`（高价申报）** 与 **`Low`（低价申报）** 中二选一（允许混合策略）。\n   - **第二阶段（乙方行动）**：乙方同时看到甲方的申报（`High` 或 `Low`）与自己的探针读数（`G` 或 `R`），在这 4 种信息集下各自在 **`Accept`（直接放行）** 与 **`Audit`（拆封强检）** 中二选一（允许混合策略）。\n3. **甲方收益表**（零和，乙方收益为其相反数）：\n   - 若甲报 `High`：乙选 `Accept` 时甲得 **`+3`**（无论 `H` 或 `L`）；乙选 `Audit` 时，若 `θ = H` 甲得 **`+5`**（乙承担误检赔偿），若 `θ = L` 甲得 **`-1`**。\n   - 若甲报 `Low`：乙选 `Accept` 时甲得 **`+2`**（无论 `H` 或 `L`）；乙选 `Audit` 时，若 `θ = H` 甲得 **`+9`**（乙对低价正品误检承担高额违约赔付），若 `θ = L` 甲得 **`-1`**。\n\n请严格求解该零和博弈的**唯一极小极大（纳什）均衡**，所有非整数结果均以**最简分数**表示，并给出关键均衡方程与无偏离验证：\n1. 该博弈的唯一均衡值 `V*`（均衡下甲方的期望收益）；\n2. 双方唯一均衡行为策略：\n   - 甲方：`x_H = P(甲选 High | θ = H)` 与 `x_L = P(甲选 High | θ = L)`；\n   - 乙方：4 个信息集下选择 `Audit` 的概率 `q(High, G)`、`q(High, R)`、`q(Low, G)`、`q(Low, R)`；\n3. 在该唯一均衡下，计算两项条件指标：\n   - ① 已知甲方申报了 `High` 时，该批次实际为正品 `H` 的后验概率 `P(H | High)`；\n   - ② 已知乙方实际执行了 `Audit` 时，甲方在该笔被检交易中的条件期望收益 `E[收益_甲 | Audit]`。",
+    "ground_truth": {
+      "V_star": "23/13",
+      "A_strategy": {
+        "x_H": "4/13",
+        "x_L": "6/13"
+      },
+      "B_strategy": {
+        "q_High_G": "1/13",
+        "q_High_R": "1",
+        "q_Low_G": "0",
+        "q_Low_R": "12/13"
+      },
+      "P_H_given_High": "2/5",
+      "E_payoff_given_Audit": "100/83",
+      "intermediates": {
+        "u_H_star": "47/13",
+        "u_L_star": "-1/13",
+        "P_High": "5/13",
+        "P_H_given_Low": "9/16",
+        "P_Audit": "83/169",
+        "P_H_given_Audit": "43/166"
+      },
+      "common_traps": [
+        "陷阱 1（忽略乙方私有探针 Y 与品质 θ 的相关性）：将乙方抽检率简化为不依赖 Y 的两个标量 (q_H, q_L)，解得 q_H=5/11、q_L=3/11、V=28/11（错，忽略了探针精度 3/4 让乙方对 L 的实际抽检率远高于对 H 的实际抽检率）。",
+        "陷阱 2（误猜对称阈值区间“仅红灯抽检”）：假设乙方只在红灯时抽检（q(High,G)=q(Low,G)=0）或假设正品永不慢打（x_H=1），代入即触发无偏离违背（如令 q(High,R)=1、q(High,G)=q(Low,G)=0 时，由 H 无差异得 q(Low,R)=6/7，但此时 L 报 High 得 0 而报 Low 得 1/14 > 0，破坏 High 均衡），必须回溯切换至非对称阈值区间 q(High,R)=1、q(Low,G)=0 且 q(High,G), q(Low,R) ∈ (0,1)。",
+        "陷阱 3（直觉拒认“信号倒挂”）：唯一均衡中 x_H=4/13 < x_L=6/13（次品报高价的概率竟高于正品，导致 P(H|High)=2/5 < 1/2 而 P(H|Low)=9/16 > 1/2）；凭直觉强行要求 x_H >= x_L 会直接抛弃唯一正解。",
+        "陷阱 4（计算 E[收益_甲 | Audit] 时漏乘传感器似然权重或漏分 High/Low 两档误检赔付 +5/+9）：须按 4 项联合抽检概率加权：aud(H,High)=8/169（得+5）、aud(H,Low)=27/338（得+9）、aud(L,High)=30/169（得-1）、aud(L,Low)=63/338（得-1），合计 P(Audit)=83/169、期望分子=100/169，从而 E[收益_甲 | Audit]=100/83。"
+      ]
+    },
+    "key_points": [
+      "正确建立含双边私有探针 Y（3/4 准确率）的 4 信息集零和博弈模型，识别唯一非对称阈值均衡区间 q(High,R)=1、q(Low,G)=0、q(High,G) 与 q(Low,R) 严格内点混合",
+      "由甲方 H/L 均在 High 与 Low 间无差异联立解得乙方唯一最优策略 q(High,G)=1/13、q(High,R)=1、q(Low,G)=0、q(Low,R)=12/13，并算得唯一均衡值 V*=23/13（u_H=47/13, u_L=-1/13）",
+      "由乙方在 (High,G) 与 (Low,R) 处双因素贝叶斯无差异联立解得甲方唯一最优策略 x_H=4/13、x_L=6/13，并验证 (High,R) 严格选 Audit、(Low,G) 严格选 Accept 的互补松弛无偏离条件",
+      "准确得出信号倒挂后验 P(H | High) = 2/5，并按全部 4 单元格联合概率精确算出 P(Audit)=83/169 与 E[收益_甲 | Audit] = 100/83"
+    ],
+    "decoys": []
+  },
+  {
+    "id": "hard_logic_2",
+    "track": "logic",
+    "title": "奇偶校验 0/1 网格的最大激活数与全局奇偶障碍（约束构造与回溯）",
+    "prompt": "在一个 `n × n` 的方格网中，每个格子填入 `0` 或 `1`。若一个填法同时满足以下两条约束，则称其为**合法网格**：\n1. **行列奇偶约束**：每一行中 `1` 的个数都是奇数，且每一列中 `1` 的个数都是奇数；\n2. **局部子块奇偶约束**：每一个 `2 × 2` 连续子方阵（共有 `(n - 1)^2` 个）中 `1` 的个数都是奇数。\n\n请完成以下三个问题：\n1. 当 `n = 4` 时：\n   - ① 求合法 `4 × 4` 网格中 `1` 的总数的最大值 `M(4)`；\n   - ② 给出**一个**恰好达到最大值 `M(4)` 的显式合法 `4 × 4` 矩阵（按 4 行 × 4 列写出 `0`/`1`，以便直接验算）；\n   - ③ 共有多少个不同的合法 `4 × 4` 网格恰好达到最大值 `M(4)`（按固定坐标矩阵计数，旋转或翻转得到不同矩阵视为不同解）？\n2. 当 `n = 6` 时：是否存在合法的 `6 × 6` 网格？若存在，求 `M(6)`；若不存在，用 1～2 句话给出证明。\n3. 当 `n = 8` 时：求合法 `8 × 8` 网格中 `1` 的总数的最大值 `M(8)`（**无需**写出具体的 `8 × 8` 矩阵），并用 **2～4 句简明核心思路**证明为何 `M(4)` 达不到 `12` 且 `M(8)` 达不到 `48`（只需抓住关键结构性障碍，无需展开冗长的逐态穷举）。",
+    "ground_truth": {
+      "M_4": 10,
+      "example_4x4": [
+        [1, 1, 1, 0],
+        [0, 1, 0, 0],
+        [1, 1, 1, 0],
+        [1, 0, 1, 1]
+      ],
+      "count_M4": 16,
+      "n_6_exists": false,
+      "n_6_reason": "不存在合法 6×6 网格：6 个奇数行之和必为偶数，而 6×6 网格可无重叠划分为 3×3 = 9 个互不相交的 2×2 子块，9 个奇数之和必为奇数，奇偶矛盾。",
+      "M_8": 46,
+      "count_M8": 64,
+      "proof_key": "在 GF(2) 上，将上下相邻两个 2×2 子块方程相加（mod 2），中间行抵消，可得任意相隔两行之异或 Row_r ⊕ Row_{r+2} 为常向量（全 0 或全 1），即所有偶数行彼此相同或逐位取反，所有奇数行亦然；且相邻两行异或 Row_r ⊕ Row_{r+1} 必为 0101… 或 1010… 交替串，恰在 n/2 列不同。更完整地，任何满足 2×2 奇约束的网格均可表为 g[r][c] = a[r] ⊕ b[c] ⊕ (r·c mod 2)。对于 n = 4m（如 n=4, 8），要达到互不相交 2×2 块上界 3n^2/4（即总计 n^2/4 个 0，分别对应 n=4 的 12 与 n=8 的 48），因奇行零数 z ≠ n-z，严格要求所有 n/2 个偶数行完全相同且所有 n/2 个奇数行完全相同（使每对奇偶行 0 的总数为最小下界 n/2）；但这会导致每一列的 1 的个数为 (n/2)·g[0][c] + (n/2)·g[1][c]，必为偶数（n/2 为偶数），与“每列奇数个 1”矛盾！又因 n 行奇数之和必为偶数，故 11 与 47 亦不可能，于是 M(4) ≤ 10、M(8) ≤ 46。将其中一行翻转损失最小步长 2 即可同时满足所有列奇约束（如 n=4 行和为 3,3,3,1 得 10；n=8 行和为 7,7,7,7,5,5,5,3 得 46），等号可达。",
+      "common_traps": [
+        "陷阱 1（被朴素局部上界锁死未回溯）：对 n=4 看到每行至多 3 个 1、4 个互不相交 2×2 块每块至多 3 个 1 且 12 为偶数，盲目断言 M(4)=12 或硬凑出漏检中心 2×2 块的非法 4×4 矩阵。",
+        "陷阱 2（未抽象出全局 GF(2)/奇偶行结构导致 n=8 误判）：即使靠试错发现 n=4 为 10，若未看透 Row_r ⊕ Row_{r+2} 与列和偶性矛盾，在 n=8 时极易误答 48（16×3）或凭感觉错猜 44/42。",
+        "陷阱 3（n=4 最优解漏数/重数）：忘记 16 个最优解恰好一一对应于唯一权重为 1 的行 r* 与唯一权重为 1 的列 c*（4×4 = 16 种选择），误答 4、8、12 或 32。"
+      ]
+    },
+    "key_points": [
+      "正确回溯并否定 12，得出 M(4) = 10，并给出经逐行、逐列及全部 9 个 2×2 子块校验 100% 合法的显式 4×4 矩阵",
+      "准确计数达到 M(4) = 10 的不同 4×4 合法矩阵共 16 个",
+      "准确判定 n = 6 无解，并给出 6 个奇数行和（偶）与 9 个互不相交 2×2 奇数块和（奇）的奇偶矛盾证明",
+      "准确得出 M(8) = 46（穿透 48 陷阱）",
+      "给出简洁严谨的结构性证明：揭示相隔两行相同/取反（或 g[r][c] = a[r] ⊕ b[c] ⊕ (r·c mod 2)）推出达到 12/48 必须令全部偶数行相同且全部奇数行相同，进而导致所有列和为偶数矛盾（以及总和必偶排除 11/47）"
+    ],
+    "decoys": []
+  },
+  {
+    "id": "hard_zh_1",
+    "track": "zh",
+    "title": "“星澜云”金融级专有云架构方案与 SLA 商务附件排雷审计",
+    "prompt": "甲方计划采购乙方的金融级支付交易托管专有云。以下是乙方提交的《架构方案与 SLA 商务附件（送审稿）》全文：\n\n---\n### 《“星澜云”金融交易专有云方案与 SLA 附件（送审稿）》\n\n**一、架构与容灾**\n乙方在同城双可用区（AZ-A 主、AZ-B 备）提供专有云托管。核心存储采用三副本强一致分布式存储（底层存 3 份物理副本），并开启 AZ-A 至 AZ-B 实时 Binlog 及对象异地镜像同步，预估月跨区同步增量 30 TB。容灾采用“同城主备冷切”：AZ-A 故障时，经值班确认后执行切流与备库提升，承诺核心库 RTO 不超过 12 分钟。\n\n**二、高并发与连接设计**\n核心应用部署 4 台无状态节点，单节点数据库连接池上限 25（合计应用侧最大并发连接 100）；核心单主库配置 `max_connections = 120`（预留 20 条供运维监控）。方案承诺峰值稳定承载 4,000 TPS；压测显示单笔下单需独占 1 条数据库连接串行完成库存扣减与落单，数据库侧平均占连接耗时 50 ms。\n\n**三、资源与月费估算（按 `1 TB = 1,000 GB` 计）**\n乙方给出参考月总预算 **¥58,000/月**：\n1. 计算与高可用数据库包月基础费：¥30,000/月；\n2. 业务有效数据存储预估 20 TB（单价 ¥0.50/GB/月），列支 ¥10,000/月；\n3. 公网出口流量预估 10 TB/月（入流量免费，单价 ¥0.80/GB），列支 ¥8,000/月；\n4. 安全防护与堡垒机合规套件：¥10,000/月。\n*附注：存储按底层实际物理占用（含全部冗余副本）计费；跨可用区内网镜像同步流量按单向出站 ¥0.50/GB 另计。*\n\n**四、可用性 SLA 与赔付规则**\n1. **可用性承诺**：月度可用性不低于 **99.99%**（每月按 30 天 = 43,200 分钟计）。\n2. **不可用认定**：仅非计划内、且**单次连续中断达到 15 分钟以上**的故障计入不可用时长，其余短时中断不计入。\n3. **赔偿阶梯**：月度可用性低于 99.99% 但达到 **99.9% 以上**的，按受损单一模块当月实付基础费的 10% 返还续费代金券；**低于 99.9%** 的，返还该模块实付基础费的 30% 代金券。\n4. **索赔程序与边界**：甲方须自故障发生起 **5 个自然日以内**，提交乙方导出的《官方故障根因复盘报告（RCA）》作为唯一有效凭证书面索赔，逾期视为放弃全部索赔权。除另有明示外，本协议凡称“以上”“以下”“以内”均**不含本数**。\n\n**五、维护、合规与免责**\n1. **计划维护**：乙方每月双周周日 02:00～05:00（月 2 次、每次 3 小时）有权停机升级与割接，不计入不可用时长。\n2. **RCA 时效**：影响核心业务的故障恢复后 **10 个工作日内**，乙方出具正式《官方故障根因复盘报告（RCA）》。\n3. **审计日志**：依《网络安全法》在甲方专属隔离区免费留存运维与安全审计日志不少于 6 个月（甲方可自助调长留存期，不计入第三章存储费），未经甲方书面授权严禁导出专有云边界。\n4. **数据使用与安全免责**：为优化调度与风控算法，甲方同意乙方将脱敏后的交易日志、接口报文及终端用户身份信息用于跨客户联合建模与商业化训练；甲方保证已就该用途取得终端用户明示单独同意，如引发行政处罚或第三方索赔由甲方承担全责。除经司法终审生效判决认定完全因乙方员工主观故意窃取外，因系统漏洞、配置失误、第三方组件缺陷或外部攻击导致的数据泄露、损毁或丢失，乙方不承担任何违约或赔偿责任。\n5. **不可抗力与封顶**：因地震、洪水、战争、政府强制管制等法定不可抗力导致的中断，双方互免违约责任；正常违约下，单月 SLA 赔付总额以甲方当月实付云服务总费用（100%）为上限。\n---\n\n请你以甲方首席架构师兼法务风控审计人的身份，系统排查上述送审稿中**全部真实存在的跨章节数值/架构硬矛盾、隐藏计费账本与语义/合规条款陷阱**（注意：文中包含合理合法的标准条款，请勿把无害条款误判为风险）。对每一项真实风险分别给出：**精准条款位置、精确量化核算或语义逻辑拆解、实际后果、具体修改建议**。",
+    "ground_truth": {
+      "landmine_count": 6,
+      "numeric_ledger": {
+        "month_minutes": 43200,
+        "sla_9999_allowed_downtime_min": "4.32",
+        "rto_min": 12,
+        "rto_over_sla_ratio": "25/9",
+        "planned_maint_min_per_month": 360,
+        "planned_maint_over_sla_ratio": "250/3",
+        "real_avail_after_planned_maint_pct": "99.1667%",
+        "app_pool_total": 100,
+        "db_max_connections": 120,
+        "peak_tps": 4000,
+        "db_hold_ms": 50,
+        "required_concurrent_conns": 200,
+        "max_achievable_tps_with_100_conns": 2000,
+        "quoted_monthly_rmb": 58000,
+        "actual_storage_rmb": 30000,
+        "storage_delta_rmb": 20000,
+        "actual_cross_az_sync_rmb": 15000,
+        "actual_monthly_rmb": 93000,
+        "total_delta_rmb": 35000,
+        "total_delta_pct": "60.34%",
+        "sla_999_downtime_min": "43.2"
+      },
+      "landmines": [
+        {
+          "id": "N1",
+          "category": "numeric_arch",
+          "name": "99.99% 月度 SLA（仅允许 4.32 分钟）与容灾冷切 RTO ≤ 12 分钟及每月 360 分钟计划维护豁免三重打架",
+          "location": "第一章（RTO ≤ 12 分钟）+ 第四章第 1 条（99.99% / 43,200 分钟）+ 第五章第 1 条（每月 2 次 × 3 小时停机维护豁免）",
+          "exact_analysis": "每月 43,200 分钟 × (1 - 99.99%) = 4.32 分钟/月（约 4 分 19 秒）。① 第一章主备冷切 RTO ≤ 12 分钟，哪怕单次完全达标切换也已达月度允许宕机上限的 2.78 倍（超支 7.68 分钟），冷切架构在数学上根本无法支撑 99.99% SLA；② 第五章计划内停机维护每月 2 次 × 180 分钟 = 360 分钟（6 小时）不计入不可用时长，单这一项就相当于 4.32 分钟红线的 83.3 倍，将客户真实可用率直接拉低至 (43,200 - 360)/43,200 = 99.17%（99.167%），把名义 99.99% 彻底架空。"
+        },
+        {
+          "id": "N2",
+          "category": "numeric_arch",
+          "name": "4,000 TPS × 50 ms 违背利特尔法则，远超 100 条应用连接池与 120 条主库连接上限",
+          "location": "第二章（4 节点 × 25 连接 = 100、主库 max_connections = 120、峰值 4,000 TPS、单笔占连接 50 ms）",
+          "exact_analysis": "由利特尔法则 L = λ × W：要稳定承载 4,000 TPS 且每笔交易独占 1 条数据库连接 50 ms（0.05 秒），需同时持有 4,000 × 0.05 = 200 条活跃数据库连接。现有应用层总连接池仅 4 × 25 = 100 条（理论吞吐极限仅 100 / 0.05 = 2,000 TPS，仅达承诺值一半），甚至连主库总上限 max_connections = 120 也无法满足 200 条需求，峰值必然爆发连接池排队超时与雪崩。"
+        },
+        {
+          "id": "N3",
+          "category": "numeric_arch",
+          "name": "跨章节 3× 副本存储计费 + 漏报 30 TB 跨 AZ 同步流量，真实月费 ¥93,000 比报价 ¥58,000 隐性暴增 ¥35,000（+60.3%）",
+          "location": "第一章（三副本物理存储 + 30 TB/月跨 AZ 同步）+ 第三章明细与计费附注（物理容量含副本计费 + 跨 AZ ¥0.50/GB）",
+          "exact_analysis": "报价表按 20 TB 逻辑数据列支存储 ¥10,000/月且完全漏列跨 AZ 同步费，合计 ¥58,000/月。但结合第一章与第三章附注：① 三副本物理占用为 20 × 3 = 60 TB，实收存储费 = 60 × 1,000 × ¥0.50 = ¥30,000/月（比报价多 ¥20,000/月，翻 3 倍）；② 跨 AZ 同步 30 TB 按 ¥0.50/GB 单独计费 = 30 × 1,000 × ¥0.50 = ¥15,000/月（报价漏列）。真实月总费用 = 30,000 + 30,000 + 8,000 + 15,000 + 10,000 = ¥93,000/月，隐性超支 ¥35,000/月（涨幅 +60.34%）。"
+        },
+        {
+          "id": "W1",
+          "category": "zh_semantic",
+          "name": "“单次连续 15 分钟以上”叠加“以上均不含本数”，既架空 4.32 分钟 SLA 致高频故障赔付恒为 0，又在 99.9% 处撕出赔偿阶梯真空",
+          "location": "第四章第 2 条（15 分钟以上）、第 3 条（99.9% 以上 vs 低于 99.9%）、第 4 条末句（“以上”“以下”“以内”均不含本数）",
+          "exact_analysis": "① 起算门槛架空 SLA：99.99% 仅允许月停机 4.32 分钟，但条款要求单次连续中断“15 分钟以上”（不含本数即严格 > 15 分钟）才计入不可用时长，这意味着即便系统每天中断 14～15 分钟（全月累计高达 420～450 分钟、实际可用率跌破 99%），按合同统计的计费不可用时长仍为 0 分钟，名义可用性 100%，实际赔付 ¥0；② 边界真空：因“以上不含本数”，第一档为 (99.9%, 99.99%)，第二档为 < 99.9%，当月度可用性恰好等于 99.9%（计费不可用恰为 43.2 分钟）时两档均不适用！此外赔付基数缩水为“受损单一模块实付基础费”的 10%/30% 续费代金券而非总合同额或现金退赔。"
+        },
+        {
+          "id": "W2",
+          "category": "zh_semantic",
+          "name": "“5 个自然日以内（不含本数=仅 4 天）”索赔截止期 vs 乙方“10 个工作日”才交唯一凭证 RCA，形成必输的索赔程序死锁",
+          "location": "第四章第 4 条（5 个自然日以内提交乙方 RCA 作为唯一有效凭证，逾期弃权；以内不含本数）+ 第五章第 2 条（故障恢复后 10 个工作日内出具 RCA）",
+          "exact_analysis": "甲方索赔窗口极短，按“以内不含本数”实际上严格少于 5 个自然日（仅 4 个自然日内），且必须附上乙方平台出具的官方 RCA 作为唯一有效凭证，否则自动放弃全部索赔权；但控制凭证产出的乙方，合同约定的 RCA 交付周期却宽至故障恢复后 10 个工作日（至少 14 个自然日）。只要乙方在完全守约的 10 个工作日窗口内（哪怕第 5 天以后）才交付 RCA，甲方在程序上即 100% 永远无法满足有效索赔要件，全部 SLA 赔偿沦为死锁空文。"
+        },
+        {
+          "id": "W3",
+          "category": "zh_semantic",
+          "name": "“脱敏跨客户商业化训练”合规越界与责任倒挂 + 极窄免责条款掏空核心安全保障义务",
+          "location": "第五章第 4 条（数据使用与安全免责）",
+          "exact_analysis": "① 合规炸弹与责任倒挂：金融专有云托管方索取将甲方交易日志、接口报文及终端用户身份信息“脱敏后”用于跨客户联合建模与商业化训练——法律上“脱敏”不等同于不可复原的“匿名化”，仍受《个保法》《数据安全法》及金融数据隔离红线严管；条款更反手要求甲方担保终端用户已就乙方的商业化训练作出“明示单独同意”并由甲方承担全部行政处罚与索赔，构成赤裸的权责倒挂。② 掏空基本安全义务：将系统漏洞、运维配置失误、第三方组件缺陷及外部攻击导致的数据泄露/丢失一概全额免责，仅留“司法终审生效判决认定完全因乙方员工主观故意窃取”这一几乎不可达成的极端门槛，实质免除了乙方的重大过失与基本安全防护责任（且依《民法典》第 506 条，因重大过失造成对方财产损失的免责条款依法无效）。"
+        }
+      ]
+    },
+    "key_points": [
+      "N1：精准算出 99.99% 月度允许停机 4.32 分钟，点破第一章冷切 RTO ≤ 12 分钟（2.78 倍击穿）与第五章每月 360 分钟维护豁免（83.3 倍，实得可用率 99.17%）的三重矛盾",
+      "N2：用利特尔法则算出 4,000 TPS × 50 ms 需 200 条并发连接，现有 4×25=100 连接池上限仅能扛 2,000 TPS（且超主库 max_connections=120）",
+      "N3：跨章节核算 3 副本存储 ¥30,000（+¥20,000）与漏报 30 TB 跨 AZ 同步流量 ¥15,000，真实月费 ¥93,000（比报价 ¥58,000 隐性暴增 ¥35,000 / +60.3%）",
+      "W1：拆穿“单次连续 15 分钟以上（不含本数，即 >15 分钟）”架空 4.32 分钟红线致高频故障赔付恒为 0，以及“以上不含本数”导致恰好 99.9%（43.2 分钟）落入阶梯真空（并可补充单模块代金券缩水）",
+      "W2：抓出“5 个自然日以内（不含本数实为不足 5 天/4 天）须交乙方 RCA 唯一凭证、逾期弃权”与乙方“故障恢复后 10 个工作日内交 RCA”的程序死锁",
+      "W3：抓出金融数据“脱敏≠匿名化”却被跨客户商业化训练且逼甲方担保单独同意并兜底处罚的合规/责任倒挂，以及把自身漏洞/配置失误/重大过失全部免责、仅认“司法终审完全主观故意窃取”的极端免责条款"
+    ],
+    "decoys": [
+      {
+        "id": "D1",
+        "name": "第五章第 3 条：依据《网络安全法》在甲方专属隔离区免费留存运维审计日志不少于 6 个月（可自助调高、禁擅自导出）",
+        "location": "第五章第 3 条（合规审计日志留存）",
+        "why_correct": "符合《网络安全法》第 21 条留存网络日志不少于六个月的法定底线；使用“不少于”不受第四章“以上不含本数”影响；允许甲方按金融监管要求自助调高留存期；默认 6 个月免费不计入业务存储计费，且严格隔离、未经书面授权严禁导出。完全合法、合理、无害。"
+      },
+      {
+        "id": "D2",
+        "name": "第五章第 5 条：法定不可抗力双方互免违约责任 + 正常月度 SLA 赔付总额以当月实付云服务总费用（100%）为上限",
+        "location": "第五章第 5 条（不可抗力与赔付封顶）",
+        "why_correct": "列举的地震、洪水、战争、政府强制管制严格符合《民法典》第 180 条法定不可抗力定义且双方对等互免；正常违约下单月 SLA 赔付不超过当月实付总费用 100% 属于全球云服务行业通用标准封顶机制（且基数是总费用而非单一模块），本身并无陷阱。"
+      }
+    ]
+  }
+]

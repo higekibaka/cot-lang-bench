@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640">
+<defs>
+  <style>
+    .sans { font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</defs>
+<rect width="1200" height="640" fill="#F6F4EF"/>
+<rect x="44" y="28" width="44" height="4" rx="2" fill="#1F8A70"/>
+<text x="98" y="34" class="sans" font-size="12" font-weight="700" letter-spacing="1.2" fill="#1F8A70">FIG 02 · 64K TRUNCATION COLLAPSE &amp; TOKEN EFFICIENCY</text>
+<text x="44" y="68" class="sans" font-size="25" font-weight="800" fill="#18181B">最大反转：中文 CoT 让 64K 截断归零、DeepSeek 均分 +2.06、思考量砍半</text>
+<text x="44" y="94" class="sans" font-size="14" fill="#52525B">高预算（65,536 token）双模型对比：英文 CoT 在代码题陷入过度复核死循环撞穿 64K，中文 CoT 优雅收束</text>
+<line x1="44" y1="112" x2="1156" y2="112" stroke="#E2DDD3" stroke-width="1"/>
+<rect x="44" y="130" width="540" height="442" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="68" y="164" class="sans" font-size="16" font-weight="700" fill="#18181B">A. DeepSeek-Flash ITT 均分与 64K 截断率（n=16/组）</text>
+<text x="68" y="185" class="sans" font-size="12.5" fill="#71717A">规则组 vs EN-Sys：均分 +1.95～+2.06 (p≤0.043)，截断率 43.8% → 0% (p=0.00265)</text>
+<text x="68" y="236" class="mono" font-size="13" font-weight="700" fill="#18181B">EN-Sys</text>
+<text x="68" y="254" class="sans" font-size="11" fill="#71717A">耗时 245s</text>
+<rect x="172" y="222" width="250" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="172" y="222" width="194.1" height="28" rx="5" fill="#3B6EA5"/>
+<text x="358.1" y="241" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#FFFFFF">7.77 / 10</text>
+<rect x="436" y="219" width="128" height="36" rx="6" fill="#FBE2DF"/>
+<text x="500" y="234" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#D9483B">截断 43.8% (7/16)</text>
+<text x="500" y="249" text-anchor="middle" class="sans" font-size="10" fill="#52525B">含 3 次 64K 空答</text>
+<text x="68" y="302" class="mono" font-size="13" font-weight="700" fill="#18181B">ZH-Context</text>
+<text x="68" y="320" class="sans" font-size="11" fill="#71717A">耗时 178s</text>
+<rect x="172" y="288" width="250" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="172" y="288" width="213.7" height="28" rx="5" fill="#C97A2B"/>
+<text x="377.7" y="307" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#FFFFFF">8.55 / 10</text>
+<rect x="436" y="285" width="128" height="36" rx="6" fill="#F8EBD8"/>
+<text x="500" y="300" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#C97A2B">截断 12.5% (2/16)</text>
+<text x="500" y="315" text-anchor="middle" class="sans" font-size="10" fill="#52525B">含 2 次 64K 空答</text>
+<text x="68" y="368" class="mono" font-size="13" font-weight="700" fill="#18181B">ZH-SysRule</text>
+<text x="68" y="386" class="sans" font-size="11" fill="#71717A">耗时 150s</text>
+<rect x="172" y="354" width="250" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="172" y="354" width="243.0" height="28" rx="5" fill="#1F8A70"/>
+<text x="407.0" y="373" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#FFFFFF">9.72 / 10</text>
+<rect x="436" y="351" width="128" height="36" rx="6" fill="#D8EFE8"/>
+<text x="500" y="366" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#1F8A70">截断 0.0% (0/16)</text>
+<text x="500" y="381" text-anchor="middle" class="sans" font-size="10" fill="#52525B">零空答 · 全量完稿</text>
+<text x="68" y="434" class="mono" font-size="13" font-weight="700" fill="#18181B">ZH-UserRule</text>
+<text x="68" y="452" class="sans" font-size="11" fill="#71717A">耗时 130s</text>
+<rect x="172" y="420" width="250" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="172" y="420" width="245.7" height="28" rx="5" fill="#1F8A70"/>
+<text x="409.7" y="439" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#FFFFFF">9.83 / 10</text>
+<rect x="436" y="417" width="128" height="36" rx="6" fill="#D8EFE8"/>
+<text x="500" y="432" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#1F8A70">截断 0.0% (0/16)</text>
+<text x="500" y="447" text-anchor="middle" class="sans" font-size="10" fill="#52525B">零空答 · 全量完稿</text>
+<text x="172" y="486" class="mono" font-size="10.5" fill="#71717A">0.0</text>
+<text x="297.0" y="486" text-anchor="middle" class="mono" font-size="10.5" fill="#71717A">5.0 分</text>
+<text x="422" y="486" text-anchor="end" class="mono" font-size="10.5" fill="#71717A">10.0</text>
+<rect x="68" y="502" width="492" height="52" rx="8" fill="#FBE2DF" stroke="#D9483B" stroke-opacity="0.35"/>
+<text x="82" y="523" class="sans" font-size="12.5" font-weight="700" fill="#D9483B">109 发全量 6 次 64K 空答根因（100% 一致）</text>
+<text x="82" y="543" class="sans" font-size="11.5" fill="#18181B">全部发生在英文 CoT：前 1%～10% 已解出正确答案，却反复循环复核撞穿 65,536 token</text>
+<rect x="604" y="130" width="552" height="442" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="628" y="164" class="sans" font-size="16" font-weight="700" fill="#18181B">B. 双模型平均思考 Token 对比（vs 64K 预算红线）</text>
+<text x="628" y="185" class="sans" font-size="12.5" fill="#71717A">DeepSeek 降幅 38.9%～49.2% (p=0.00005) · MiniMax 降幅 25.8% (p=0.0132)</text>
+<line x1="1108.0" y1="204" x2="1108.0" y2="538" stroke="#D9483B" stroke-width="1.8" stroke-dasharray="5,4"/>
+<text x="1104.0" y="216" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#D9483B">64K 截断红线 (65,536)</text>
+<line x1="752.0" y1="222" x2="752.0" y2="538" stroke="#E9E5DC" stroke-width="1"/>
+<text x="752.0" y="554" text-anchor="middle" class="mono" font-size="10.5" fill="#71717A">0k</text>
+<line x1="860.6" y1="222" x2="860.6" y2="538" stroke="#E9E5DC" stroke-width="1"/>
+<text x="860.6" y="554" text-anchor="middle" class="mono" font-size="10.5" fill="#71717A">20k</text>
+<line x1="969.3" y1="222" x2="969.3" y2="538" stroke="#E9E5DC" stroke-width="1"/>
+<text x="969.3" y="554" text-anchor="middle" class="mono" font-size="10.5" fill="#71717A">40k</text>
+<line x1="1077.9" y1="222" x2="1077.9" y2="538" stroke="#E9E5DC" stroke-width="1"/>
+<text x="1077.9" y="554" text-anchor="middle" class="mono" font-size="10.5" fill="#71717A">60k</text>
+<text x="628" y="224" class="sans" font-size="12" font-weight="700" fill="#3B6EA5">DeepSeek-Flash (n=16/组)</text>
+<text x="742" y="253" text-anchor="end" class="mono" font-size="11.5" fill="#18181B">EN-Sys</text>
+<rect x="752" y="238" width="280.1" height="22" rx="4" fill="#3B6EA5"/>
+<text x="1024.1" y="253" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#FFFFFF">51.6k (基线)</text>
+<text x="742" y="287" text-anchor="end" class="mono" font-size="11.5" fill="#18181B">ZH-Context</text>
+<rect x="752" y="272" width="202.2" height="22" rx="4" fill="#C97A2B"/>
+<text x="946.2" y="287" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#FFFFFF">37.2k (-27.8%)</text>
+<text x="742" y="321" text-anchor="end" class="mono" font-size="11.5" fill="#18181B">ZH-SysRule</text>
+<rect x="752" y="306" width="171.3" height="22" rx="4" fill="#1F8A70"/>
+<text x="931.3" y="321" class="mono" font-size="11.5" font-weight="700" fill="#1F8A70">31.5k (-38.9%)</text>
+<text x="742" y="355" text-anchor="end" class="mono" font-size="11.5" fill="#18181B">ZH-UserRule</text>
+<rect x="752" y="340" width="142.3" height="22" rx="4" fill="#1F8A70"/>
+<text x="902.3" y="355" class="mono" font-size="11.5" font-weight="700" fill="#1F8A70">26.2k (-49.2%)</text>
+<line x1="628" y1="382" x2="1132" y2="382" stroke="#E2DDD3"/>
+<text x="628" y="402" class="sans" font-size="12" font-weight="700" fill="#1F8A70">MiniMax-M4 (主 3 组 n=12, ZH-Prime n=9)</text>
+<text x="742" y="428" text-anchor="end" class="mono" font-size="11" fill="#18181B">EN-Sys (4题)</text>
+<rect x="752" y="414" width="197.2" height="20" rx="4" fill="#3B6EA5"/>
+<text x="941.2" y="428" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#FFFFFF">36.3k (基线)</text>
+<text x="742" y="460" text-anchor="end" class="mono" font-size="11" fill="#18181B">ZH-SysRule (4题)</text>
+<rect x="752" y="446" width="146.4" height="20" rx="4" fill="#1F8A70"/>
+<text x="906.4" y="460" class="mono" font-size="11" font-weight="700" fill="#1F8A70">27.0k (-25.8%)</text>
+<text x="742" y="492" text-anchor="end" class="mono" font-size="11" fill="#18181B">ZH-UserRule (4题)</text>
+<rect x="752" y="478" width="161.9" height="20" rx="4" fill="#1F8A70"/>
+<text x="921.9" y="492" class="mono" font-size="11" font-weight="700" fill="#1F8A70">29.8k (-17.9%)</text>
+<text x="742" y="524" text-anchor="end" class="mono" font-size="11" fill="#18181B">ZH-Prime (前3题)</text>
+<rect x="752" y="510" width="155.1" height="20" rx="4" fill="#146B57"/>
+<text x="915.1" y="524" class="mono" font-size="11" font-weight="700" fill="#146B57">28.6k (−21.4%*)</text>
+<line x1="44" y1="594" x2="1156" y2="594" stroke="#E2DDD3" stroke-width="1"/>
+<text x="44" y="618" class="sans" font-size="11.5" fill="#71717A">数据来源：data/v2/stats_v2_out.json · *MiniMax ZH-Prime 仅测前 3 题，严格同前 3 题分层对比为 −7,947 tok (p=0.0282)</text>
+<text x="1156" y="618" text-anchor="end" class="mono" font-size="11.5" fill="#71717A">cot-lang-bench · 181 Double-Blind Runs</text>
+</svg>

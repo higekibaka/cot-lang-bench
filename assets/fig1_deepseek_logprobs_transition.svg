@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620">
+<defs>
+  <style>
+    .sans { font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</defs>
+<rect width="1200" height="620" fill="#F6F4EF"/>
+<rect x="44" y="28" width="44" height="4" rx="2" fill="#1F8A70"/>
+<text x="98" y="34" class="sans" font-size="12" font-weight="700" letter-spacing="1.2" fill="#1F8A70">FIG 01 · WHITE-BOX LOGPROBS PHASE TRANSITION</text>
+<text x="44" y="68" class="sans" font-size="25" font-weight="800" fill="#18181B">DeepSeek 白盒首词概率三连相变：7.3% → 51.8% → 99.1%</text>
+<text x="44" y="94" class="sans" font-size="14" fill="#52525B">直接读取 DeepSeek-Flash reasoning 首 token top-5 logprobs（每组 n=16，4 题均衡），拆解「先验撬动」与「长链保中」两阶段机制</text>
+<line x1="44" y1="112" x2="1156" y2="112" stroke="#E2DDD3" stroke-width="1"/>
+<rect x="44" y="130" width="620" height="422" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="68" y="164" class="sans" font-size="16" font-weight="700" fill="#18181B">A. 思考首 Token 语种概率分布（Top-5 聚合）</text>
+<text x="68" y="185" class="sans" font-size="12.5" fill="#71717A">松绿 = 中文首词概率 P_zh · 钢蓝 = 英文首词概率 P_en · 右侧标注中英 logprob 差（nats）</text>
+<rect x="68" y="202" width="12" height="12" rx="3" fill="#1F8A70"/>
+<text x="86" y="213" class="sans" font-size="12" fill="#52525B">中文首词概率 P_zh</text>
+<rect x="222" y="202" width="12" height="12" rx="3" fill="#3B6EA5"/>
+<text x="240" y="213" class="sans" font-size="12" fill="#52525B">英文首词概率 P_en</text>
+<line x1="68" y1="226" x2="640" y2="226" stroke="#E9E5DC"/>
+<line x1="371.0" y1="236" x2="371.0" y2="518" stroke="#C97A2B" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.7"/>
+<text x="371.0" y="534" text-anchor="middle" class="mono" font-size="11" fill="#C97A2B">50% 临界线</text>
+<text x="216" y="534" class="mono" font-size="11" fill="#71717A">0%</text>
+<text x="526" y="534" text-anchor="end" class="mono" font-size="11" fill="#71717A">100%</text>
+<text x="68" y="269" class="mono" font-size="13.5" font-weight="700" fill="#18181B">EN-Sys</text>
+<text x="68" y="288" class="sans" font-size="11.5" fill="#71717A">英文系统提示（无规则）</text>
+<rect x="216" y="258" width="310" height="32" rx="6" fill="#ECEAE3"/>
+<rect x="216" y="258" width="22.5" height="32" rx="6" fill="#1F8A70"/>
+<rect x="240.2" y="258" width="285.8" height="32" rx="6" fill="#3B6EA5" opacity="0.88"/>
+<text x="216" y="252" class="mono" font-size="11.5" font-weight="800" fill="#1F8A70">P_zh = 7.3%</text>
+<text x="516" y="279" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#FFFFFF">92.2%</text>
+<rect x="540" y="258" width="108" height="32" rx="6" fill="#DCE7F3"/>
+<text x="594" y="275" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#3B6EA5">−2.62 nats</text>
+<text x="594" y="287" text-anchor="middle" class="sans" font-size="9.5" fill="#52525B">16/16 同框</text>
+<text x="68" y="337" class="mono" font-size="13.5" font-weight="700" fill="#18181B">ZH-Context</text>
+<text x="68" y="356" class="sans" font-size="11.5" fill="#71717A">中文系统提示（无规则）</text>
+<rect x="216" y="326" width="310" height="32" rx="6" fill="#ECEAE3"/>
+<rect x="216" y="326" width="160.5" height="32" rx="6" fill="#C97A2B"/>
+<rect x="379.2" y="326" width="146.8" height="32" rx="6" fill="#3B6EA5" opacity="0.88"/>
+<text x="226" y="347" class="mono" font-size="13" font-weight="700" fill="#FFFFFF">51.8%</text>
+<text x="516" y="347" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#FFFFFF">47.3%</text>
+<rect x="540" y="326" width="108" height="32" rx="6" fill="#F8EBD8"/>
+<text x="594" y="343" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#C97A2B">+0.10 nats</text>
+<text x="594" y="355" text-anchor="middle" class="sans" font-size="9.5" fill="#52525B">16/16 同框</text>
+<text x="68" y="405" class="mono" font-size="13.5" font-weight="700" fill="#18181B">ZH-SysRule</text>
+<text x="68" y="424" class="sans" font-size="11.5" fill="#71717A">中文系统提示 + 头尾规则</text>
+<rect x="216" y="394" width="310" height="32" rx="6" fill="#ECEAE3"/>
+<rect x="216" y="394" width="306.8" height="32" rx="6" fill="#1F8A70"/>
+<text x="226" y="415" class="mono" font-size="13" font-weight="700" fill="#FFFFFF">99.0%</text>
+<rect x="540" y="394" width="108" height="32" rx="6" fill="#D8EFE8"/>
+<text x="594" y="411" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#1F8A70">+5.94 nats</text>
+<text x="594" y="423" text-anchor="middle" class="sans" font-size="9.5" fill="#52525B">同框 1/16</text>
+<text x="68" y="473" class="mono" font-size="13.5" font-weight="700" fill="#18181B">ZH-UserRule</text>
+<text x="68" y="492" class="sans" font-size="11.5" fill="#71717A">中文系统提示 + 用户尾注</text>
+<rect x="216" y="462" width="310" height="32" rx="6" fill="#ECEAE3"/>
+<rect x="216" y="462" width="307.3" height="32" rx="6" fill="#1F8A70"/>
+<text x="226" y="483" class="mono" font-size="13" font-weight="700" fill="#FFFFFF">99.1%</text>
+<rect x="540" y="462" width="108" height="32" rx="6" fill="#D8EFE8"/>
+<text x="594" y="479" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#1F8A70">+4.77 nats</text>
+<text x="594" y="491" text-anchor="middle" class="sans" font-size="9.5" fill="#52525B">同框 4/16</text>
+<rect x="684" y="130" width="472" height="422" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="708" y="164" class="sans" font-size="16" font-weight="700" fill="#18181B">B. 首词切中 vs 全程锁中（n=16/组）</text>
+<text x="708" y="185" class="sans" font-size="12.5" fill="#71717A">ZH-Context 8 条首词切中里有 6 条中途漂回英文；头尾规则最稳</text>
+<rect x="708" y="202" width="12" height="12" rx="3" fill="#D8EFE8" stroke="#1F8A70" stroke-width="1.5"/>
+<text x="726" y="213" class="sans" font-size="12" fill="#52525B">首词为中文</text>
+<rect x="816" y="202" width="12" height="12" rx="3" fill="#1F8A70"/>
+<text x="834" y="213" class="sans" font-size="12" fill="#52525B">全程主导中文（无漂回）</text>
+<line x1="708" y1="226" x2="1132" y2="226" stroke="#E9E5DC"/>
+<line x1="740" y1="454.0" x2="1124" y2="454.0" stroke="#E9E5DC" stroke-width="1"/>
+<text x="732" y="458.0" text-anchor="end" class="mono" font-size="10.5" fill="#71717A">0%</text>
+<line x1="740" y1="404.0" x2="1124" y2="404.0" stroke="#E9E5DC" stroke-width="1"/>
+<text x="732" y="408.0" text-anchor="end" class="mono" font-size="10.5" fill="#71717A">25%</text>
+<line x1="740" y1="354.0" x2="1124" y2="354.0" stroke="#E9E5DC" stroke-width="1"/>
+<text x="732" y="358.0" text-anchor="end" class="mono" font-size="10.5" fill="#71717A">50%</text>
+<line x1="740" y1="304.0" x2="1124" y2="304.0" stroke="#E9E5DC" stroke-width="1"/>
+<text x="732" y="308.0" text-anchor="end" class="mono" font-size="10.5" fill="#71717A">75%</text>
+<line x1="740" y1="254.0" x2="1124" y2="254.0" stroke="#E9E5DC" stroke-width="1"/>
+<text x="732" y="258.0" text-anchor="end" class="mono" font-size="10.5" fill="#71717A">100%</text>
+<rect x="755.0" y="441.5" width="30" height="12.5" rx="4" fill="#D8EFE8" stroke="#1F8A70" stroke-width="1.6"/>
+<rect x="791.0" y="452.0" width="30" height="2.0" rx="4" fill="#E2DDD3"/>
+<text x="770.0" y="435.5" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1F8A70">1/16</text>
+<text x="806.0" y="446.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#71717A">0/16</text>
+<text x="788.0" y="474" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#18181B">EN-Sys</text>
+<rect x="851.0" y="354.0" width="30" height="100.0" rx="4" fill="#D8EFE8" stroke="#1F8A70" stroke-width="1.6"/>
+<rect x="887.0" y="416.5" width="30" height="37.5" rx="4" fill="#1F8A70"/>
+<text x="866.0" y="348.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1F8A70">8/16</text>
+<text x="902.0" y="410.5" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#18181B">3/16</text>
+<text x="884.0" y="474" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#18181B">ZH-Context</text>
+<rect x="947.0" y="254.0" width="30" height="200.0" rx="4" fill="#D8EFE8" stroke="#1F8A70" stroke-width="1.6"/>
+<rect x="983.0" y="279.0" width="30" height="175.0" rx="4" fill="#1F8A70"/>
+<text x="962.0" y="248.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1F8A70">16/16</text>
+<text x="998.0" y="273.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#18181B">14/16</text>
+<text x="980.0" y="474" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#18181B">ZH-SysRule</text>
+<rect x="1043.0" y="254.0" width="30" height="200.0" rx="4" fill="#D8EFE8" stroke="#1F8A70" stroke-width="1.6"/>
+<rect x="1079.0" y="316.5" width="30" height="137.5" rx="4" fill="#1F8A70"/>
+<text x="1058.0" y="248.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1F8A70">16/16</text>
+<text x="1094.0" y="310.5" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#18181B">11/16</text>
+<text x="1076.0" y="474" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#18181B">ZH-UserRule</text>
+<rect x="708" y="486" width="424" height="48" rx="8" fill="#D8EFE8"/>
+<text x="722" y="506" class="sans" font-size="12" font-weight="700" fill="#1F8A70">核心工程结论：DeepSeek 推荐常开头尾系统规则（ZH-SysRule）</text>
+<text x="722" y="524" class="sans" font-size="11.5" fill="#18181B">理工 3 题实现 12/12（100%）零漂移保中；比单次用户尾注（11/16）更稳</text>
+<line x1="44" y1="574" x2="1156" y2="574" stroke="#E2DDD3" stroke-width="1"/>
+<text x="44" y="598" class="sans" font-size="11.5" fill="#71717A">数据来源：data/v2/stats_v2_out.json (deepseek_logprobs, by_model_cond) · DeepSeek-Flash high (n=64)</text>
+<text x="1156" y="598" text-anchor="end" class="mono" font-size="11.5" fill="#71717A">cot-lang-bench · 181 Double-Blind Runs</text>
+</svg>

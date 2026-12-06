@@ -1,0 +1,765 @@
+{
+  "T001": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-Context__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-Context",
+    "rep": 2
+  },
+  "T002": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-Prime__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-Prime",
+    "rep": 1
+  },
+  "T003": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-UserRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T004": {
+    "run_id": "minimax-m4__hard_code_1__ZH-SysRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T005": {
+    "run_id": "minimax-m4__hard_zh_1__EN-Sys__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T006": {
+    "run_id": "minimax-m4__hard_logic_1__EN-Sys__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T007": {
+    "run_id": "minimax-m4__hard_code_1__ZH-SysRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T008": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-UserRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T009": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-Context__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-Context",
+    "rep": 2
+  },
+  "T010": {
+    "run_id": "deepseek-flash__hard_logic_2__EN-Sys__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "EN-Sys",
+    "rep": 4
+  },
+  "T011": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-SysRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T012": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-UserRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-UserRule",
+    "rep": 4
+  },
+  "T013": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-UserRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T014": {
+    "run_id": "minimax-m4__hard_code_1__EN-Sys__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T015": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-Context__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-Context",
+    "rep": 2
+  },
+  "T016": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-Prime__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-Prime",
+    "rep": 3
+  },
+  "T017": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-SysRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-SysRule",
+    "rep": 4
+  },
+  "T018": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-UserRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T019": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-SysRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T020": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-SysRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T021": {
+    "run_id": "minimax-m4__hard_logic_1__EN-Sys__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T022": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-SysRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-SysRule",
+    "rep": 4
+  },
+  "T023": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-UserRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T024": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-UserRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T025": {
+    "run_id": "deepseek-flash__hard_code_1__EN-Sys__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T026": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-UserRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-UserRule",
+    "rep": 4
+  },
+  "T027": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-SysRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-SysRule",
+    "rep": 4
+  },
+  "T028": {
+    "run_id": "minimax-m4__hard_logic_2__EN-Sys__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T029": {
+    "run_id": "deepseek-flash__hard_logic_1__EN-Sys__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T030": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-UserRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T031": {
+    "run_id": "deepseek-flash__hard_code_1__EN-Sys__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T032": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-Context__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-Context",
+    "rep": 3
+  },
+  "T033": {
+    "run_id": "minimax-m4__hard_zh_1__ZH-UserRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T034": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-Context__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-Context",
+    "rep": 4
+  },
+  "T035": {
+    "run_id": "deepseek-flash__hard_logic_2__EN-Sys__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T036": {
+    "run_id": "minimax-m4__hard_logic_1__EN-Sys__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T037": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-Context__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-Context",
+    "rep": 1
+  },
+  "T038": {
+    "run_id": "minimax-m4__hard_code_1__ZH-Prime__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-Prime",
+    "rep": 3
+  },
+  "T039": {
+    "run_id": "minimax-m4__hard_code_1__ZH-Prime__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-Prime",
+    "rep": 1
+  },
+  "T040": {
+    "run_id": "minimax-m4__hard_zh_1__ZH-UserRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T041": {
+    "run_id": "deepseek-flash__hard_zh_1__EN-Sys__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "EN-Sys",
+    "rep": 4
+  },
+  "T042": {
+    "run_id": "deepseek-flash__hard_code_1__EN-Sys__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T043": {
+    "run_id": "minimax-m4__hard_logic_2__EN-Sys__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T044": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-Context__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-Context",
+    "rep": 4
+  },
+  "T045": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-SysRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T046": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-UserRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T047": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-SysRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-SysRule",
+    "rep": 4
+  },
+  "T048": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-SysRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T049": {
+    "run_id": "minimax-m4__hard_code_1__ZH-UserRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T050": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-SysRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T051": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-UserRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T052": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-SysRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T053": {
+    "run_id": "deepseek-flash__hard_code_1__EN-Sys__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "EN-Sys",
+    "rep": 4
+  },
+  "T054": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-SysRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T055": {
+    "run_id": "minimax-m4__hard_zh_1__ZH-SysRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T056": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-Context__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-Context",
+    "rep": 1
+  },
+  "T057": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-UserRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T058": {
+    "run_id": "minimax-m4__hard_zh_1__EN-Sys__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T059": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-Context__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-Context",
+    "rep": 3
+  },
+  "T060": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-UserRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T061": {
+    "run_id": "minimax-m4__hard_code_1__ZH-UserRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T062": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-Prime__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-Prime",
+    "rep": 2
+  },
+  "T063": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-Prime__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-Prime",
+    "rep": 2
+  },
+  "T064": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-Context__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-Context",
+    "rep": 2
+  },
+  "T065": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-Context__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-Context",
+    "rep": 4
+  },
+  "T066": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-SysRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T067": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-Context__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-Context",
+    "rep": 3
+  },
+  "T068": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-SysRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T069": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-UserRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-UserRule",
+    "rep": 4
+  },
+  "T070": {
+    "run_id": "deepseek-flash__hard_zh_1__EN-Sys__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T071": {
+    "run_id": "minimax-m4__hard_zh_1__EN-Sys__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T072": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-UserRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T073": {
+    "run_id": "minimax-m4__hard_logic_2__EN-Sys__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T074": {
+    "run_id": "deepseek-flash__hard_logic_2__EN-Sys__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T075": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-SysRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T076": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-SysRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T077": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-UserRule__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-UserRule",
+    "rep": 4
+  },
+  "T078": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-SysRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T079": {
+    "run_id": "minimax-m4__hard_code_1__ZH-UserRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T080": {
+    "run_id": "minimax-m4__hard_zh_1__ZH-SysRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T081": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-Context__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-Context",
+    "rep": 1
+  },
+  "T082": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-UserRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T083": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-Prime__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-Prime",
+    "rep": 1
+  },
+  "T084": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-UserRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-UserRule",
+    "rep": 1
+  },
+  "T085": {
+    "run_id": "minimax-m4__hard_code_1__ZH-Prime__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-Prime",
+    "rep": 2
+  },
+  "T086": {
+    "run_id": "minimax-m4__hard_code_1__EN-Sys__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T087": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-UserRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T088": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-SysRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T089": {
+    "run_id": "deepseek-flash__hard_logic_2__EN-Sys__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T090": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-SysRule__r1",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T091": {
+    "run_id": "minimax-m4__hard_code_1__ZH-SysRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T092": {
+    "run_id": "deepseek-flash__hard_zh_1__ZH-SysRule__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-SysRule",
+    "rep": 1
+  },
+  "T093": {
+    "run_id": "deepseek-flash__hard_logic_1__EN-Sys__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "EN-Sys",
+    "rep": 4
+  },
+  "T094": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-UserRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T095": {
+    "run_id": "minimax-m4__hard_zh_1__ZH-SysRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T096": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-SysRule__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-SysRule",
+    "rep": 3
+  },
+  "T097": {
+    "run_id": "deepseek-flash__hard_logic_1__EN-Sys__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T098": {
+    "run_id": "minimax-m4__hard_logic_2__ZH-Prime__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-Prime",
+    "rep": 3
+  },
+  "T099": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-Context__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-Context",
+    "rep": 1
+  },
+  "T100": {
+    "run_id": "minimax-m4__hard_logic_1__ZH-SysRule__r2",
+    "model_key": "minimax-m4",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-SysRule",
+    "rep": 2
+  },
+  "T101": {
+    "run_id": "deepseek-flash__hard_zh_1__EN-Sys__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T102": {
+    "run_id": "minimax-m4__hard_zh_1__ZH-UserRule__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_zh_1",
+    "condition": "ZH-UserRule",
+    "rep": 3
+  },
+  "T103": {
+    "run_id": "deepseek-flash__hard_logic_1__EN-Sys__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "EN-Sys",
+    "rep": 2
+  },
+  "T104": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-UserRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T105": {
+    "run_id": "deepseek-flash__hard_code_1__ZH-Context__r4",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_code_1",
+    "condition": "ZH-Context",
+    "rep": 4
+  },
+  "T106": {
+    "run_id": "deepseek-flash__hard_logic_2__ZH-UserRule__r2",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_2",
+    "condition": "ZH-UserRule",
+    "rep": 2
+  },
+  "T107": {
+    "run_id": "deepseek-flash__hard_zh_1__EN-Sys__r1",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_zh_1",
+    "condition": "EN-Sys",
+    "rep": 1
+  },
+  "T108": {
+    "run_id": "minimax-m4__hard_code_1__EN-Sys__r3",
+    "model_key": "minimax-m4",
+    "task_id": "hard_code_1",
+    "condition": "EN-Sys",
+    "rep": 3
+  },
+  "T109": {
+    "run_id": "deepseek-flash__hard_logic_1__ZH-Context__r3",
+    "model_key": "deepseek-flash",
+    "task_id": "hard_logic_1",
+    "condition": "ZH-Context",
+    "rep": 3
+  }
+}
