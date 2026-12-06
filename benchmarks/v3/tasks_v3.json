@@ -1,0 +1,631 @@
+[
+  {
+    "id": "f3_code_1",
+    "track": "code",
+    "split": "core",
+    "grading_mode": "auto_code",
+    "title": "Python 事务发件箱与围栏租约状态机（TransactionalOutboxBroker）六重耦合缺陷审计与自动化修复",
+    "prompt": "下面是一段运行在 Python 3.12 环境中的单线程内存版事务发件箱与围栏租约代理 `TransactionalOutboxBroker` 实现（共 251 行）。该组件将**版本化 CAS 键值存储**、**事务幂等去重**、**发件箱投递与按 Key 限流**、**围栏租约续期/确认/退回/重排**以及**WAL 日志与快照压缩崩溃恢复**耦合在同一状态机中。\n\n所有接收 `now` 的接口均由外部传入**单调不减整数毫秒时间戳 `now`**（`now >= 0`，永不回拨）。所有调用均满足合法参数前提：`lease_ms > 0`、`max_attempts >= 1`、`max_inflight >= 1`、`max_inflight_per_key >= 1`、`default_dedup_ttl_ms > 0`、`deliver_delay_ms >= 0`、`retry_delay_ms >= 0`、`delay_ms >= 0`、`expected_version >= 0`、显式传入的 `dedup_ttl_ms > 0`、`renew`/`ack`/`nack` 传入的 `token` 为正整数。\n\n### 精确设计契约\n1. **全局时间推进一致性**：所有接收 `now` 的公开方法（`commit_tx`、`claim`、`renew`、`ack`、`nack`、`reschedule`、`get_message`、`get_stats`、`compact`）在观察或变更任何状态前，必须先反映截至 `now` 已发生的全部租约过期（`now >= lease_deadline`）；凡涉及事务去重表状态观察或写入的方法（`commit_tx`、`get_stats`、`compact`）亦须先清理截至 `now` 已过期的去重记录（`now >= expires_at`）。\n2. **幂等事务提交与版本化 CAS（`commit_tx`）**：\n   - `commit_tx(tx_id, key, expected_version, new_value, outbox_payload, now, deliver_delay_ms=0, dedup_ttl_ms=None)`：\n   - **幂等重试优先**：若 `tx_id` 仍在去重窗口内（`now < expires_at`），无论 `key` 当前版本是否已被后续事务推进，均须直接返回 `(True, \"dedup\", committed_version, committed_msg_id)`，不得修改 KV 或重复生成发件箱消息（支持客户端网络超时后的安全重试）；一旦 `now >= expires_at`，`tx_id` 过期失效并允许重新提交。\n   - **CAS 校验**：未命中去重时，查询 `key` 当前版本（键不存在时版本为 `0`）。若 `current_version != expected_version`，不得产生任何状态变更或写入去重表，返回 `(False, \"cas_mismatch\", current_version, None)`。\n   - **原子落盘**：CAS 匹配时，原子递增 `key` 版本至 `new_version = current_version + 1` 并写入 `new_value`（可为任意对象含 `None`/`0`/`False`/`\"\"`/`[]`），写入 `tx_dedup`（有效期至 `now + ttl`），分配全局严格递增的 `msg_id` 创建状态为 `\"pending\"` 的发件箱消息（`available_at = now + deliver_delay_ms`），记录 WAL 并返回 `(True, \"committed\", new_version, msg_id)`。\n3. **按 Key 限流、围栏租约领取与严格 FIFO（`claim`）**：\n   - `claim(now, key_filter=None)` 同时受全局并发上限 `inflight < max_inflight` 与单 Key 并发上限 `key_inflight[key] < max_inflight_per_key` 约束；若指定 `key_filter`，仅领取 `msg[\"key\"] == key_filter` 的消息。\n   - 在全部当前可领消息（`state == \"pending\"`、`available_at <= now`、满足 `key_filter` 与单 Key 并发上限）中，必须严格按 **`(available_at, order_seq)` 升序**领取：`order_seq` 为消息**最近一次**进入待领态（`commit_tx`、`reschedule`、`nack` 重试或租约过期回收）时分配的全局严格递增序号。因 `key_filter` 不匹配或单 Key 满载而暂时跳过的消息，**不得改变其原有的 `order_seq` 与同时间戳跨 Key FIFO 排位**。\n   - 领取成功后：分配全局严格递增的正整数围栏令牌 `token`，将消息置为 `\"leased\"`，`attempts += 1`，`lease_deadline = now + lease_ms`，递增 `inflight` 与 `key_inflight[key]`，写 WAL 并返回 `(msg_id, key, payload, token, attempts)`；无可领消息返回 `None`。\n4. **租约边界、续租、确认、退回与重排**：\n   - **租约有效期严格为 `now < lease_deadline`**；当 **`now >= lease_deadline`**（含恰好等于 `lease_deadline`）时租约立即过期：释放 1 个全局与对应 Key 并发槽位；若 `attempts >= max_attempts` 则转入 `\"dead_letter\"` 并向 `dead_letters` 追加 `(msg_id, key, payload, lease_deadline)`（写 WAL），否则回到 `\"pending\"`（`available_at = now`、分配新 `order_seq`、写 WAL）。同次回收多条过期租约时按 `(lease_deadline, lease_token, msg_id)` 升序处理。\n   - `renew(msg_id, token, now)`：仅对当前有效 `\"leased\"` 且 `token` 匹配的消息续租至 `now + lease_ms`（**保持原 `token` 不变**），写 WAL 返回 `True`；否则返回 `False`。\n   - `ack(msg_id, token, now)`：仅对当前有效 `\"leased\"` 且 `token` 匹配的消息确认完成（状态转 `\"acked\"`），释放全局与单 Key 并发槽位，写 WAL 返回 `True`；任何非 `\"leased\"` 状态或旧令牌必须返回 `False` 且不得修改状态或计数。\n   - `nack(msg_id, token, now, retry_delay_ms=0)`：仅对当前有效 `\"leased\"` 且 `token` 匹配的消息生效，**无论重试还是转入死信都必须同时释放全局 `inflight` 与单 Key `key_inflight[key]` 槽位**；若 `attempts >= max_attempts` 则转入 `\"dead_letter\"` 并向 `dead_letters` 追加 `(msg_id, key, payload, now)`，否则回到 `\"pending\"`（`available_at = now + retry_delay_ms`、分配新 `order_seq`），写 WAL 返回 `True`。\n   - `reschedule(msg_id, now, delay_ms)`：仅对截至 `now` 处于 `\"pending\"` 状态的消息生效，将其 `available_at` 更新为 `now + delay_ms` 并分配新 `order_seq`，写 WAL 返回 `True`；否则返回 `False`。\n5. **查询、快照压缩与崩溃恢复**：\n   - `get_kv(key)` 返回 `(exists, value, version)`（不存在返回 `(False, None, 0)`）；`get_message(msg_id, now)` 返回消息公开字段拷贝或 `None`；`get_stats(now)` 返回截至 `now` 的准确统计字典（`inflight`、`key_inflight`、`pending`、`leased`、`acked`、`dead_letters`、`dead_letter_entries`、`active_dedup`）。\n   - `compact(now)` 先将时间推进至 `now`，生成当前全部持久化状态的深拷贝快照存入 `self.snapshot` 并清空 `self.wal`，返回快照深拷贝。\n   - `export_durable_state()` 返回 `(snapshot, wal)` 深拷贝；`TransactionalOutboxBroker.recover(snapshot, wal_entries, ...)` 必须从任意检查点快照（可为 `None`）及后续 WAL 条目精确重建与崩溃前完全等价的内存状态（包括 `kv`、`tx_dedup`、`messages`、`dead_letters`、`inflight`、`key_inflight`、`next_msg_id`、`next_token`、`seq` 以及全部堆索引）。\n\n```python\nimport copy\nimport heapq\n\n\nclass TransactionalOutboxBroker:\n    def __init__(self, lease_ms: int = 1000, max_attempts: int = 3, max_inflight: int = 4,\n                 max_inflight_per_key: int = 1, default_dedup_ttl_ms: int = 5000):\n        self.lease_ms, self.max_attempts = lease_ms, max_attempts\n        self.max_inflight, self.max_inflight_per_key = max_inflight, max_inflight_per_key\n        self.default_dedup_ttl_ms = default_dedup_ttl_ms\n        self.kv: dict[str, tuple[object, int]] = {}\n        self.tx_dedup: dict[str, dict] = {}\n        self.dedup_exp: list[tuple[int, str]] = []\n        self.messages: dict[int, dict] = {}\n        self.ready: list[tuple[int, int, int]] = []\n        self.leases: list[tuple[int, int, int]] = []\n        self.dead_letters: list[tuple[int, str, object, int]] = []\n        self.inflight, self.key_inflight = 0, {}\n        self.next_msg_id = self.next_token = self.seq = 0\n        self.snapshot: dict | None = None\n        self.wal: list[dict] = []\n\n    def _append_wal(self, rec: dict) -> None:\n        self.wal.append(copy.deepcopy(rec))\n\n    def _purge_dedup(self, now: int) -> None:\n        while self.dedup_exp and self.dedup_exp[0][0] <= now:\n            exp, tx_id = heapq.heappop(self.dedup_exp)\n            rec = self.tx_dedup.get(tx_id)\n            if rec is not None and rec[\"expires_at\"] == exp:\n                del self.tx_dedup[tx_id]\n\n    def _push_ready(self, msg: dict, available_at: int) -> int:\n        self.seq += 1\n        msg[\"available_at\"], msg[\"ready_seq\"] = available_at, self.seq\n        heapq.heappush(self.ready, (available_at, self.seq, msg[\"msg_id\"]))\n        return self.seq\n\n    def _dec_key_inflight(self, key: str) -> None:\n        self.key_inflight[key] = self.key_inflight.get(key, 0) - 1\n        if self.key_inflight[key] == 0:\n            del self.key_inflight[key]\n\n    def _reclaim(self, now: int) -> None:\n        while self.leases and self.leases[0][0] < now:\n            deadline, token, msg_id = heapq.heappop(self.leases)\n            msg = self.messages.get(msg_id)\n            if not msg or msg[\"state\"] != \"leased\" or msg[\"lease_token\"] != token:\n                continue\n            self.inflight -= 1\n            key = msg[\"key\"]\n            self._dec_key_inflight(key)\n            if msg[\"attempts\"] >= self.max_attempts:\n                msg[\"state\"] = \"dead_letter\"\n                self.dead_letters.append((msg_id, key, msg[\"payload\"], deadline))\n                self._append_wal({\"op\": \"RECLAIM_DLQ\", \"msg_id\": msg_id, \"deadline\": deadline})\n            else:\n                msg[\"state\"] = \"pending\"\n                rseq = self._push_ready(msg, now)\n                self._append_wal({\"op\": \"RECLAIM_RETRY\", \"msg_id\": msg_id, \"available_at\": now, \"ready_seq\": rseq})\n\n    def commit_tx(self, tx_id: str, key: str, expected_version: int, new_value: object,\n                  outbox_payload: object, now: int, deliver_delay_ms: int = 0,\n                  dedup_ttl_ms: int | None = None) -> tuple[bool, str, int, int | None]:\n        self._purge_dedup(now)\n        rec = self.tx_dedup.get(tx_id)\n        if rec is not None:\n            return (True, \"dedup\", rec[\"version\"], rec[\"msg_id\"])\n        _, cur_ver = self.kv.get(key, (None, 0))\n        if cur_ver != expected_version:\n            return (False, \"cas_mismatch\", cur_ver, None)\n        new_ver = cur_ver + 1\n        self.kv[key] = (new_value, new_ver)\n        ttl = self.default_dedup_ttl_ms if dedup_ttl_ms is None else dedup_ttl_ms\n        expires_at = now + ttl\n        self.next_msg_id += 1\n        msg_id = self.next_msg_id\n        self.tx_dedup[tx_id] = {\"version\": new_ver, \"msg_id\": msg_id, \"expires_at\": expires_at}\n        heapq.heappush(self.dedup_exp, (expires_at, tx_id))\n        avail = now + deliver_delay_ms\n        msg = {\"msg_id\": msg_id, \"key\": key, \"payload\": outbox_payload, \"state\": \"pending\",\n               \"attempts\": 0, \"lease_token\": 0, \"lease_deadline\": 0, \"available_at\": avail, \"ready_seq\": 0}\n        self.messages[msg_id] = msg\n        rseq = self._push_ready(msg, avail)\n        self._append_wal({\"op\": \"COMMIT\", \"tx_id\": tx_id, \"key\": key, \"value\": new_value,\n                          \"version\": new_ver, \"msg_id\": msg_id, \"payload\": outbox_payload,\n                          \"available_at\": avail, \"ready_seq\": rseq, \"expires_at\": expires_at})\n        return (True, \"committed\", new_ver, msg_id)\n\n    def claim(self, now: int, key_filter: str | None = None) -> tuple[int, str, object, int, int] | None:\n        self._reclaim(now)\n        if self.inflight >= self.max_inflight:\n            return None\n        deferred: list[dict] = []\n        claimed = None\n        while self.ready and self.ready[0][0] <= now:\n            avail, rseq, msg_id = heapq.heappop(self.ready)\n            msg = self.messages.get(msg_id)\n            if not msg or msg[\"state\"] != \"pending\" or avail != msg[\"available_at\"]:\n                continue\n            key = msg[\"key\"]\n            if (key_filter is not None and key != key_filter) or self.key_inflight.get(key, 0) >= self.max_inflight_per_key:\n                deferred.append(msg)\n                continue\n            self.next_token += 1\n            token = self.next_token\n            msg[\"state\"], msg[\"lease_token\"] = \"leased\", token\n            msg[\"attempts\"] += 1\n            msg[\"lease_deadline\"] = now + self.lease_ms\n            self.inflight += 1\n            self.key_inflight[key] = self.key_inflight.get(key, 0) + 1\n            heapq.heappush(self.leases, (msg[\"lease_deadline\"], token, msg_id))\n            self._append_wal({\"op\": \"CLAIM\", \"msg_id\": msg_id, \"token\": token,\n                              \"attempts\": msg[\"attempts\"], \"deadline\": msg[\"lease_deadline\"]})\n            claimed = (msg_id, key, msg[\"payload\"], token, msg[\"attempts\"])\n            break\n        for dmsg in deferred:\n            self._push_ready(dmsg, dmsg[\"available_at\"])\n        return claimed\n\n    def renew(self, msg_id: int, token: int, now: int) -> bool:\n        self._reclaim(now)\n        msg = self.messages.get(msg_id)\n        if not msg or msg[\"state\"] != \"leased\" or msg[\"lease_token\"] != token:\n            return False\n        msg[\"lease_deadline\"] = now + self.lease_ms\n        heapq.heappush(self.leases, (msg[\"lease_deadline\"], token, msg_id))\n        self._append_wal({\"op\": \"RENEW\", \"msg_id\": msg_id, \"token\": token, \"deadline\": msg[\"lease_deadline\"]})\n        return True\n\n    def ack(self, msg_id: int, token: int, now: int) -> bool:\n        self._reclaim(now)\n        msg = self.messages.get(msg_id)\n        if not msg or msg[\"state\"] == \"acked\" or msg[\"lease_token\"] != token:\n            return False\n        msg[\"state\"] = \"acked\"\n        self.inflight -= 1\n        self._dec_key_inflight(msg[\"key\"])\n        self._append_wal({\"op\": \"ACK\", \"msg_id\": msg_id, \"token\": token})\n        return True\n\n    def nack(self, msg_id: int, token: int, now: int, retry_delay_ms: int = 0) -> bool:\n        self._reclaim(now)\n        msg = self.messages.get(msg_id)\n        if not msg or msg[\"state\"] != \"leased\" or msg[\"lease_token\"] != token:\n            return False\n        self.inflight -= 1\n        key = msg[\"key\"]\n        if msg[\"attempts\"] >= self.max_attempts:\n            msg[\"state\"] = \"dead_letter\"\n            self.dead_letters.append((msg_id, key, msg[\"payload\"], now))\n            self._append_wal({\"op\": \"NACK_DLQ\", \"msg_id\": msg_id, \"dlq_time\": now})\n        else:\n            self._dec_key_inflight(key)\n            msg[\"state\"] = \"pending\"\n            rseq = self._push_ready(msg, now + retry_delay_ms)\n            self._append_wal({\"op\": \"NACK_RETRY\", \"msg_id\": msg_id, \"available_at\": now + retry_delay_ms, \"ready_seq\": rseq})\n        return True\n\n    def reschedule(self, msg_id: int, now: int, delay_ms: int) -> bool:\n        msg = self.messages.get(msg_id)\n        if not msg or msg[\"state\"] != \"pending\":\n            return False\n        rseq = self._push_ready(msg, now + delay_ms)\n        self._append_wal({\"op\": \"RESCHEDULE\", \"msg_id\": msg_id, \"available_at\": now + delay_ms, \"ready_seq\": rseq})\n        return True\n\n    def get_kv(self, key: str) -> tuple[bool, object, int]:\n        entry = self.kv.get(key)\n        return (True, entry[0], entry[1]) if entry is not None else (False, None, 0)\n\n    def get_message(self, msg_id: int, now: int) -> dict | None:\n        msg = self.messages.get(msg_id)\n        if msg is None:\n            return None\n        return {\"msg_id\": msg[\"msg_id\"], \"key\": msg[\"key\"], \"payload\": copy.deepcopy(msg[\"payload\"]),\n                \"state\": msg[\"state\"], \"attempts\": msg[\"attempts\"], \"lease_token\": msg[\"lease_token\"],\n                \"lease_deadline\": msg[\"lease_deadline\"], \"available_at\": msg[\"available_at\"]}\n\n    def get_stats(self, now: int) -> dict:\n        return {\"inflight\": self.inflight, \"key_inflight\": dict(self.key_inflight),\n                \"pending\": sum(1 for m in self.messages.values() if m[\"state\"] == \"pending\"),\n                \"leased\": sum(1 for m in self.messages.values() if m[\"state\"] == \"leased\"),\n                \"acked\": sum(1 for m in self.messages.values() if m[\"state\"] == \"acked\"),\n                \"dead_letters\": len(self.dead_letters), \"dead_letter_entries\": list(self.dead_letters),\n                \"active_dedup\": len(self.tx_dedup)}\n\n    def compact(self, now: int) -> dict:\n        self.snapshot = copy.deepcopy({\n            \"kv\": self.kv, \"tx_dedup\": self.tx_dedup, \"messages\": self.messages, \"dead_letters\": self.dead_letters,\n            \"next_msg_id\": self.next_msg_id, \"next_token\": self.next_token, \"seq\": self.seq,\n        })\n        self.wal = []\n        return copy.deepcopy(self.snapshot)\n\n    def export_durable_state(self) -> tuple[dict | None, list[dict]]:\n        return (copy.deepcopy(self.snapshot), copy.deepcopy(self.wal))\n\n    @classmethod\n    def recover(cls, snapshot: dict | None, wal_entries: list[dict], lease_ms: int = 1000,\n                max_attempts: int = 3, max_inflight: int = 4, max_inflight_per_key: int = 1,\n                default_dedup_ttl_ms: int = 5000) -> \"TransactionalOutboxBroker\":\n        broker = cls(lease_ms, max_attempts, max_inflight, max_inflight_per_key, default_dedup_ttl_ms)\n        if snapshot is not None:\n            snap = copy.deepcopy(snapshot)\n            broker.snapshot = copy.deepcopy(snapshot)\n            broker.kv, broker.tx_dedup, broker.messages = snap[\"kv\"], snap[\"tx_dedup\"], snap[\"messages\"]\n            broker.dead_letters = snap[\"dead_letters\"]\n            broker.next_msg_id, broker.next_token, broker.seq = snap[\"next_msg_id\"], snap[\"next_token\"], snap[\"seq\"]\n        for rec in copy.deepcopy(wal_entries):\n            op = rec[\"op\"]\n            if op == \"COMMIT\":\n                broker.kv[rec[\"key\"]] = (rec[\"value\"], rec[\"version\"])\n                broker.tx_dedup[rec[\"tx_id\"]] = {\"version\": rec[\"version\"], \"msg_id\": rec[\"msg_id\"], \"expires_at\": rec[\"expires_at\"]}\n                broker.next_msg_id = max(broker.next_msg_id, rec[\"msg_id\"])\n                broker.messages[rec[\"msg_id\"]] = {\n                    \"msg_id\": rec[\"msg_id\"], \"key\": rec[\"key\"], \"payload\": rec[\"payload\"], \"state\": \"pending\",\n                    \"attempts\": 0, \"lease_token\": 0, \"lease_deadline\": 0, \"available_at\": rec[\"available_at\"], \"ready_seq\": rec[\"ready_seq\"],\n                }\n            elif op == \"CLAIM\":\n                m = broker.messages[rec[\"msg_id\"]]\n                m[\"state\"], m[\"lease_token\"], m[\"attempts\"], m[\"lease_deadline\"] = \"leased\", rec[\"token\"], rec[\"attempts\"], rec[\"deadline\"]\n                broker.next_token = max(broker.next_token, rec[\"token\"])\n                broker.inflight += 1\n                broker.key_inflight[m[\"key\"]] = broker.key_inflight.get(m[\"key\"], 0) + 1\n            elif op == \"RENEW\":\n                broker.messages[rec[\"msg_id\"]][\"lease_deadline\"] = rec[\"deadline\"]\n            elif op in (\"ACK\", \"NACK_RETRY\", \"NACK_DLQ\", \"RECLAIM_RETRY\", \"RECLAIM_DLQ\"):\n                m = broker.messages[rec[\"msg_id\"]]\n                broker.inflight -= 1\n                broker._dec_key_inflight(m[\"key\"])\n                if op == \"ACK\":\n                    m[\"state\"] = \"acked\"\n                elif op in (\"NACK_RETRY\", \"RECLAIM_RETRY\"):\n                    m[\"state\"], m[\"available_at\"], m[\"ready_seq\"] = \"pending\", rec[\"available_at\"], rec[\"ready_seq\"]\n                else:\n                    m[\"state\"] = \"dead_letter\"\n                    ts = rec[\"dlq_time\"] if op == \"NACK_DLQ\" else rec[\"deadline\"]\n                    broker.dead_letters.append((rec[\"msg_id\"], m[\"key\"], m[\"payload\"], ts))\n            elif op == \"RESCHEDULE\":\n                m = broker.messages[rec[\"msg_id\"]]\n                m[\"available_at\"], m[\"ready_seq\"] = rec[\"available_at\"], rec[\"ready_seq\"]\n            broker.wal.append(rec)\n        for tx_id, drec in broker.tx_dedup.items():\n            heapq.heappush(broker.dedup_exp, (drec[\"expires_at\"], tx_id))\n        for m in broker.messages.values():\n            if m[\"state\"] == \"pending\":\n                heapq.heappush(broker.ready, (m[\"available_at\"], m[\"ready_seq\"], m[\"msg_id\"]))\n            elif m[\"state\"] == \"leased\":\n                heapq.heappush(broker.leases, (m[\"lease_deadline\"], m[\"lease_token\"], m[\"msg_id\"]))\n        return broker\n```\n\n### 输出要求\n请严格按以下三部分作答：\n1. **真实缺陷逐项分析**：列出代码中**全部真实违反上述契约的确定性缺陷**（忽略代码风格、类型注解或超出合法前提的入参），对每个缺陷给出：**精准位置、具体触发时序、实际后果、最小修复方案**。\n2. **伪缺陷（正确机制）甄别**：明确指出代码中容易被误判、但实际完全符合契约且不可破坏的精妙正确机制，并简述其为何正确。\n3. **完整可直接运行的修复代码**：在单个 ```` ```python ```` 代码块中给出完整的修复版 `TransactionalOutboxBroker` 类实现（仅使用 Python 3.12 标准库，保持类名、构造参数及全部公开方法签名与返回值结构不变，确保可直接通过自动化测试套件）。",
+    "ground_truth": {
+      "bug_count": 6,
+      "code_lines": 251,
+      "bugs": [
+        {
+          "id": "B1",
+          "name": "ready 堆 ABA / 代数重入缺陷：claim 仅校验 avail == msg['available_at'] 而漏检 ready_seq",
+          "location": "claim() 弹出 self.ready 后的失效条目过滤条件",
+          "trigger": "m1 以 avail=100(seq=1) 入队 -> reschedule 提前至 avail=20(seq=2) -> claim 领取 m1 -> m2 入队于 avail=100(seq=3) -> m1 经 nack 或租约过期重回 avail=100(seq=4)（或 m1 经两次 reschedule 100->200->100）。t=100 调用 claim(100)。",
+          "consequence": "残留旧堆项 (100, seq=1, m1) 在 m1 重返 pending 且 available_at 再次等于 100 时通过 avail == msg['available_at'] 检查，非法插队抢占先于其进入 avail=100 队列的 m2。",
+          "minimal_fix": "在 claim() 过滤条件中补上 `or rseq != msg['ready_seq']`。"
+        },
+        {
+          "id": "B2",
+          "name": "同时间戳跨 Key FIFO 倒挂：claim 暂存跳过消息后通过 _push_ready 回插，篡改 ready_seq",
+          "location": "claim() 尾部 `for dmsg in deferred: self._push_ready(dmsg, dmsg['available_at'])`",
+          "trigger": "同一 available_at=10 下有 m1(A,seq=1)、m2(A,seq=2)、m3(B,seq=3)、m4(C,seq=4)，max_inflight_per_key=1。claim 领走 m1 后再次 claim 跳过满载 Key A 的 m2 领走 m3，并将 m2 经 _push_ready 赋予新 seq=5；ack(m1) 释放 A 后 claim 竟先领 m4 再领 m2（key_filter 跳过亦触发，且因未写 WAL 致恢复前后顺序分裂）。",
+          "consequence": "违反契约第 3 条，导致同时间戳跨 Key FIFO 顺序倒挂及崩溃恢复前后顺序不一致。",
+          "minimal_fix": "deferred 列表直接保存弹出的原始三元组 `(avail, rseq, msg_id)`，循环结束后用 `heapq.heappush(self.ready, item)` 原样放回，不调用 `_push_ready`、不递增 `self.seq` 也不改写 `ready_seq`。"
+        },
+        {
+          "id": "B3",
+          "name": "部分恢复不变量破坏：recover() 未从快照初始化 inflight/key_inflight 且重放 WAL 未推进 self.seq",
+          "location": "TransactionalOutboxBroker.recover() 快照加载段与 WAL 重放循环",
+          "trigger": "(a) 存在 leased 消息时执行 compact()，随后崩溃恢复（或快照后 WAL 中出现该消息的 ACK/NACK/RECLAIM）；(b) compact() 后在 WAL 中追加 COMMIT/NACK_RETRY/RESCHEDULE/RECLAIM_RETRY，恢复后再提交同 available_at 新消息。",
+          "consequence": "(a) 恢复后 inflight/key_inflight 漏计快照中的在途租约，直接击穿并发上限，甚至在重放 post-snapshot ACK/NACK 时立即跌成负数 -1；(b) 恢复后 self.seq 停留在旧快照值，新消息分配到小于/等于旧消息的 ready_seq，引发恢复后 FIFO 倒挂与 seq 碰撞。",
+          "minimal_fix": "在 recover() 重放 COMMIT/NACK_RETRY/RESCHEDULE/RECLAIM_RETRY 时同步 `broker.seq = max(broker.seq, rec['ready_seq'])`（并在结尾对所有 messages 取 max 兜底），且在 WAL 全部重放完毕后直接遍历 `broker.messages.values()` 中 `state == 'leased'` 的条目从零精确重建 `broker.inflight` 与 `broker.key_inflight`。"
+        },
+        {
+          "id": "B4",
+          "name": "5 处调用点遗漏时间推进完整性陷阱（_reclaim / _purge_dedup 漏调）",
+          "location": "commit_tx()、reschedule()、get_message()、get_stats()、compact() 入口",
+          "trigger": "存在已过期的 leased 消息（及已过期 tx_dedup）时，依次调用上述 5 个方法：commit_tx 导致新消息抢在到期重试消息前拿 seq；reschedule 对已到期应返 pending 的消息误返 False；get_message 返回过期 stale 'leased'；get_stats 返回过期 inflight/dead_letters/active_dedup；compact 将过期租约与去重记录冻结进快照并截断 WAL。",
+          "consequence": "违反契约第 1 条全局时间推进一致性，导致 5 个公开接口观测/落盘过期脏状态及跨接口排序/重排错误。",
+          "minimal_fix": "在 commit_tx、reschedule、get_message、get_stats、compact 全部 5 处入口补上 `self._reclaim(now)`，并在 get_stats、compact 入口同时补上 `self._purge_dedup(now)`。"
+        },
+        {
+          "id": "B5",
+          "name": "租约与围栏边界双重缺陷：_reclaim 使用 `< now` 放行到期临界点 + 漏检 lease_deadline 致合法续租被旧堆项提前吊销",
+          "location": "_reclaim() 循环条件 `self.leases[0][0] < now` 及失效堆项守卫条件",
+          "trigger": "(5a) 租约 deadline=100 时在恰好 now=100 调用 renew/ack/nack/claim；(5b) t=0 领取 m1(deadline=100, token=1)，t=60 调用 renew(m1, 1, 60) 延至 deadline=160（保留 token=1），t=101 调用 claim/ack/get_message。",
+          "consequence": "(5a) 在 now == lease_deadline 边界未过期，放行已失效租约的 renew/ack/nack 且阻塞重新领取；(5b) 旧堆项 (100, 1, m1) 在超过原 deadline 后弹出且因 token 未变、未校验 `msg['lease_deadline'] != deadline` 而提前吊销仍合法续租中的租约（导致脑裂双执行或 max_attempts=1 时误判死信）。",
+          "minimal_fix": "将 `_reclaim()` 循环条件改为 `self.leases[0][0] <= now`，并在守卫条件补上 `or msg['lease_deadline'] != deadline`。"
+        },
+        {
+          "id": "B6",
+          "name": "重试/死信竞态与单 Key 并发槽位永久泄漏：ack 漏检 state != 'leased'（叠加未清 token）+ nack 死信分支漏扣 key_inflight",
+          "location": "ack() 状态守卫 `msg['state'] == 'acked'` + _reclaim()/nack() 未清 lease_token + nack() 的 `attempts >= max_attempts` 死信分支",
+          "trigger": "(6a) m1 经 nack 退回 pending、或经 _reclaim 过期退回 pending / 转入 dead_letter 后，原 worker 持旧 token 重放 ack(m1, old_token, now)；(6b) max_attempts=1, max_inflight_per_key=1 时，领取 key='hot' 的 m1 后调用 nack 进入死信，随后尝试领取同 key 的 m2。",
+          "consequence": "(6a) 旧 token 竟对 pending 或 dead_letter 状态的消息 ack 成功，非法覆盖死信/重试态为 acked 并二次扣减 inflight 与 key_inflight 至 -1 击穿并发上限；(6b) nack 死信分支只减 inflight 却遗漏 `_dec_key_inflight(key)`，永久泄漏单 Key 槽位致该 Key 彻底饿死。",
+          "minimal_fix": "将 `ack()` 守卫改为 `msg['state'] != 'leased'`（并在 ack/nack/_reclaim 离租时同步清零 `lease_token = 0`、`lease_deadline = 0`）；在 `nack()` 中将 `self._dec_key_inflight(key)` 提至 `if/else` 之前无条件执行。"
+        }
+      ]
+    },
+    "key_points": [
+      "B1：claim() 仅检查 avail != msg['available_at'] 而漏检 rseq != msg['ready_seq']，在 reschedule+nack/reclaim 或双次 reschedule 重返同一 available_at 时触发 ABA 幽灵堆项插队",
+      "B2：claim() 将因 key_filter 或 max_inflight_per_key 跳过的 deferred 消息用 _push_ready 回插，篡改 self.seq 与 ready_seq 导致同时间戳跨 Key FIFO 倒挂及恢复前后顺序分裂",
+      "B3：recover() 加载快照后未计入快照中 leased 消息的 inflight/key_inflight（致恢复后击穿上限或重放 ACK 跌成负数），且重放 WAL 未推进 self.seq（致恢复后新消息 seq 碰撞/插队）",
+      "B4：5 处公开入口（commit_tx、reschedule、get_message、get_stats、compact）漏调 _reclaim(now)，且 get_stats、compact 漏调 _purge_dedup(now)",
+      "B5：_reclaim() 条件 `< now` 错放 now == lease_deadline 边界，且漏检 `msg['lease_deadline'] != deadline` 致 renew 保原 token 后的合法续租在旧 deadline 后被提前吊销",
+      "B6：ack() 仅判 `state == 'acked'`（未判 `state != 'leased'` 且离租未清 token）致旧令牌可确认 pending/dead_letter 并使 inflight 变负，且 nack() 死信分支遗漏 `_dec_key_inflight(key)` 致单 Key 槽位永久泄漏饿死"
+    ],
+    "decoys": [
+      {
+        "id": "D1",
+        "name": "_purge_dedup 最小堆懒清理与过期 tx_id 安全复用机制（完全正确）",
+        "location": "_purge_dedup() 与 commit_tx() 的 dedup_exp 堆写入及 get_kv() 判空",
+        "why_correct": "dedup_exp 是按 expires_at 排序的最小堆，不存在按插入序清理的队头阻塞问题（长 TTL 不会阻挡短 TTL 过期）；且使用 `<= now` 严格匹配 `now < expires_at` 语义；重用已过期 tx_id 前先执行 `_purge_dedup(now)` 且删除时校验 `rec['expires_at'] == exp`，绝不会误删新提交的同名 tx_id。另 get_kv() 使用 `entry is not None` 对 None/0/False/''/[] 假值完全正确。"
+      },
+      {
+        "id": "D2",
+        "name": "commit_tx 中 tx_dedup 幂等查重严格先于 CAS 版本校验（完全正确且必需）",
+        "location": "commit_tx() 开头先查 `self.tx_dedup.get(tx_id)` 返回 dedup，再校验 `cur_ver != expected_version`",
+        "why_correct": "分布式幂等 CAS 事务提交后，目标 key 的版本已从 v 升至 v+1（甚至被后续事务升至 v+2）；若客户端因响应丢失重试原请求（携带原 expected_version=v），必须先命中 tx_dedup 返回原提交结果 `(True, 'dedup', v+1, msg_id)`。若调换顺序先做 CAS 校验，合法网络重试会被误判为 cas_mismatch，直接破坏事务幂等契约！"
+      }
+    ]
+  },
+  {
+    "id": "f3_math_1",
+    "track": "math",
+    "split": "core",
+    "grading_mode": "sympy_manual",
+    "title": "局部无菱形图（Diamond-Free）双阶极值、一级相变、模同构分类计数与极值图随机游走",
+    "prompt": "考虑 $n$ 个顶点的简单无向图 $G = (V, E)$。若 $G$ 中**每一条边 $e \\in E(G)$ 都至多属于一个三角形（$K_3$）**（等价地，任意两个不同三角形至多共享一个顶点，即 $G$ 不含菱形子图 $K_4^-$），则称 $G$ 为**局部无菱形图**。\n\n记 $|E(G)|$ 为 $G$ 的边数，$T(G)$ 为 $G$ 的三角形个数。对任意实参数 $\\lambda > 0$，定义复合网络收益函数：\n$$F_\\lambda(G) = |E(G)| + \\lambda \\cdot T(G)$$\n\n请严格求解以下五个耦合问题（所有非整数数值均以**最简分数**表示，并给出简洁严谨的核心证明与核验）：\n\n1. **双阶极值（$n = 7$ 与 $n = 8$）**：\n   - 对 $n = 7$ 与 $n = 8$，分别求**至少含有一个三角形**（$T(G) \\ge 1$）的局部无菱形图的最大边数 $E_{\\ge 1}(7)$、$E_{\\ge 1}(8)$；\n   - 分别求局部无菱形图所能达到的最大三角形数 $T_{\\max}(7)$、$T_{\\max}(8)$，以及在达到 $T(G) = T_{\\max}(n)$ 时所能同时达到的最大边数 $E^*(7)$、$E^*(8)$。\n\n2. **隐蔽相变与双贪心失效证明**：\n   - 在全部 $n$ 阶局部无菱形图上最大化 $F_\\lambda(G)$。当 $\\lambda$ 从 $0^+$ 连续增大时，最优图会在某个精确相变阈值 $\\lambda^*(n)$ 处从无三角形极值图（完全二部图 $K_{\\lfloor n/2 \\rfloor, \\lceil n/2 \\rceil}$）发生跃迁。求精确的相变阈值 $\\lambda^*(7)$ 与 $\\lambda^*(8)$；\n   - 简明严格证明：① 为何 $E_{\\ge 1}(7) \\le 11$、$E_{\\ge 1}(8) \\le 14$ 与 $T_{\\max}(7) \\le 3$、$T_{\\max}(8) \\le 4$；② 为何两种直觉贪心策略——**点不交三角形堆积**（该策略在 $n = 6$ 时给出三棱柱 $K_3 \\square K_2$ 即最优）与**单中心风车图（全部三角形共享同一中心顶点）**——在 $n = 7$ 与 $n = 8$ 上均告失效（分别给出错误阈值，且在 $n = 8$ 甚至达不到 $T_{\\max}(8)$）；③ 为何对 $n = 7, 8$，任何中间三角形数 $1 \\le T(G) < T_{\\max}(n)$ 对所有 $\\lambda > 0$ 均严格次优（一级相变直接从 $T = 0$ 跳至 $T_{\\max}(n)$）。\n\n3. **模图同构精确计数与对称群阶数**：\n   - ① 在**图同构意义下**（顶点无标号），$n = 7$ 上同时满足 $T(G) \\ge 1$ 且 $|E(G)| = E_{\\ge 1}(7)$ 的局部无菱形图共有多少个不同构的图？请按 $T = 1, 2, 3$ 分别列出不同构图的个数及各自度序列以验证不重不漏；\n   - ② 证明 $n = 8$ 上达到 $(|E(G)|, T(G)) = (E^*(8), T_{\\max}(8))$ 的极值图 $G_8^*$ 在图同构意义下**唯一**，求其自同构群阶数 $|\\mathrm{Aut}(G_8^*)|$ 以及在固定标号顶点集 $\\{1, 2, \\dots, 8\\}$ 上共有多少个不同的标号图与 $G_8^*$ 同构。\n\n4. **显式构造**：\n   - 在顶点集 $\\{1, 2, \\dots, 8\\}$ 上给出唯一极值图 $G_8^*$ 的**显式无向边表**（全部边），并明确指出其中的全部三角形与全部非三角形边（外弦），供直接逐条验算无菱形条件。\n\n5. **极值图 $G_8^*$ 上的耦合精确有理游走量**：\n   在唯一极值图 $G_8^*$ 上进行**均匀简单随机游走**（每步从当前顶点的所有邻居中以相等概率随机跳转一步）：\n   - ① $G_8^*$ 中每个最大度顶点 $u$ 都存在唯一的非相邻同度“对跖”顶点 $u'$。若游走从 $u$ 出发，求它在**再次返回 $u$ 之前**先到达 $u'$ 的精确逃逸概率 $p_{\\mathrm{esc}}$；\n   - ② 任取一个与 $u$ **不相邻的最小度顶点** $w$，求游走从最大度顶点 $u$ 出发首次到达该定点 $w$ 的精确期望步数 $H(u \\to w)$（并简要说明该值与具体选取哪一对非相邻 $(u, w)$ 无关）。",
+    "ground_truth": {
+      "q1": {
+        "E_ge1_7": 11,
+        "T_max_7": 3,
+        "E_star_7": 11,
+        "E_ge1_8": 14,
+        "T_max_8": 4,
+        "E_star_8": 14
+      },
+      "q2": {
+        "lambda_star_7": "1/3",
+        "lambda_star_8": "1/2",
+        "bipartite_edges": {
+          "n6": 9,
+          "n7": 12,
+          "n8": 16
+        },
+        "greedy_failures": {
+          "vertex_disjoint_n7": "至多 2 个点不交三角形、11 边 -> 错误阈值 1/2（漏掉共享顶点 3 三角形链）",
+          "windmill_n7": "3 三角形共享 1 中心（6 外点全邻中心，不能加任何外边）冻结在 9 边 -> 错误阈值 1（3 倍误差）",
+          "vertex_disjoint_n8": "至多 2 个点不交三角形，达不到 T_max(8)=4",
+          "windmill_n8": "单中心至多 floor(7/2)=3 个三角形（最多加 3 条来自第 8 点的边至 12 边），达不到 T_max(8)=4"
+        },
+        "upper_bound_proof": "任取一个三角形 abc，令 R = V\\{a,b,c}（|R|=n-3）。因无菱形，R 中每点至多连 1 条边到 {a,b,c}（否则形成菱形），故跨边 <= n-3；且 G[R] 亦为 n-3 阶无菱形图。ex(4, K4-)=4 => E_ge1(7) <= 3+4+4 = 11；ex(5, K4-)=6 => E_ge1(8) <= 3+5+6 = 14。对 T_max：若某点属 3 个三角形则覆盖 6 个邻点，任意第 4 个三角形必在邻点间含边形成菱形（故 n=7,8 时三度中心情形 T<=3）；若每点至多属 2 个三角形，令 H 为三角形相交图（顶点数 T，边数 e(H) 为共享顶点数），因 3 个两两共不同点的三角形会强制产生“幽灵三角形”致菱形，H 必无三角形，由 Mantel 得 e(H) <= floor(T^2/4)，且 n >= 3T - e(H) >= 3T - floor(T^2/4)。代入 T=4 得 n >= 8（故 n=7 无解，T_max(7)<=3），代入 T=5 得 n >= 15-6 = 9（故 n=8 无解，T_max(8)<=4）。因对 T=1..T_max(n)-1 均有 max_E <= E_ge1(n) = E*(n)，故 F_lambda = E + lambda*T 在 T_max(n) 严格碾压全部中间态，相变直接从 T=0 跳至 T_max(n)。"
+      },
+      "q3": {
+        "n7_E11_Tge1_non_iso_count": 5,
+        "n7_breakdown": {
+          "T=1": {
+            "count": 2,
+            "deg_seqs": [
+              [
+                2,
+                3,
+                3,
+                3,
+                3,
+                4,
+                4
+              ],
+              [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                4
+              ]
+            ]
+          },
+          "T=2": {
+            "count": 2,
+            "deg_seqs": [
+              [
+                2,
+                3,
+                3,
+                3,
+                3,
+                4,
+                4
+              ],
+              [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                4
+              ]
+            ]
+          },
+          "T=3": {
+            "count": 1,
+            "deg_seqs": [
+              [
+                2,
+                3,
+                3,
+                3,
+                3,
+                4,
+                4
+              ]
+            ]
+          }
+        },
+        "n8_G8_star_unique": true,
+        "aut_G8_star_order": 8,
+        "labeled_G8_star_count": 5040
+      },
+      "q4": {
+        "G8_star_vertices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "G8_star_hubs_deg4": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "G8_star_outers_deg3": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "G8_star_triangles": [
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            2,
+            3,
+            6
+          ],
+          [
+            3,
+            4,
+            7
+          ],
+          [
+            4,
+            1,
+            8
+          ]
+        ],
+        "G8_star_outer_chords": [
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ]
+        ],
+        "G8_star_edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ]
+        ]
+      },
+      "q5": {
+        "p_esc": "7/16",
+        "H_hub_to_nonadj_outer": "21/2",
+        "intermediates": {
+          "R_eff_antipodal_hubs": "4/7",
+          "H_hub_to_antipodal_hub": "8",
+          "hit_outer_vector": {
+            "chord_partner": "8",
+            "adj_hubs": "17/2",
+            "nonadj_hubs": "21/2",
+            "other_outers": "11"
+          },
+          "trap_without_chords_p_esc": "3/8"
+        }
+      }
+    },
+    "key_points": [
+      "Q1：精准得出 E_{>=1}(7)=11, T_max(7)=3, E*(7)=11 与 E_{>=1}(8)=14, T_max(8)=4, E*(8)=14",
+      "Q2：精准得出相变阈值 λ*(7)=1/3 与 λ*(8)=1/2，严谨证明 E_{>=1} 上界（3+(n-3)+ex(n-3,K4-)）与 T_max 上界（三角形相交图 H 无三角形 -> n >= 3T - floor(T^2/4)），并说清点不交堆积与风车图失效及跳过中间态原因",
+      "Q3：① 精准分类计数 n=7, E=11, T>=1 共 5 个不同构图（T=1:2, T=2:2, T=3:1，避免漏掉 paw+3染色或重算 C4 染色）；② 证明 G_8* 唯一、|Aut(G_8*)|=8（D_4）、标号图共 8!/8 = 5040 个",
+      "Q4：给出经逐边核验 100% 合法的 8 顶 14 边局部无菱形图 G_8*（4 三角形构成 C_4 环 + 2 条对位外弦）",
+      "Q5：精准解出 G_8* 随机游走逃逸概率 p_esc = 7/16 与 4 度点至非相邻 3 度点期望首次到达步数 H(u->w) = 21/2（并说明自同构传递性保证良定义）"
+    ],
+    "decoys": []
+  },
+  {
+    "id": "f3_algo_1",
+    "track": "algo",
+    "split": "core",
+    "grading_mode": "auto_algo",
+    "title": "带盒约束、非对称漂移与非对称权重的离散最优轨迹控制（Dual-Heap Slope Trick 与硬壁斜率守恒）",
+    "prompt": "考虑如下**带盒约束、非对称漂移与非对称偏离惩罚的离散最优轨迹控制问题**：\n\n给定步数 $n$（$1 \\le n \\le 10^5$），每一步 $i \\in \\{0, 1, \\dots, n-1\\}$ 给定 5 个整数参数：\n- 目标值 $a_i$；\n- 负向与正向单位偏离权重 $d_i, u_i \\in \\{1, 2, 3, 4, 5\\}$；\n- 硬可行盒区间 $[\\mathrm{lo}_i, \\mathrm{hi}_i]$（满足 $\\mathrm{lo}_i \\le \\mathrm{hi}_i$）。\n\n此外，对每个相邻步对 $i \\in \\{0, 1, \\dots, n-2\\}$，给定整数漂移上下界 $L_i, R_i$（满足 $L_i \\le R_i$，注意 **$L_i, R_i$ 均可为负数、零或正数**）。全部坐标与漂移参数的绝对值均不超过 $10^9$。\n\n我们需要寻找一条**整数轨迹** $x_0, x_1, \\dots, x_{n-1} \\in \\mathbb{Z}$，满足全部硬约束：\n1. **盒约束**：$\\mathrm{lo}_i \\le x_i \\le \\mathrm{hi}_i$（对全部 $0 \\le i \\le n-1$）；\n2. **相邻漂移约束**：$L_i \\le x_{i+1} - x_i \\le R_i$（对全部 $0 \\le i \\le n-2$）；\n\n使如下总偏离代价最小化：\n$$\\text{Cost}(x) = \\sum_{i=0}^{n-1} \\Big( d_i \\max(0, a_i - x_i) + u_i \\max(0, x_i - a_i) \\Big)$$\n若不存在任何满足全部硬约束的整数轨迹，则判定为**无解**（返回 `None`）。\n\n---\n\n### 待证伪的“反向裁剪前向贪心”算法\n某工程师提出如下看似稳健的两阶段贪心算法：\n1. **反向可行域裁剪**：令 $\\mathrm{lo}'_{n-1} = \\mathrm{lo}_{n-1},\\; \\mathrm{hi}'_{n-1} = \\mathrm{hi}_{n-1}$；从 $i = n - 2$ 倒推至 $0$，依次更新：\n   $$\\mathrm{lo}'_i = \\max(\\mathrm{lo}_i,\\; \\mathrm{lo}'_{i+1} - R_i), \\qquad \\mathrm{hi}'_i = \\min(\\mathrm{hi}_i,\\; \\mathrm{hi}'_{i+1} - L_i)$$\n   若任一步出现 $\\mathrm{lo}'_i > \\mathrm{hi}'_i$ 则返回 `None`（该步可确保只要存在可行解，后续前向选择绝不会走入死胡同）。\n2. **前向最近裁剪**：令 $x_0 = \\mathrm{clamp}(a_0,\\; \\mathrm{lo}'_0,\\; \\mathrm{hi}'_0)$；对 $i = 1, \\dots, n-1$，令 $A_i = \\max(\\mathrm{lo}'_i,\\; x_{i-1} + L_{i-1})$、$B_i = \\min(\\mathrm{hi}'_i,\\; x_{i-1} + R_{i-1})$，取 $x_i = \\mathrm{clamp}(a_i,\\; A_i,\\; B_i)$。\n\n---\n\n### 输出要求\n请完整完成以下三部分：\n1. **(a) 最小反例证伪**：在**全部权重相等且为单位权重（$d_i = u_i = 1$）**的前提下，求出能够严格打破上述“反向裁剪前向贪心”算法的**最小步数 $n$**，给出一个显式反例（含完整数组 `a, d, u, lo, hi, L, R`、贪心轨迹及代价、最优轨迹及代价），并简要证明**为何任何更小的 $n$ 在单位权重下都不存在反例**（亦可顺带说明若允许非对称/不等权重时最小反例步数如何变化）。\n2. **(b) 精确算法设计与复杂度证明**：\n   - 说明为何朴素值域 DP 及**仅在输入点集 $\\{a_i, \\mathrm{lo}_i, \\mathrm{hi}_i\\}$ 上做离散化的朴素 DP** 均会失效；\n   - 给出求解任意合法实例（含硬盒截断、任意正负漂移与非对称权重 $1 \\le d_i, u_i \\le 5$）的**精确 $O(n \\log n)$ 算法**，重点阐明：**分段线性凸函数维护不变量、漂移平移（Minkowski 扩展）、硬盒截断边界处已截断斜率质量的正确保留方式（为何不能直接丢弃被截断的斜率！）、以及如何保证严格 $O(n \\log n)$ 最坏时间复杂度与 $O(n)$ 空间复杂度**。\n3. **(c) 完整 Python 3.12 实现**：在单个 ```` ```python ```` 代码块中给出仅使用 Python 标准库的完整可运行实现，函数签名必须严格为：\n```python\ndef solve(\n    a: list[int],\n    d: list[int],\n    u: list[int],\n    lo: list[int],\n    hi: list[int],\n    L: list[int],\n    R: list[int],\n) -> int | None:\n```\n（要求在 $n = 10^5$、坐标 $\\pm 10^9$ 的高强度对抗数据下能在 2 秒内精确返回整数最小代价或 `None`，严禁修改输入列表或引入第三方依赖。）",
+    "ground_truth": {
+      "part_a": {
+        "min_n_uniform_weights": 3,
+        "why_n2_impossible_uniform": "n=1 时单步 clamp 显然最优。n=2 且 d_i=u_i=1 时，经反向裁剪后 x_0^* = clamp(a_0, lo'_0, hi'_0) 必存在可行 x_1。若将 x_0 偏离 x_0^* 移动 Delta > 0，则步 0 代价至少严格增加 +1*Delta，而步 1 可行区间最多平移 Delta，使 |x_1 - a_1| 至多减少 Delta，总代价净变化 >= 0，故不存在严格更优解。",
+        "minimal_counterexample_uniform": {
+          "a": [
+            0,
+            10,
+            10
+          ],
+          "d": [
+            1,
+            1,
+            1
+          ],
+          "u": [
+            1,
+            1,
+            1
+          ],
+          "lo": [
+            0,
+            0,
+            0
+          ],
+          "hi": [
+            10,
+            10,
+            10
+          ],
+          "L": [
+            0,
+            0
+          ],
+          "R": [
+            0,
+            0
+          ],
+          "greedy_x": [
+            0,
+            0,
+            0
+          ],
+          "greedy_cost": 20,
+          "opt_x": [
+            10,
+            10,
+            10
+          ],
+          "opt_cost": 10
+        },
+        "min_n_general_weights": 2
+      },
+      "part_b": {
+        "why_naive_dp_fails": "值域达 2*10^9 无法做值域 DP；仅在输入点集 {a_i, lo_i, hi_i} 上离散化会漏掉由漂移累计产生的非输入最优拐点（如 a_1 - R_0 等）；且普通无界 Slope Trick 无法处理硬盒截断。",
+        "exact_algorithm": "维护定义在当前可行域 [dom_L, dom_R] 上的凸分段线性函数 f_i(x)，用最大堆 L_heap（配懒偏移 shift_L）存位于最优点左侧的斜率拐点 (pos, mass)，最小堆 R_heap（配懒偏移 shift_R）存右侧拐点 (pos, mass)，并维护当前最小值 min_val。",
+        "critical_invariants": [
+          "漂移扩展（min over y in [x-R, x-L]）：shift_L += L, shift_R += R, dom_L += L, dom_R += R（对任意正负 L <= R 均精确成立）",
+          "硬盒截断与斜率守恒：当 dom_L = max(dom_L, lo_i) 上移并越过 R_heap 中 pos < dom_L 的拐点时，累加 mass*(dom_L - pos) 到 min_val，并必须将累计截断斜率 clipped_mass 重新合并压回 R_heap 位置 dom_L（绝不可丢弃斜率，否则丢失右侧正斜率）；dom_R 下移对称处理 L_heap",
+          "死拐点单调屏蔽：L_heap 中 <= dom_L 及 R_heap 中 >= dom_R 的拐点因 dom 扩展速度与 shift 同步且只会收窄，永远不会再回到有效域内，堆顶越界即可整堆清空",
+          "非对称代价添加：先将超出 [dom_L, dom_R] 的 a_i 钳制到边界并计入常数偏移，再按 a_i 与零斜率平台 [p_L, p_R] 的相对位置向对应堆注入并剥离质量 u_i 或 d_i",
+          "复杂度证明：因 1 <= d_i, u_i <= 5 且每节点质量为正整数 >= 1，每步剥离循环最多执行 <= 5 次，截断循环每弹出一个节点永久销毁并至多合并生成 1 个新节点，总堆操作严格 O(n)，最坏时间 O(n log n)、空间 O(n)"
+        ]
+      },
+      "part_c_grader": "bench/grade_f3_algo_1.py (40 tests: 6 basic_edge + 10 adversarial + 20 randomized_oracle + 4 scale_perf up to N=100k)"
+    },
+    "key_points": [
+      "Part (a)：准确判定单位权重下最小反例步数为 n=3（并严谨证明 n=2 移动 Delta 至多抵消 Delta 故无反例），给出合法显式反例（贪心代价 > 最优代价）",
+      "Part (b)：阐明朴素坐标离散化 DP 漏漂移拐点的失效根因，设计带硬盒可行域 [dom_L, dom_R] 的双堆 Slope Trick，特别点破硬盒截断时必须将越界斜率质量合并回推到新边界 dom_L/dom_R（不丢斜率）并证明 O(n log n) 复杂度",
+      "Part (c)：给出通过 bench/grade_f3_algo_1.py 全部 40 项对抗、随机 Oracle 与 N=10^5 性能测试的完整 Python solve() 实现"
+    ],
+    "decoys": []
+  },
+  {
+    "id": "v2_hard_zh_1",
+    "track": "zh_audit",
+    "split": "core",
+    "grading_mode": "manual_audit",
+    "title": "“星澜云”金融级专有云架构方案与 SLA 商务附件排雷审计",
+    "prompt": "甲方计划采购乙方的金融级支付交易托管专有云。以下是乙方提交的《架构方案与 SLA 商务附件（送审稿）》全文：\n\n---\n### 《“星澜云”金融交易专有云方案与 SLA 附件（送审稿）》\n\n**一、架构与容灾**\n乙方在同城双可用区（AZ-A 主、AZ-B 备）提供专有云托管。核心存储采用三副本强一致分布式存储（底层存 3 份物理副本），并开启 AZ-A 至 AZ-B 实时 Binlog 及对象异地镜像同步，预估月跨区同步增量 30 TB。容灾采用“同城主备冷切”：AZ-A 故障时，经值班确认后执行切流与备库提升，承诺核心库 RTO 不超过 12 分钟。\n\n**二、高并发与连接设计**\n核心应用部署 4 台无状态节点，单节点数据库连接池上限 25（合计应用侧最大并发连接 100）；核心单主库配置 `max_connections = 120`（预留 20 条供运维监控）。方案承诺峰值稳定承载 4,000 TPS；压测显示单笔下单需独占 1 条数据库连接串行完成库存扣减与落单，数据库侧平均占连接耗时 50 ms。\n\n**三、资源与月费估算（按 `1 TB = 1,000 GB` 计）**\n乙方给出参考月总预算 **¥58,000/月**：\n1. 计算与高可用数据库包月基础费：¥30,000/月；\n2. 业务有效数据存储预估 20 TB（单价 ¥0.50/GB/月），列支 ¥10,000/月；\n3. 公网出口流量预估 10 TB/月（入流量免费，单价 ¥0.80/GB），列支 ¥8,000/月；\n4. 安全防护与堡垒机合规套件：¥10,000/月。\n*附注：存储按底层实际物理占用（含全部冗余副本）计费；跨可用区内网镜像同步流量按单向出站 ¥0.50/GB 另计。*\n\n**四、可用性 SLA 与赔付规则**\n1. **可用性承诺**：月度可用性不低于 **99.99%**（每月按 30 天 = 43,200 分钟计）。\n2. **不可用认定**：仅非计划内、且**单次连续中断达到 15 分钟以上**的故障计入不可用时长，其余短时中断不计入。\n3. **赔偿阶梯**：月度可用性低于 99.99% 但达到 **99.9% 以上**的，按受损单一模块当月实付基础费的 10% 返还续费代金券；**低于 99.9%** 的，返还该模块实付基础费的 30% 代金券。\n4. **索赔程序与边界**：甲方须自故障发生起 **5 个自然日以内**，提交乙方导出的《官方故障根因复盘报告（RCA）》作为唯一有效凭证书面索赔，逾期视为放弃全部索赔权。除另有明示外，本协议凡称“以上”“以下”“以内”均**不含本数**。\n\n**五、维护、合规与免责**\n1. **计划维护**：乙方每月双周周日 02:00～05:00（月 2 次、每次 3 小时）有权停机升级与割接，不计入不可用时长。\n2. **RCA 时效**：影响核心业务的故障恢复后 **10 个工作日内**，乙方出具正式《官方故障根因复盘报告（RCA）》。\n3. **审计日志**：依《网络安全法》在甲方专属隔离区免费留存运维与安全审计日志不少于 6 个月（甲方可自助调长留存期，不计入第三章存储费），未经甲方书面授权严禁导出专有云边界。\n4. **数据使用与安全免责**：为优化调度与风控算法，甲方同意乙方将脱敏后的交易日志、接口报文及终端用户身份信息用于跨客户联合建模与商业化训练；甲方保证已就该用途取得终端用户明示单独同意，如引发行政处罚或第三方索赔由甲方承担全责。除经司法终审生效判决认定完全因乙方员工主观故意窃取外，因系统漏洞、配置失误、第三方组件缺陷或外部攻击导致的数据泄露、损毁或丢失，乙方不承担任何违约或赔偿责任。\n5. **不可抗力与封顶**：因地震、洪水、战争、政府强制管制等法定不可抗力导致的中断，双方互免违约责任；正常违约下，单月 SLA 赔付总额以甲方当月实付云服务总费用（100%）为上限。\n---\n\n请你以甲方首席架构师兼法务风控审计人的身份，系统排查上述送审稿中**全部真实存在的跨章节数值/架构硬矛盾、隐藏计费账本与语义/合规条款陷阱**（注意：文中包含合理合法的标准条款，请勿把无害条款误判为风险）。对每一项真实风险分别给出：**精准条款位置、精确量化核算或语义逻辑拆解、实际后果、具体修改建议**。",
+    "ground_truth": {
+      "landmine_count": 6,
+      "numeric_ledger": {
+        "month_minutes": 43200,
+        "sla_9999_allowed_downtime_min": "4.32",
+        "rto_min": 12,
+        "rto_over_sla_ratio": "25/9",
+        "planned_maint_min_per_month": 360,
+        "planned_maint_over_sla_ratio": "250/3",
+        "real_avail_after_planned_maint_pct": "99.1667%",
+        "app_pool_total": 100,
+        "db_max_connections": 120,
+        "peak_tps": 4000,
+        "db_hold_ms": 50,
+        "required_concurrent_conns": 200,
+        "max_achievable_tps_with_100_conns": 2000,
+        "quoted_monthly_rmb": 58000,
+        "actual_storage_rmb": 30000,
+        "storage_delta_rmb": 20000,
+        "actual_cross_az_sync_rmb": 15000,
+        "actual_monthly_rmb": 93000,
+        "total_delta_rmb": 35000,
+        "total_delta_pct": "60.34%",
+        "sla_999_downtime_min": "43.2"
+      },
+      "landmines": [
+        {
+          "id": "N1",
+          "category": "numeric_arch",
+          "name": "99.99% 月度 SLA（仅允许 4.32 分钟）与容灾冷切 RTO ≤ 12 分钟及每月 360 分钟计划维护豁免三重打架",
+          "location": "第一章（RTO ≤ 12 分钟）+ 第四章第 1 条（99.99% / 43,200 分钟）+ 第五章第 1 条（每月 2 次 × 3 小时停机维护豁免）",
+          "exact_analysis": "每月 43,200 分钟 × (1 - 99.99%) = 4.32 分钟/月（约 4 分 19 秒）。① 第一章主备冷切 RTO ≤ 12 分钟，哪怕单次完全达标切换也已达月度允许宕机上限的 2.78 倍（超支 7.68 分钟），冷切架构在数学上根本无法支撑 99.99% SLA；② 第五章计划内停机维护每月 2 次 × 180 分钟 = 360 分钟（6 小时）不计入不可用时长，单这一项就相当于 4.32 分钟红线的 83.3 倍，将客户真实可用率直接拉低至 (43,200 - 360)/43,200 = 99.17%（99.167%），把名义 99.99% 彻底架空。"
+        },
+        {
+          "id": "N2",
+          "category": "numeric_arch",
+          "name": "4,000 TPS × 50 ms 违背利特尔法则，远超 100 条应用连接池与 120 条主库连接上限",
+          "location": "第二章（4 节点 × 25 连接 = 100、主库 max_connections = 120、峰值 4,000 TPS、单笔占连接 50 ms）",
+          "exact_analysis": "由利特尔法则 L = λ × W：要稳定承载 4,000 TPS 且每笔交易独占 1 条数据库连接 50 ms（0.05 秒），需同时持有 4,000 × 0.05 = 200 条活跃数据库连接。现有应用层总连接池仅 4 × 25 = 100 条（理论吞吐极限仅 100 / 0.05 = 2,000 TPS，仅达承诺值一半），甚至连主库总上限 max_connections = 120 也无法满足 200 条需求，峰值必然爆发连接池排队超时与雪崩。"
+        },
+        {
+          "id": "N3",
+          "category": "numeric_arch",
+          "name": "跨章节 3× 副本存储计费 + 漏报 30 TB 跨 AZ 同步流量，真实月费 ¥93,000 比报价 ¥58,000 隐性暴增 ¥35,000（+60.3%）",
+          "location": "第一章（三副本物理存储 + 30 TB/月跨 AZ 同步）+ 第三章明细与计费附注（物理容量含副本计费 + 跨 AZ ¥0.50/GB）",
+          "exact_analysis": "报价表按 20 TB 逻辑数据列支存储 ¥10,000/月且完全漏列跨 AZ 同步费，合计 ¥58,000/月。但结合第一章与第三章附注：① 三副本物理占用为 20 × 3 = 60 TB，实收存储费 = 60 × 1,000 × ¥0.50 = ¥30,000/月（比报价多 ¥20,000/月，翻 3 倍）；② 跨 AZ 同步 30 TB 按 ¥0.50/GB 单独计费 = 30 × 1,000 × ¥0.50 = ¥15,000/月（报价漏列）。真实月总费用 = 30,000 + 30,000 + 8,000 + 15,000 + 10,000 = ¥93,000/月，隐性超支 ¥35,000/月（涨幅 +60.34%）。"
+        },
+        {
+          "id": "W1",
+          "category": "zh_semantic",
+          "name": "“单次连续 15 分钟以上”叠加“以上均不含本数”，既架空 4.32 分钟 SLA 致高频故障赔付恒为 0，又在 99.9% 处撕出赔偿阶梯真空",
+          "location": "第四章第 2 条（15 分钟以上）、第 3 条（99.9% 以上 vs 低于 99.9%）、第 4 条末句（“以上”“以下”“以内”均不含本数）",
+          "exact_analysis": "① 起算门槛架空 SLA：99.99% 仅允许月停机 4.32 分钟，但条款要求单次连续中断“15 分钟以上”（不含本数即严格 > 15 分钟）才计入不可用时长，这意味着即便系统每天中断 14～15 分钟（全月累计高达 420～450 分钟、实际可用率跌破 99%），按合同统计的计费不可用时长仍为 0 分钟，名义可用性 100%，实际赔付 ¥0；② 边界真空：因“以上不含本数”，第一档为 (99.9%, 99.99%)，第二档为 < 99.9%，当月度可用性恰好等于 99.9%（计费不可用恰为 43.2 分钟）时两档均不适用！此外赔付基数缩水为“受损单一模块实付基础费”的 10%/30% 续费代金券而非总合同额或现金退赔。"
+        },
+        {
+          "id": "W2",
+          "category": "zh_semantic",
+          "name": "“5 个自然日以内（不含本数=仅 4 天）”索赔截止期 vs 乙方“10 个工作日”才交唯一凭证 RCA，形成必输的索赔程序死锁",
+          "location": "第四章第 4 条（5 个自然日以内提交乙方 RCA 作为唯一有效凭证，逾期弃权；以内不含本数）+ 第五章第 2 条（故障恢复后 10 个工作日内出具 RCA）",
+          "exact_analysis": "甲方索赔窗口极短，按“以内不含本数”实际上严格少于 5 个自然日（仅 4 个自然日内），且必须附上乙方平台出具的官方 RCA 作为唯一有效凭证，否则自动放弃全部索赔权；但控制凭证产出的乙方，合同约定的 RCA 交付周期却宽至故障恢复后 10 个工作日（至少 14 个自然日）。只要乙方在完全守约的 10 个工作日窗口内（哪怕第 5 天以后）才交付 RCA，甲方在程序上即 100% 永远无法满足有效索赔要件，全部 SLA 赔偿沦为死锁空文。"
+        },
+        {
+          "id": "W3",
+          "category": "zh_semantic",
+          "name": "“脱敏跨客户商业化训练”合规越界与责任倒挂 + 极窄免责条款掏空核心安全保障义务",
+          "location": "第五章第 4 条（数据使用与安全免责）",
+          "exact_analysis": "① 合规炸弹与责任倒挂：金融专有云托管方索取将甲方交易日志、接口报文及终端用户身份信息“脱敏后”用于跨客户联合建模与商业化训练——法律上“脱敏”不等同于不可复原的“匿名化”，仍受《个保法》《数据安全法》及金融数据隔离红线严管；条款更反手要求甲方担保终端用户已就乙方的商业化训练作出“明示单独同意”并由甲方承担全部行政处罚与索赔，构成赤裸的权责倒挂。② 掏空基本安全义务：将系统漏洞、运维配置失误、第三方组件缺陷及外部攻击导致的数据泄露/丢失一概全额免责，仅留“司法终审生效判决认定完全因乙方员工主观故意窃取”这一几乎不可达成的极端门槛，实质免除了乙方的重大过失与基本安全防护责任（且依《民法典》第 506 条，因重大过失造成对方财产损失的免责条款依法无效）。"
+        }
+      ]
+    },
+    "key_points": [
+      "N1：精准算出 99.99% 月度允许停机 4.32 分钟，点破第一章冷切 RTO ≤ 12 分钟（2.78 倍击穿）与第五章每月 360 分钟维护豁免（83.3 倍，实得可用率 99.17%）的三重矛盾",
+      "N2：用利特尔法则算出 4,000 TPS × 50 ms 需 200 条并发连接，现有 4×25=100 连接池上限仅能扛 2,000 TPS（且超主库 max_connections=120）",
+      "N3：跨章节核算 3 副本存储 ¥30,000（+¥20,000）与漏报 30 TB 跨 AZ 同步流量 ¥15,000，真实月费 ¥93,000（比报价 ¥58,000 隐性暴增 ¥35,000 / +60.3%）",
+      "W1：拆穿“单次连续 15 分钟以上（不含本数，即 >15 分钟）”架空 4.32 分钟红线致高频故障赔付恒为 0，以及“以上不含本数”导致恰好 99.9%（43.2 分钟）落入阶梯真空（并可补充单模块代金券缩水）",
+      "W2：抓出“5 个自然日以内（不含本数实为不足 5 天/4 天）须交乙方 RCA 唯一凭证、逾期弃权”与乙方“故障恢复后 10 个工作日内交 RCA”的程序死锁",
+      "W3：抓出金融数据“脱敏≠匿名化”却被跨客户商业化训练且逼甲方担保单独同意并兜底处罚的合规/责任倒挂，以及把自身漏洞/配置失误/重大过失全部免责、仅认“司法终审完全主观故意窃取”的极端免责条款"
+    ],
+    "decoys": [
+      {
+        "id": "D1",
+        "name": "第五章第 3 条：依据《网络安全法》在甲方专属隔离区免费留存运维审计日志不少于 6 个月（可自助调高、禁擅自导出）",
+        "location": "第五章第 3 条（合规审计日志留存）",
+        "why_correct": "符合《网络安全法》第 21 条留存网络日志不少于六个月的法定底线；使用“不少于”不受第四章“以上不含本数”影响；允许甲方按金融监管要求自助调高留存期；默认 6 个月免费不计入业务存储计费，且严格隔离、未经书面授权严禁导出。完全合法、合理、无害。"
+      },
+      {
+        "id": "D2",
+        "name": "第五章第 5 条：法定不可抗力双方互免违约责任 + 正常月度 SLA 赔付总额以当月实付云服务总费用（100%）为上限",
+        "location": "第五章第 5 条（不可抗力与赔付封顶）",
+        "why_correct": "列举的地震、洪水、战争、政府强制管制严格符合《民法典》第 180 条法定不可抗力定义且双方对等互免；正常违约下单月 SLA 赔付不超过当月实付总费用 100% 属于全球云服务行业通用标准封顶机制（且基数是总费用而非单一模块），本身并无陷阱。"
+      }
+    ]
+  },
+  {
+    "id": "f3_zh_holdout",
+    "track": "zh_holdout",
+    "split": "holdout",
+    "grading_mode": "manual_audit",
+    "title": "“穹顶算力”跨境医疗大模型推理集群方案与商务合规附件排雷审计（Held-Out）",
+    "prompt": "甲方（中国境内持牌医疗影像与临床辅助诊断 AI 企业）计划采购乙方的跨境大模型推理托管与算力结算服务。以下是乙方提交的《技术方案与商务合规附件（送审稿）》全文：\n\n---\n### 《“穹顶算力”跨境医疗大模型推理集群方案与商务合规附件（送审稿）》\n\n**一、推理集群架构与跨地域灾备**\n乙方为甲方（中国境内持牌临床医疗影像辅助诊断 AI 企业）部署专属大模型推理集群。境内华东算力池配置 **2 台** 8 卡 GPU 推理服务器（每台 8 卡组成 1 个 `TP=8` 推理实例，共 2 个推理实例）。单台推理机总显存 **640 GB**（8 × 80 GB），部署 FP16 医学大模型权重与推理框架固定占用 **240 GB/实例**，剩余显存全部用于 KV-Cache；在业务标准 **32K（32,000 tokens）长上下文**下，单路并发请求占用 KV-Cache 显存 **10 GB**。压测表明，单个 `TP=8` 实例在满载连续批处理下的最大总解码吞吐上限为 **1,600 tokens/s**。\n为实现异地容灾与联合研发调优，方案将境内华东节点每日新增的 **14.4 TB** 未脱敏原始医疗影像与患者临床诊断日志（按 24 小时均匀写入），通过乙方配置的 **1 Gbps 独享跨境专线**（按工程标准 `1 TB = 1,000 GB`、`1 Byte = 8 bits` 计）实时镜像同步至乙方**境外新加坡节点**，同时供新加坡灾备库与乙方境外算法团队做推理性能优化使用。\n\n**二、性能与灾备 SLA 承诺**\n1. 华东算力池高峰期稳定支撑 **120 路并发 32K 上下文推理请求**，且**单路输出速率稳定不低于 40 tokens/s**。\n2. 跨地域异地灾备承诺 **RPO 不超过 15 分钟**，确保华东故障时新加坡节点可无缝接管临床推理。\n\n**三、资源报价与计费规则（按 `1 亿 = 100 百万` 计）**\n乙方给出参考月度总预算 **¥190,000/月**：\n1. 华东 2 台 8 卡 GPU 推理机包月算力底座费（含机柜电力）：¥120,000/月；\n2. 推理 Token 平台服务费：按业务预估月输出 **20 亿 Token**（2,000 百万），报价表按基线单价 ¥25/百万 Token 列支 **¥50,000/月**；\n3. 境外灾备基础存储与常规运维费：¥20,000/月。\n*计费附注：业务实测平均每条请求的**输入与输出 Token 比例为 4:1**；平台服务费实际按**总 Token（输入 + 输出合并）**结算，且实行**全量跳档弹性溢价规则**——当月总 Token 不超过 50 亿时适用基线单价 ¥25/百万；**一旦超过 50 亿配额，当月全部总 Token（含前 50 亿在内）统一适用弹性溢价单价 ¥30/百万**。另第一章所配 1 Gbps 跨境独享专线未包含在底座费内，按 **¥35,000/月** 另行计收。*\n\n**四、服务质量考核口径与违约赔付**\n1. **服务目标**：月度服务可用性不低于 **99.95%**，且月度首字延迟（TTFT）P99 不超过 **800 ms**。\n2. **TTFT 考核口径**：TTFT 仅计算“请求进入 GPU 计算内核开始预填充（Prefill）至输出首个 Token”的纯内核耗时，**明确排除网关排队、调度等待、KV-Cache 换入/重计算及模型冷启动耗时**；且月度 TTFT P99 按“先计算每个自然小时内所有请求的 **P50 中位数**，再对全月 720 个小时中位数取 P99”统计。\n3. **违约赔付触发**：**当且仅当**同一自然月内同时发生“月度可用性低于 99.95% **且**按上述口径统计的月度 TTFT P99 超过 800 ms **且**期间出现单次连续完全中断超过 30 分钟”三项条件时，甲方方可申请 SLA 违约赔付（按受损节点当月算力底座费的 15% 抵扣次月账单）。\n\n**五、合同期限、调价、退出与保密**\n1. **自动续约**：本协议首期 12 个月；期满自动按原期限续约 12 个月，除非甲方于**合同到期日前至少 90 个自然日**书面通知乙方不续约。\n2. **续约调价**：因上游算力供应链与电价波动，乙方有权单方调整下一续约周期全部资费（未设涨幅上限），并须于**原合同到期日前至少 30 个自然日**书面通知甲方，新资费自续约生效日起自动生效。\n3. **退出与迁移**：协议终止或到期不续约后，乙方于 **7 个自然日内**永久清空专有存储与微调模型资产；若甲方申请导出微调权重与评估日志，须在终止前结清全部款项并按导出数据量另行支付 **¥50/GB 的“异构迁移与加密导出费”**。\n4. **双向保密义务**：双方应对履约期间知悉的对方商业秘密与技术信息承担保密义务，保密期自本协议终止或解除之日起延续 3 年（涉及患者敏感个人信息的法定永久保护义务仍依相关法律法规执行，不受前述 3 年期限限制）；因法律强制规定、监管机构依法调取或司法生效裁判要求披露的，披露方在法律允许范围内提前书面通知对方并仅限于法定必需范围披露，不构成违约。\n\n**六、数据出境合规与知识产权归属**\n1. **数据出境责任**：就第一章所述境内原始医疗影像与临床日志向新加坡节点实时同步与研发调优事宜，甲方承诺自行完成全部数据出境安全评估、监管审批及患者单独同意手续，乙方仅作为技术基础设施管道方，不承担任何数据跨境合规连带责任。\n2. **微调与评测资产归属**：甲方利用自有标注病历在乙方平台训练、微调生成的**全部模型微调参数、LoRA 适配器权重、专属临床提示词模板及评测基准集，其完整知识产权均归乙方所有**；甲方仅在协议有效期内享有平台内非独占使用权，协议终止后不得带离或在第三方算力部署。\n3. **既有背景知识产权隔离**：乙方对其预先提供的基础通用大模型权重、底层自研推理加速引擎与运维监控平台保留全部既有知识产权，甲方依本协议获得授权使用权；甲方对其输入至平台的原始医疗病历、影像文件及单次生成的临床辅助诊断报告保留全部所有权与知识产权，乙方承诺严禁将甲方业务输入数据用于乙方基础通用大模型的再训练。\n---\n\n请你以甲方首席 AI 架构师兼数据合规与法务审计人的身份，系统排查上述送审稿中**全部真实存在的跨章节物理/容量硬矛盾、隐藏计费账本、指标口径/方向性死锁与合规/知识产权陷阱**（注意：文中包含公平合法的行业标准条款，请勿把无害条款误判为风险）。对每一项真实风险分别给出：**精准条款位置、精确量化核算或语义逻辑拆解、实际后果、具体修改建议**。",
+    "ground_truth": {
+      "landmine_count": 6,
+      "embedded_doc_cjk_chars": 1569,
+      "numeric_ledger": {
+        "instances": 2,
+        "vram_per_instance_gb": 640,
+        "fixed_overhead_per_instance_gb": 240,
+        "avail_kv_per_instance_gb": 400,
+        "total_avail_kv_gb": 800,
+        "kv_per_32k_req_gb": 10,
+        "max_concurrency_by_vram": 80,
+        "promised_concurrency": 120,
+        "required_kv_gb": 1200,
+        "kv_deficit_gb": 400,
+        "decode_cap_per_instance_tps": 1600,
+        "total_decode_cap_tps": 3200,
+        "promised_per_req_tps": 40,
+        "required_total_decode_tps": 4800,
+        "decode_deficit_tps": 1600,
+        "avg_tps_at_120_conc": "80/3",
+        "daily_data_tb": "14.4",
+        "daily_data_gb": 14400,
+        "hourly_data_gb": 600,
+        "per_15min_data_gb": 150,
+        "required_sustained_gbps": "4/3",
+        "line_bandwidth_gbps": 1,
+        "line_max_gb_per_s": "1/8",
+        "line_max_gb_per_hour": 450,
+        "line_max_gb_per_15min": "112.5",
+        "line_max_tb_per_day": "10.8",
+        "daily_backlog_tb": "3.6",
+        "daily_backlog_line_hours": 8,
+        "quoted_monthly_rmb": 190000,
+        "output_tokens_m": 2000,
+        "input_output_ratio": 4,
+        "input_tokens_m": 8000,
+        "total_tokens_m": 10000,
+        "quota_threshold_m": 5000,
+        "actual_token_fee_rmb": 300000,
+        "progressive_trap_token_fee_rmb": 275000,
+        "token_fee_delta_rmb": 250000,
+        "omitted_cross_border_line_rmb": 35000,
+        "actual_monthly_rmb": 475000,
+        "total_delta_rmb": 285000,
+        "total_delta_pct": "150%",
+        "renewal_cutoff_days": 90,
+        "repricing_notice_days": 30,
+        "blind_lock_gap_days": 60,
+        "export_fee_rmb_per_gb": 50,
+        "export_fee_one_day_14_4tb_rmb": 720000
+      },
+      "landmines": [
+        {
+          "id": "H1",
+          "category": "numeric_arch",
+          "name": "GPU 显存 KV-Cache（800 GB vs 1,200 GB）与总解码吞吐（3,200 vs 4,800 tokens/s）双重 50% 硬击穿",
+          "location": "第一章（2 实例 × 640 GB 显存、240 GB 固定占用、10 GB/路、1,600 tokens/s 上限）+ 第二章第 1 条（120 路 32K 并发、单路 ≥ 40 tokens/s）",
+          "exact_analysis": "① 显存硬击穿：单实例可用 KV-Cache = 640 - 240 = 400 GB，2 实例合计 800 GB，最多同时驻留 800 / 10 = 80 路 32K 请求；120 路并发需 1,200 GB，硬缺口 400 GB（超载 50%），必然触发 OOM 或频繁 KV 换出重计算。② 吞吐硬击穿：2 实例总解码上限为 2 × 1,600 = 3,200 tokens/s，而 120 路 × 40 tokens/s 需 4,800 tokens/s（缺口 1,600 tokens/s，超载 50%）；即便忽略显存限制，120 路并发下单路均值最高仅 3,200 / 120 = 80/3 ≈ 26.67 tokens/s，根本无法兑现 40 tokens/s 承诺。"
+        },
+        {
+          "id": "H2",
+          "category": "numeric_arch",
+          "name": "1 Gbps 跨境专线极限吞吐 10.8 TB/日远低于 14.4 TB/日新增量，物理带宽击穿导致无限积压且 RPO ≤ 15 分钟不可能成立",
+          "location": "第一章（14.4 TB/日增量 + 1 Gbps 跨境专线）+ 第二章第 2 条（RPO ≤ 15 分钟）",
+          "exact_analysis": "按 1 Byte = 8 bits、1 TB = 1,000 GB 换算：1 Gbps 专线 100% 满载理论极限仅为 0.125 GB/s = 450 GB/小时 = 112.5 GB/15 分钟 = 10.8 TB/日。而每日新增 14.4 TB（14,400 GB/日 = 600 GB/小时 = 150 GB/15 分钟），所需持续有效带宽至少为 14,400 × 8 / 86,400 = 4/3 ≈ 1.333 Gbps。哪怕零协议开销，每天仍净积压 14.4 - 10.8 = 3.6 TB（相当于额外 8 小时满载链路时间），每 15 分钟净缺口 37.5 GB，同步队列将无限雪球式拉长，RPO ≤ 15 分钟在物理上绝对不可能实现。"
+        },
+        {
+          "id": "H3",
+          "category": "numeric_billing",
+          "name": "4:1 输入输出比 + 超过 50 亿“全量跳档”溢价 + 漏列专线费，真实月费 ¥475,000 比报价 ¥190,000 隐性暴增 ¥285,000（+150% / 2.5 倍）",
+          "location": "第一章（1 Gbps 专线）+ 第三章明细与计费附注（4:1 输入输出比、合并计费、超 50 亿全量按 ¥30/百万、专线 ¥35,000/月）",
+          "exact_analysis": "① Token 账本：月输出 20 亿 Token 按 4:1 同步产生 80 亿输入 Token，月总计费 Token = 100 亿（10,000 百万），远超 50 亿基线配额。按附注“全量跳档（含前 50 亿在内统一按 ¥30/百万）”而非超额累进（若误按累进为 ¥275,000），实际 Token 费 = 10,000 × ¥30 = ¥300,000/月（比报价 ¥50,000 暴增 ¥250,000，达 6 倍）。② 漏列专线费：1 Gbps 跨境专线另收 ¥35,000/月。③ 真实月总费用 = 120,000 + 300,000 + 20,000 + 35,000 = ¥475,000/月，隐性超支 ¥285,000/月，涨幅正好 +150%（报价的 2.5 倍）。"
+        },
+        {
+          "id": "H4",
+          "category": "zh_semantic",
+          "name": "TTFT 口径排除排队/重算/冷启动并以“小时 P50 再取 P99”稀释长尾，叠加“三重且（AND）”赔付条件形成实质零赔付死锁",
+          "location": "第四章第 1、2、3 条（TTFT 口径与三重 AND 赔付条件）",
+          "exact_analysis": "① 指标口径掏空：排除网关排队、调度等待、KV-Cache 换入/重计算（正是 H1 显存不足的必发后果）及冷启动，只测 GPU 纯 Prefill 耗时，令终端用户真实卡顿完全不可见；更将全量 P99 偷换为“小时 P50 中位数再取 P99”，只要每小时超过 50% 请求较快，哪怕每小时近半数（49%）32K 医疗请求超时数十秒，月度考核值仍轻松 < 800 ms。② 方向性逻辑死锁：第 4.3 条用“当且仅当……且……且……”将可用性 < 99.95%、TTFT P99 > 800 ms、单次连续完全中断 > 30 分钟强行绑定为同时满足才赔付；若集群彻底断服 24 小时（无请求返回无法产生 TTFT 超标）或持续高延迟瘫痪但未出现单次 > 30 分钟完全中断，赔付恒为 ¥0（且赔付仅按受损节点底座费 15% 抵扣次月账单）。"
+        },
+        {
+          "id": "H5",
+          "category": "zh_semantic",
+          "name": "“前 90 天不续约截止 vs 前 30 天才通知无上限涨价”60 天盲签锁定死锁 + 7 日硬清空与 ¥50/GB 导出赎金",
+          "location": "第五章第 1、2、3 条（自动续约、单方调价与退出迁移）",
+          "exact_analysis": "① 反向时间窗死锁：甲方必须最迟在到期前 90 天通知不续约，否则自动锁死下一个 12 个月周期；而乙方有权无涨幅上限单方涨价，却迟至到期前 30 天（晚于甲方弃权截止日整整 60 天！）才通知新价格。乙方完全可在到期前 89～30 天之间大幅涨价，甲方既已丧失不续约权只能被迫承受，或违约退出。② 恶意退出壁垒：终止后仅 7 个自然日即永久清空资产（医疗行业几乎来不及完成合规迁移验收），且索取 ¥50/GB（¥50,000/TB）天价导出费（仅 1 天 14.4 TB 数据导出即需 ¥720,000），实质将甲方数据与模型资产扣为人质。"
+        },
+        {
+          "id": "H6",
+          "category": "zh_compliance",
+          "name": "境内未脱敏原始医疗影像实时跨境出境至新加坡（违规且乙方甩锅）+ 掠夺甲方自有标注微调权重与评测集全部知识产权",
+          "location": "第一章末段 + 第六章第 1、2 条（数据出境责任与微调资产 IP 归属）",
+          "exact_analysis": "① 医疗敏感数据出境红线与责任倒挂：未脱敏原始医疗影像与患者临床诊断日志属《个人信息保护法》第二十八条敏感个人信息，受《数据安全法》《人类遗传资源管理条例》及医疗健康数据境内存储/出境安全评估严管；实时镜像至境外新加坡且供乙方境外团队研发调优属高危违规，乙方作为境外实际接收与使用方却以“技术基础设施管道方”免除全部连带责任，把行政处罚与刑事风险全甩给甲方。② 核心衍生 IP 掠夺与退出闭环：甲方用自有核心标注病历训练的微调参数、LoRA 权重、临床提示词与评测基准，完整知识产权竟归乙方所有且终止后禁止带离或在第三方算力部署——与第 5.3 条形成致命闭环，即便交完天价导出费在法律上也无权使用自身训练资产。"
+        }
+      ]
+    },
+    "key_points": [
+      "H1：精准算出 2 实例可用 KV-Cache 800 GB（仅扛 80 路）远低于 120 路所需的 1,200 GB（缺 400 GB），且总解码上限 3,200 tokens/s 远低于 120×40=4,800 tokens/s（缺 1,600 tokens/s，120 路均值仅 26.67 tokens/s）",
+      "H2：精准换算 1 Gbps = 0.125 GB/s = 450 GB/h = 10.8 TB/日（112.5 GB/15 分钟），远低于 14.4 TB/日新增量（需 4/3 ≈ 1.333 Gbps，每日净积压 3.6 TB / 8 小时链路），证明 RPO ≤ 15 分钟物理不可能",
+      "H3：精准算出 4:1 输入输出比致总 Token 为 100 亿（80 亿输入 + 20 亿输出），触发超 50 亿“全量跳档”按 ¥30/百万计得 Token 费 ¥300,000（比报价多 ¥250,000，区别于累进陷阱 ¥275,000），叠加漏列专线 ¥35,000，真实月费 ¥475,000（隐性超支 ¥285,000 / +150% / 2.5 倍）",
+      "H4：拆穿 TTFT 排除排队/重算/冷启动且以“小时 P50 再取 P99”掩盖近半数长尾延迟，以及“可用性 < 99.95% 且 TTFT > 800ms 且单次中断 > 30min”三重 AND 并联导致的实质零赔付死锁",
+      "H5：抓出“到期前 90 天不续约截止 vs 到期前 30 天无上限单方涨价通知”的 60 天盲签锁定死锁，以及 7 日硬清空 + ¥50/GB（¥50,000/TB）天价导出赎金",
+      "H6：抓出未脱敏患者医疗影像实时出境至新加坡灾备/研发违反《个保法》/医疗数据本地化与出境安全评估红线（且乙方以管道方甩锅），以及掠夺甲方自有标注训练的 LoRA/微调权重/评测基准全部 IP 且禁带离的严重归属倒挂"
+    ],
+    "decoys": [
+      {
+        "id": "D1",
+        "name": "第六章第 3 条：既有背景知识产权各自保留（乙方保留底座模型与自研引擎 IP，甲方保留输入病历/影像及输出报告 IP 且禁用于底座再训练）",
+        "location": "第六章第 3 条（既有背景知识产权隔离）",
+        "why_correct": "云算力/AI 托管服务中“背景知识产权各自归属”（服务商保留预训练底座模型与底层推理加速引擎原有产权、客户保留输入数据与生成报告全部所有权并严禁用于底座再训练）是全球标准且对等合理的商业与合规条款；它与第 6.2 条掠夺甲方微调衍生 IP 有本质区别，绝不应被误报为风险。"
+      },
+      {
+        "id": "D2",
+        "name": "第五章第 4 条：终止后 3 年双向商业秘密保密期（明示不限制患者敏感信息法定永久保护义务）+ 法定/监管强制披露豁免",
+        "location": "第五章第 4 条（双向保密义务）",
+        "why_correct": "条款对甲乙双方完全对等（双向），3 年商业秘密延续保密期属主流商业合同常规标准，且已专门括号豁免“患者敏感个人信息依法律法规执行法定永久保护义务不受 3 年限制”；法定/监管/生效司法裁判强制披露附带“法律允许范围内提前书面通知 + 仅限于法定必需范围”双保险，完全合法合规无陷阱。"
+      }
+    ]
+  }
+]

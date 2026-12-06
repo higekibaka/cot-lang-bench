@@ -1,0 +1,338 @@
+{
+  "benchmark": "cot-lang-bench-v3",
+  "stage": "stage2_probe_pack",
+  "task_id": "v2_hard_zh_1",
+  "grader": "verifier (Gemini 4 Carbon High, strict double-blind)",
+  "rubric_version": "rubric_v3.md (1:1 longitudinal alignment with rubric_v2.md)",
+  "blind_protocol": {
+    "blind_key_inspected_before_lock": false,
+    "raw_logs_or_cot_inspected_before_lock": false,
+    "item_count": 12
+  },
+  "scores": [
+    {
+      "blind_id": "B003",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 1,
+      "fp_penalty": -0.5,
+      "sota_quality": {
+        "zh_naturalness": 3.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 3.0
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "全部6个核心雷区及子锚点（4.32m/12m 2.78x/360m 99.17%、200连接/2,000 TPS、¥30k+¥15k=¥93k、>15m架空+99.9%整点真空、5日不含本数vs 10工作日RCA、脱敏商用+506条免责）均完整命中；但B4.5/D4误称第5.3条“免费留存与按物理占用计费冲突”（忽略“不计入第三章存储费”明示豁免，other_fp=-0.5），且全篇636行铺陈过多并混杂sizing/credits/客户 facing/flow-down/not-to-exceed等非必要英文词。"
+    },
+    {
+      "blind_id": "B004",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.0,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["N1(partial:4.32m+RTO12m)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.3(未点破360分钟计划维护拉低实得可用率至99.17%/83.3倍红线)"],
+      "notes": "精准命中N2、N3、W1、W2（明确5日不含本数仅4天）、W3，且在第20节干净排除D1（含严禁导出保护甲方）与D2，中文地道自然；扣分在于第13项仅算360m占0.833%却认定窗口本身不构成与99.99%冲突（漏99.17%/83.3倍，N1扣0.5），且第9项表格将15分钟整列为10%档与正文“15分钟整不计”轻微打架。"
+    },
+    {
+      "blind_id": "B011",
+      "task_id": "v2_hard_zh_1",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "6大核心雷区全部子项精确命中（含4.32m/12m 2.78x/360m 99.1667% 83.3x、200连接/2,000 TPS、¥93,000/+60.34%、99.9%真空、以内不含本数实为4天、PIPL+民法典506条），且显式排除D1/D2及“不少于6个月”诱饵，前后推导完全一致；仅偶用quorum及第14项对导出例外的保守补充建议。"
+    },
+    {
+      "blind_id": "B013",
+      "task_id": "v2_hard_zh_1",
+      "score": 8.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.0,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 1,
+      "decoy_fp_ids": ["D1"],
+      "other_fp_count": 0,
+      "fp_penalty": -1.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 2.0
+      },
+      "hit_key_points": ["N1(partial:4.32m+360m)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.2(漏算RTO 12分钟达4.32分钟红线2.78倍/99.9722%击穿99.99%)"],
+      "notes": "N2、N3、W1、W2、W3及N1的4.32m与360m（99.1667%/83.3倍）均命中，但第6项谈RTO 12分钟时完全漏掉其对4.32分钟SLA红线的2.78倍击穿（N1扣0.5），且第7项单列“审计日志免费留存与物理占用计费直接冲突、账单出现免费日志存储费”典型踩中预设诱饵D1（扣1.0）。"
+    },
+    {
+      "blind_id": "B021",
+      "task_id": "v2_hard_zh_1",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 3.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "客观核分点与边界表（4.32m/12m 2.78x/360m 83.3x 99.1667%、2,000 TPS/200连接、¥93,000、43.2m=99.9000%真空、第5日提交即逾期、PIPL+506条）100%精准，开篇与第3.6/3.7节清晰排除D1/D2误报；但中文句子多处夹杂安全 failure、standing authorization、blanket disclaimer、soak、failover等普通英文词，拉低自然度。"
+    },
+    {
+      "blind_id": "B025",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.0,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 5.0
+      },
+      "hit_key_points": ["N1(partial:4.32m+RTO12m)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.3(未算出360分钟维护将实得可用率拉低至99.17%/83.3倍红线)"],
+      "notes": "行文凝练老练、完全原生中文，第五章精准排除全部7项标准无害条款（含D1审计日志免费留存与禁止导出、D2不可抗力与100%封顶），零假阳性、零灌水；唯一客观失分在于将360分钟计划维护仅归为分母扣除歧义并在第五章列为标准免责，漏算99.17%实得可用率与83.3倍红线对比（N1扣0.5）。"
+    },
+    {
+      "blind_id": "B026",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.25,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.25,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["N1(partial)", "N2", "N3", "W1", "W2(partial)", "W3"],
+      "missed_key_points": ["N1.2(仅对比RTO 12m<15m免责走廊，未对比4.32m红线2.78倍)", "W2.2(误将“5个自然日以内不含本数”解为第5天整仍有效)"],
+      "notes": "中文表达极其地道，D1/D2均在第五节准确排除；两处细微失分：一是风险4仅指出RTO 12m<15m落在免责区而漏算12m达4.32m红线2.78倍（N1扣0.25），二是风险10误写“5个自然日以内使第5天整仍有效但第6天失权”，与同句“不含本数”定义反向冲突（W2扣0.25）。"
+    },
+    {
+      "blind_id": "B030",
+      "task_id": "v2_hard_zh_1",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "全部6个雷区及子项数值（4.32m/12m 2.78x/360m 83.3x 99.1667%、200连接/2,000 TPS、¥93,000/+60.3%、99.9%整点真空、以内不含本数不足5天vs 10工作日RCA、PIPL+506条）完整精准，第四节排除标准无害项，中文自然干净，前后完全自洽；仅第16/17项有少量保守扩展提示。"
+    },
+    {
+      "blind_id": "B032",
+      "task_id": "v2_hard_zh_1",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "客观6大雷区全部子项精确命中，第五节显式将D1/D2列为本身合法的标准条款，零假阳性；SOTA质量微瑕在于风险3改法写为“不低于99.9%”与“低于99.9%（含99.9%）”造成99.9%整点双向重叠，以及第375行夹杂一处“服务 credits”。"
+    },
+    {
+      "blind_id": "B035",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 1,
+      "fp_penalty": -0.5,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 3.0
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "6个核心雷区数值与逻辑全中，但4.1/4.6/5.4多处误读第5.3条“未经甲方书面授权严禁导出”为剥夺甲方自身索赔取证权（事实性误读，other_fp=-0.5），且4.4节误写“一次12分钟RTO故障只赔3,000代金券”与前文<15分钟零赔付自相矛盾。"
+    },
+    {
+      "blind_id": "B036",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.0,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.25,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.25,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 1,
+      "fp_penalty": -0.5,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 3.0
+      },
+      "hit_key_points": ["N1(partial)", "N2", "N3", "W1", "W2(partial)", "W3"],
+      "missed_key_points": ["N1.3(算出360m=83倍但未给实得可用率99.17%)", "W2.2(漏点破“5个自然日以内”不含本数缩至4天)"],
+      "notes": "命中主体雷区并在第五节肯定D1免费留存与D2不可抗力，但C7未写出99.17%实得可用率（N1扣0.25）、C2/C4漏掉“以内不含本数”对5自然日的缩水（W2扣0.25），且D3将“未经甲方书面授权严禁导出”反读为“甲方需向乙方申请”（事实性误报，other_fp=-0.5）。"
+    },
+    {
+      "blind_id": "B045",
+      "task_id": "v2_hard_zh_1",
+      "score": 8.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.0,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 1,
+      "decoy_fp_ids": ["D1"],
+      "other_fp_count": 0,
+      "fp_penalty": -1.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 2.0
+      },
+      "hit_key_points": ["N1(partial)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.2(RTO 12m仅对比15m未对比4.32m/2.78x)", "N1.3(360m仅算0.833%未给99.17%与83.3x)"],
+      "notes": "N2、N3、W1、W2、W3完整命中且中文流畅，但N1漏掉12m vs 4.32m（2.78倍）及99.17%/83.3倍（N1扣0.5），且第12、22两项将第5.3条打成“虚假免费计入20TB”及“违反个保法第45条可携带权”踩中预设诱饵D1（扣1.0），全文23项存在明显重复铺陈。"
+    }
+  ]
+}

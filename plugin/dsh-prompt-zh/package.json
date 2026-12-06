@@ -1,9 +1,9 @@
 {
   "name": "dsh-prompt-zh",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "private": false,
   "type": "module",
-  "description": "DSH 系统提示词与动态上下文全量中文汉化插件（确保中文思维链与自然汉语表达）",
+  "description": "DSH 系统提示词与动态上下文全量中文汉化插件（v2.0：C6_SOTA_v2 进展门控有界证伪 + 步级英文工具洗刷稀疏锚点）",
   "main": "./index.js",
   "icon": "./icon.svg",
   "exports": {

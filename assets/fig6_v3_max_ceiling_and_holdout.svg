@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 650" width="1240" height="650">
+<defs>
+  <style>
+    .sans { font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</defs>
+<rect width="1240" height="650" fill="#F6F4EF"/>
+<rect x="44" y="26" width="44" height="4" rx="2" fill="#146B57"/>
+<text x="98" y="32" class="sans" font-size="12" font-weight="700" letter-spacing="1.2" fill="#146B57">FIG 06 · 192K MAX CEILING RECOVERY &amp; UNSEEN HOLDOUT BLIND AUDIT</text>
+<text x="44" y="64" class="sans" font-size="24" font-weight="800" fill="#18181B">192K 极限天花板全胜与未见中文 Holdout 双盲审：C6_SOTA_v2 全面反超</text>
+<text x="44" y="90" class="sans" font-size="13.5" fill="#52525B">左：放开 196,608 token 上限（effort=max）检验推理天花板；右：未见 f3_zh_holdout 严格双盲评分与效率对比</text>
+<line x1="44" y1="108" x2="1196" y2="108" stroke="#E2DDD3" stroke-width="1"/>
+<rect x="44" y="124" width="574" height="466" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="66" y="156" class="sans" font-size="15.5" font-weight="700" fill="#18181B">A. DeepSeek-Flash max (192K) 极限能力天花板（n=6/组）</text>
+<text x="66" y="176" class="sans" font-size="12" fill="#71717A">条形 = Code+Algo 自动评测均分 (0–10) · 右列 = 数学 13 细项精确命中与异常状态</text>
+<text x="66" y="225" class="mono" font-size="12.5" font-weight="700" fill="#18181B">C0_EN_Base</text>
+<text x="66" y="243" class="sans" font-size="10.8" fill="#71717A">英文基准 (max) · 88K tok</text>
+<rect x="218" y="216" width="200" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="218" y="216" width="200.0" height="28" rx="5" fill="#3B6EA5"/>
+<text x="410.0" y="235" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#FFFFFF">10.00 (4/4)</text>
+<rect x="432" y="212" width="166" height="38" rx="6" fill="#F8EBD8"/>
+<text x="515" y="228" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#C97A2B">数学 1/2 全对</text>
+<text x="515" y="243" text-anchor="middle" class="sans" font-size="10.2" fill="#52525B">r1 误算 40320/8=630</text>
+<text x="66" y="297" class="mono" font-size="12.5" font-weight="700" fill="#18181B">C3_SOTA_Falsify</text>
+<text x="66" y="315" class="sans" font-size="10.8" fill="#71717A">固定限1轮 · 72K tok</text>
+<rect x="218" y="288" width="200" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="218" y="288" width="153.5" height="28" rx="5" fill="#C97A2B"/>
+<text x="363.5" y="307" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#FFFFFF">7.67 (2/4)</text>
+<rect x="432" y="284" width="166" height="38" rx="6" fill="#F8EBD8"/>
+<text x="515" y="300" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#C97A2B">数学 1/2 全对</text>
+<text x="515" y="315" text-anchor="middle" class="sans" font-size="10.2" fill="#52525B">r2 p_esc=1/2 (纯中)</text>
+<text x="66" y="369" class="mono" font-size="12.5" font-weight="700" fill="#18181B">C5_SOTA_Compact</text>
+<text x="66" y="387" class="sans" font-size="10.8" fill="#71717A">极简版 (~93t) · 76K tok</text>
+<rect x="218" y="360" width="200" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="218" y="360" width="122.5" height="28" rx="5" fill="#D9483B"/>
+<text x="332.5" y="379" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#FFFFFF">6.12 (2/4)</text>
+<rect x="432" y="356" width="166" height="38" rx="6" fill="#FBE2DF"/>
+<text x="515" y="372" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#D9483B">数学 2/2 全对</text>
+<text x="515" y="387" text-anchor="middle" class="sans" font-size="10.2" fill="#52525B">但 algo r1 875s空答</text>
+<rect x="56" y="420" width="550" height="58" rx="8" fill="#D8EFE8" fill-opacity="0.55"/>
+<text x="66" y="441" class="mono" font-size="12.5" font-weight="700" fill="#146B57">C6_SOTA_v2</text>
+<text x="66" y="459" class="sans" font-size="10.8" fill="#71717A">v2.0 进展门控 · 87K tok</text>
+<rect x="218" y="432" width="200" height="28" rx="5" fill="#ECEAE3"/>
+<rect x="218" y="432" width="200.0" height="28" rx="5" fill="#146B57"/>
+<text x="410.0" y="451" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#FFFFFF">10.00 (4/4)</text>
+<rect x="432" y="428" width="166" height="38" rx="6" fill="#D8EFE8"/>
+<text x="515" y="444" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#146B57">数学 2/2 全对</text>
+<text x="515" y="459" text-anchor="middle" class="sans" font-size="10.2" fill="#52525B">6/6 全项满分 · 零截断</text>
+<text x="218" y="506" class="mono" font-size="10.5" fill="#71717A">0.0</text>
+<text x="318.0" y="506" text-anchor="middle" class="mono" font-size="10.5" fill="#71717A">5.0 分</text>
+<text x="418" y="506" text-anchor="end" class="mono" font-size="10.5" fill="#71717A">10.0</text>
+<rect x="64" y="522" width="534" height="52" rx="8" fill="#D8EFE8" stroke="#146B57" stroke-opacity="0.3"/>
+<text x="78" y="542" class="sans" font-size="12" font-weight="700" fill="#146B57">外科手术式修复验证：去掉死板“限做1轮” → 进展门控收束</text>
+<text x="78" y="561" class="sans" font-size="11.3" fill="#18181B">C3 max 过早收敛跌至 7.68（2/4），C6_SOTA_v2 max 直接拉满 10.00（4/4）+ 数学 2/2 满分！</text>
+<rect x="636" y="124" width="560" height="466" rx="12" fill="#FCFBF8" stroke="#E2DDD3"/>
+<text x="658" y="156" class="sans" font-size="15.5" font-weight="700" fill="#18181B">B. 未见 f3_zh_holdout 严格双盲审（DeepSeek high，n=3/组）</text>
+<text x="658" y="176" class="sans" font-size="12" fill="#71717A">开发期零接触的全新中文云合约审计题 · 预盲评 SHA-256 锁定后再揭盲</text>
+<rect x="660" y="190" width="11" height="11" rx="2.5" fill="#3B6EA5"/>
+<text x="677" y="200" class="sans" font-size="11.5" font-weight="700" fill="#52525B">C0_EN_Base</text>
+<rect x="832" y="190" width="11" height="11" rx="2.5" fill="#C97A2B"/>
+<text x="849" y="200" class="sans" font-size="11.5" font-weight="700" fill="#52525B">C2_V13_Soft (线上)</text>
+<rect x="1004" y="190" width="11" height="11" rx="2.5" fill="#146B57"/>
+<text x="1021" y="200" class="sans" font-size="11.5" font-weight="700" fill="#18181B">C6_SOTA_v2 (冻结)</text>
+<line x1="658" y1="210" x2="1174" y2="210" stroke="#E9E5DC"/>
+<text x="658" y="256" class="sans" font-size="12.2" font-weight="700" fill="#18181B">双盲客观分 (0–10)</text>
+<rect x="786" y="222" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="222" width="266.4" height="15" rx="3.5" fill="#3B6EA5"/>
+<text x="1074" y="233.5" class="mono" font-size="11" font-weight="700" fill="#52525B">9.58 / 10</text>
+<rect x="786" y="242" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="242" width="278.0" height="15" rx="3.5" fill="#C97A2B"/>
+<text x="1074" y="253.5" class="mono" font-size="11" font-weight="700" fill="#52525B">10.00 / 10</text>
+<rect x="786" y="262" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="262" width="278.0" height="15" rx="3.5" fill="#146B57"/>
+<text x="1074" y="273.5" class="mono" font-size="11" font-weight="700" fill="#146B57">10.00 / 10</text>
+<text x="658" y="330" class="sans" font-size="12.2" font-weight="700" fill="#18181B">中文自然度 (0–5)</text>
+<rect x="786" y="296" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="296" width="176.1" height="15" rx="3.5" fill="#3B6EA5"/>
+<text x="1074" y="307.5" class="mono" font-size="11" font-weight="700" fill="#52525B">3.17 / 5</text>
+<rect x="786" y="316" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="316" width="240.9" height="15" rx="3.5" fill="#C97A2B"/>
+<text x="1074" y="327.5" class="mono" font-size="11" font-weight="700" fill="#52525B">4.33 / 5</text>
+<rect x="786" y="336" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="336" width="250.2" height="15" rx="3.5" fill="#146B57"/>
+<text x="1074" y="347.5" class="mono" font-size="11" font-weight="700" fill="#146B57">4.50 / 5</text>
+<text x="658" y="404" class="sans" font-size="12.2" font-weight="700" fill="#18181B">全程中文占比</text>
+<rect x="786" y="370" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="370" width="23.5" height="15" rx="3.5" fill="#3B6EA5"/>
+<text x="1074" y="381.5" class="mono" font-size="11" font-weight="700" fill="#52525B">8.5%</text>
+<rect x="786" y="390" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="390" width="78.8" height="15" rx="3.5" fill="#C97A2B"/>
+<text x="1074" y="401.5" class="mono" font-size="11" font-weight="700" fill="#52525B">28.3% (3/3漂)</text>
+<rect x="786" y="410" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="410" width="229.7" height="15" rx="3.5" fill="#146B57"/>
+<text x="1074" y="421.5" class="mono" font-size="11" font-weight="700" fill="#146B57">82.6%</text>
+<text x="658" y="478" class="sans" font-size="12.2" font-weight="700" fill="#18181B">平均思考 Token ↓</text>
+<rect x="786" y="444" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="444" width="254.7" height="15" rx="3.5" fill="#3B6EA5"/>
+<text x="1074" y="455.5" class="mono" font-size="11" font-weight="700" fill="#52525B">55.0K</text>
+<rect x="786" y="464" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="464" width="180.7" height="15" rx="3.5" fill="#C97A2B"/>
+<text x="1074" y="475.5" class="mono" font-size="11" font-weight="700" fill="#52525B">39.0K</text>
+<rect x="786" y="484" width="278" height="15" rx="3.5" fill="#ECEAE3"/>
+<rect x="786" y="484" width="128.4" height="15" rx="3.5" fill="#146B57"/>
+<text x="1074" y="495.5" class="mono" font-size="11" font-weight="700" fill="#146B57">27.7K (-49.6%)</text>
+<rect x="656" y="522" width="520" height="52" rx="8" fill="#DCE7F3" stroke="#3B6EA5" stroke-opacity="0.3"/>
+<text x="670" y="542" class="sans" font-size="11.8" font-weight="700" fill="#3B6EA5">C0_EN_Base 是唯一失分组（9.58）：PIPL 误报 + 千倍算术幻觉（¥216 亿）</text>
+<text x="670" y="561" class="mono" font-size="10.5" fill="#18181B">C6_SOTA_v2 3/3 满分 10.00 · 思考省 49.6% · Blind SHA-256: e0b779aa…d2c42b</text>
+<line x1="44" y1="606" x2="1196" y2="606" stroke="#E2DDD3" stroke-width="1"/>
+<text x="44" y="630" class="sans" font-size="11.2" fill="#71717A">数据来源：stage2_max_ceiling_metrics.json + stage3_formal_deepseek_metrics.json + review/stage3_blind_scores_deepseek.json</text>
+<text x="1196" y="630" text-anchor="end" class="mono" font-size="11.2" fill="#71717A">cot-lang-bench Phase 3 · Dual-Model White-Box + Blind Audit</text>
+</svg>

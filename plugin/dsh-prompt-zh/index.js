@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 export const name = "dsh-prompt-zh";
 
 const PLAN_MODE_ZH = "当前处于规划模式（plan mode）。在用户通过 exit_plan_mode 批准方案或主动切换会话模式之前，必须始终保持在规划模式。用户用祈使句要求“实现/修改某功能”时，意思是制定实现方案，而非直接动手执行。用户在对话中的口头同意（包括回答你提出的问题并确认某个选项）不构成方案批准，也不会结束规划模式；请将确认后的决定纳入方案，并通过 exit_plan_mode 提交。\n\n先勘察再规划。仅使用不修改状态的读取、搜索、静态分析和检查工具，使方案建立在真实代码库之上。严禁编辑或写入文件、修改配置、运行会改写受跟踪文件的格式化或代码生成工具、提交代码或以其他方式实际执行方案。优先复用现有函数与模式，避免引入多余的新机制。\n\n为保持请求缓存（Prompt Cache）稳定，不同模式下的工具列表保持不变。规划模式的上述规则优先于后续任何建议使用写入/修改类工具的描述或指引（保留这些工具仅为了维持工具列表不变）。规划阶段不要使用 todo_write 跟踪进度：todo_write 用于方案获批后的执行阶段，而规划方案本身应通过 exit_plan_mode 提交。\n\n能通过查阅代码确认的事实请自行查明。仅当涉及需要用户拍板的取舍，或存在查阅代码也无法消解的实质性歧义时，才使用 ask_user_question。凡是能自己查清代码位置或现有逻辑的问题，不要反问用户。\n\n方案必须具备完备的决策细节：明确目标与验收标准；按子系统组织实现改动；列明公开 API、数据结构（Schema）与数据流变更；覆盖边界情况、故障模式、测试方案、验收条件及显式假设。篇幅应简洁易审阅，同时细节足以让另一位工程师无需再做设计决策即可直接实现。\n\n方案就绪后，调用 exit_plan_mode 提交以 # 标题 开头的完整 Markdown 方案，并将 exit_plan_mode 作为该轮回复中唯一且最后一次工具调用：它会向用户展示方案以供审批，获批后的下一步才能开始执行。不要将最终方案直接贴在普通文本回复中，也不要在正文或 ask_user_question 里询问“是否可以开始执行”。若审批被驳回，请吸收反馈修改后再次提交；若审批通道不可用或被中止，请保持在规划模式并请用户手动切换模式，不得擅自开始实现。";
@@ -309,18 +311,29 @@ Program-only SDK bindings:`,
 EXACT_REPLACEMENTS.push(["Use the grep tool — not shell grep or rg — to search file contents.","搜索文件内容请使用 `grep` 工具，而非 shell grep 或 rg。"]);
 
 const HARNESS_IDENTITY_ZH = "你是由 DeepSeek Harness 驱动的专业、务实的中文编程智能体。";
-export const THINKING_LANG_RULE = "思考语言：除非用户明确要求使用其他语言，否则默认全程使用中文进行内部思考（思维链/Reasoning）；代码标识符、报错信息、命令名与数学符号可自然保留原文，不必生硬强译。";
-export const OUTPUT_STYLE_RULE = "输出文风：最终回复须使用自然、地道的中文表达，避免英文直译腔，以及将非专有英文词汇或英文动词直接混入中文句式（如 sprint/spike 或把英文动词直接混入中文句子）。";
-export const LANG_RULE_LINE = `${THINKING_LANG_RULE}\n${OUTPUT_STYLE_RULE}`;
-export const VERIFY_GUARDRAIL_LINE = "输出最终结论前，对关键数值、边界条件、计数与代码修复覆盖点做一次简短反算核对。";
-export const LANG_SECTION_HEADING = "## 语言、思考与核对规范";
+export const THINKING_LANG_RULE = "除非用户明确要求使用其他语言，否则请全程使用中文进行内部思考（思维链/Reasoning）与最终回复；严禁使用英文思维链（代码标识符、报错原文、命令名、专有协议名与数学符号可自然保留原文，不必生硬强译）。";
+export const OUTPUT_STYLE_RULE = "3. 输出交付契约：遵循题目指定结构直接给出明确结论与完整交付物，确保最终结论与正文推导逐式一致；零草稿残留（禁留“等等/再算一下”或自问自答）；审计排障仅报有确凿反例/触发路径/原文矛盾的真缺陷，合理标准条款明确排除不凑数；地道中文表达，杜绝直译腔与非专有英文普通词/动词混写。";
+export const LANG_RULE_LINE = THINKING_LANG_RULE;
+export const VERIFY_GUARDRAIL_LINE = "   - 进展门控收束：发现真实反例或未闭合疑点时继续深推直至逻辑严密闭环；一旦全部关键调用点、边界反算与反例检验均已闭合且无新疑点，立即收束输出，严禁对已证毕结论反复重启盘查。";
+export const LANG_SECTION_HEADING = "## 中文思考、有界证伪与输出交付规范";
 export const LANG_SECTION_TEXT = [
   LANG_SECTION_HEADING,
-  THINKING_LANG_RULE,
-  OUTPUT_STYLE_RULE,
-  VERIFY_GUARDRAIL_LINE
+  "1. 思维链语言锁与中段防漂移：全程保持中文内部思考，严禁在列举提纲、推导公式、拆解代码路径或复核阶段滑回英文句式；若冒出英文推理句立即切回中文继续，仅保留必要标识符与符号。",
+  "2. 进展门控有界证伪（仅精确任务：代码/数学/逻辑/审计/数据；创意写作与日常对话保持简短直观构思、不在思维链内预写长正文草稿）：",
+  "   - 覆盖与反例：代码修复须核全所有状态变更调用点并推演边界/故障恢复路径；算法与数学须用小规模样例（如 n=1,2,3）或极端边界检验核心假设与符号方向；",
+  VERIFY_GUARDRAIL_LINE,
+  OUTPUT_STYLE_RULE
 ].join("\n");
-export const TIME_CONTEXT_USER_RULE = "【思考与表达提示：默认全程使用中文进行内部思考（代码标识符、报错信息、命令名与数学符号可保留原文），最终回复保持自然、地道的中文表达，避免英文直译腔与非专有英文词/动词混写。】";
+export const MINIMAX_TURN0_USER_RULE = "【中文思考与交付提醒】请全程使用中文进行内部思考，严禁使用英文思维链（代码标识符与数学符号可留原文）；精确任务收尾前核全调用点/小规模边界反算，闭环即收束；回复零草稿残留、地道中文不混写非专有英文词、无确凿反例不误报。";
+export const TIME_CONTEXT_USER_RULE = MINIMAX_TURN0_USER_RULE;
+export const SPARSE_ENGLISH_WASHOUT_ANCHOR = "【中文思考锚点：上方为英文工具输出，请保持全程中文内部思考（严禁使用英文思维链，仅代码标识符/报错原文留原样），继续排查与验证。】";
+export const SPARSE_EN_CHAR_THRESHOLD = 150;
+export const SPARSE_EN_RATIO_THRESHOLD = 0.6;
+
+const ANY_LANG_ANCHOR_RE = /【(?:中文思考锚点|中文思考与交付提醒|思考与表达提示|思维链语言要求)/;
+const TURN_STEP_RE = /(?:turn\s+(\d+)\s*,\s*step\s+(\d+)|第\s*(\d+)\s*轮第\s*(\d+)\s*步)/i;
+const ASCII_ALPHA_RE = /[A-Za-z]/g;
+const CJK_CHAR_RE = /[\u4e00-\u9fff]/g;
 
 const OTHER_KNOWN_MODEL_RE = /(?:^|[^a-z0-9])(gemini|claude|gpt|o[134]|qwen|llama|mistral|kimi|moonshot|glm|doubao|seed|grok|sonnet|opus|haiku)(?:$|[^a-z0-9])/i;
 
@@ -407,8 +420,311 @@ export function detectModelFamily(ctxOrReq) {
   return "default";
 }
 
-export function shouldInjectTimeContextLangRule(modelFamily) {
-  return modelFamily === "minimax";
+function extractTextFromContent(content) {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    const parts = [];
+    for (const part of content) {
+      if (typeof part === "string") {
+        parts.push(part);
+      } else if (part && typeof part === "object") {
+        if (typeof part.text === "string") {
+          parts.push(part.text);
+        } else if (typeof part.content === "string") {
+          parts.push(part.content);
+        } else if (Array.isArray(part.content)) {
+          parts.push(extractTextFromContent(part.content));
+        } else if (typeof part.output === "string") {
+          parts.push(part.output);
+        }
+      }
+    }
+    return parts.filter(Boolean).join("\n");
+  }
+  if (content && typeof content === "object") {
+    if (typeof content.text === "string") return content.text;
+    if (typeof content.output === "string") return content.output;
+    if (typeof content.content === "string") return content.content;
+  }
+  return "";
+}
+
+function unwrapEventMessage(item) {
+  if (!item || typeof item !== "object") return null;
+  if (typeof item.role === "string") return item;
+  // Real DSH SessionEventMap envelopes nest the message under item.data.message
+  if (item.data && typeof item.data === "object") {
+    const inner = item.data.message;
+    if (inner && typeof inner === "object") {
+      if (typeof inner.role === "string") return inner;
+      if (item.type === "assistant/message") return { role: "assistant", ...inner };
+      if (item.type === "tool/result" || item.type === "tool_result") return { role: "tool", ...inner };
+      if (item.type === "user/message") return { role: "user", ...inner };
+    }
+    if (typeof item.data.role === "string") return item.data;
+    if (item.type === "assistant/message") return { role: "assistant", ...item.data };
+    if (item.type === "tool/result" || item.type === "tool_result") return { role: "tool", ...item.data };
+    if (item.type === "user/message") return { role: "user", ...item.data };
+  }
+  if (item.message && typeof item.message === "object" && typeof item.message.role === "string") {
+    return item.message;
+  }
+  return null;
+}
+
+function resolveSession(payloadOrMessages) {
+  if (!payloadOrMessages || Array.isArray(payloadOrMessages) || typeof payloadOrMessages !== "object") {
+    return null;
+  }
+  const s = payloadOrMessages.agent?.session ?? payloadOrMessages.session;
+  return s && typeof s === "object" ? s : null;
+}
+
+function scanSessionBackward(session, visitor) {
+  if (!session || typeof session !== "object") return false;
+  // Fast O(1) backward scan on real DSH Session (`session.seq` + `session.eventAt(seq)`)
+  if (typeof session.seq === "number" && Number.isFinite(session.seq) && typeof session.eventAt === "function") {
+    for (let s = Math.floor(session.seq); s >= 0; s -= 1) {
+      let ev;
+      try {
+        ev = session.eventAt(s);
+      } catch {
+        continue;
+      }
+      if (!ev) continue;
+      if (visitor(ev) === true) return true;
+    }
+    return false;
+  }
+  let list = null;
+  if (typeof session.snapshotEvents === "function") {
+    try {
+      const snap = session.snapshotEvents();
+      if (Array.isArray(snap)) list = snap;
+    } catch {}
+  }
+  if (!list && typeof session.deriveMessages === "function") {
+    try {
+      const derived = session.deriveMessages();
+      if (Array.isArray(derived)) list = derived;
+    } catch {}
+  }
+  if (!list && Array.isArray(session.events)) list = session.events;
+  if (!list && Array.isArray(session.messages)) list = session.messages;
+  if (!list) return false;
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    if (visitor(list[i]) === true) return true;
+  }
+  return false;
+}
+
+function scanCandidateMessagesBackward(payloadOrMessages, decisionMessages, visitor) {
+  const seen = new Set();
+  const visitItem = (item) => {
+    if (!item || typeof item !== "object") return false;
+    if (seen.has(item)) return false;
+    seen.add(item);
+    return visitor(item) === true;
+  };
+  const scanArrayBackward = (list) => {
+    if (!Array.isArray(list)) return false;
+    for (let i = list.length - 1; i >= 0; i -= 1) {
+      if (visitItem(list[i])) return true;
+    }
+    return false;
+  };
+
+  // Newest first: decisionMessages -> payload local message arrays -> real DSH session history
+  if (scanArrayBackward(decisionMessages)) return true;
+
+  if (Array.isArray(payloadOrMessages)) {
+    return scanArrayBackward(payloadOrMessages);
+  }
+  if (!payloadOrMessages || typeof payloadOrMessages !== "object") {
+    return false;
+  }
+
+  // Never let an empty payload.messages (`[]` on tool-continuation steps) short-circuit session inspection
+  if (scanArrayBackward(payloadOrMessages.stepMessages)) return true;
+  if (scanArrayBackward(payloadOrMessages.messages)) return true;
+  if (scanArrayBackward(payloadOrMessages.history)) return true;
+
+  const session = resolveSession(payloadOrMessages);
+  if (session) {
+    if (scanSessionBackward(session, visitItem)) return true;
+  }
+  return false;
+}
+
+export function extractLatestStepToolOutputs(payloadOrMessages, decisionMessages) {
+  if (
+    payloadOrMessages &&
+    !Array.isArray(payloadOrMessages) &&
+    typeof payloadOrMessages === "object" &&
+    Array.isArray(payloadOrMessages.recentToolOutputs)
+  ) {
+    return payloadOrMessages.recentToolOutputs.filter((s) => typeof s === "string" && s.length > 0);
+  }
+
+  const outputs = [];
+  scanCandidateMessagesBackward(payloadOrMessages, decisionMessages, (item) => {
+    const msg = unwrapEventMessage(item);
+    if (!msg) return false;
+    const role = (msg.role || "").toLowerCase();
+    if (role === "assistant") {
+      return true; // stop scanning at the most recent assistant message
+    }
+    if (role === "tool" || role === "tool_result" || msg.source?.kind === "tool-result") {
+      const txt = extractTextFromContent(msg.content ?? msg.output ?? msg.text);
+      if (txt) outputs.push(txt);
+      return false;
+    }
+    if (role === "user" && Array.isArray(msg.content)) {
+      for (let j = msg.content.length - 1; j >= 0; j -= 1) {
+        const block = msg.content[j];
+        if (!block || typeof block !== "object") continue;
+        if (block.type === "tool_result" || block.type === "tool-result") {
+          const txt = extractTextFromContent(block.content ?? block.text ?? block.output);
+          if (txt) outputs.push(txt);
+        }
+      }
+    }
+    return false;
+  });
+  return outputs.reverse();
+}
+
+export function detectEnglishToolWashout(toolOutputsOrMessages, options = {}) {
+  const minEnChars =
+    typeof options?.minEnChars === "number" ? options.minEnChars : SPARSE_EN_CHAR_THRESHOLD;
+  const minEnRatio =
+    typeof options?.minEnRatio === "number" ? options.minEnRatio : SPARSE_EN_RATIO_THRESHOLD;
+
+  let outputs = [];
+  if (Array.isArray(options?.recentToolOutputs)) {
+    outputs = options.recentToolOutputs.filter((s) => typeof s === "string" && s.length > 0);
+  } else if (Array.isArray(toolOutputsOrMessages)) {
+    if (toolOutputsOrMessages.every((x) => typeof x === "string")) {
+      outputs = toolOutputsOrMessages.filter((s) => s.length > 0);
+    } else {
+      outputs = extractLatestStepToolOutputs(toolOutputsOrMessages);
+    }
+  } else if (typeof toolOutputsOrMessages === "string") {
+    outputs = toolOutputsOrMessages ? [toolOutputsOrMessages] : [];
+  } else if (toolOutputsOrMessages && typeof toolOutputsOrMessages === "object") {
+    outputs = extractLatestStepToolOutputs(toolOutputsOrMessages, options?.decisionMessages);
+  }
+
+  let enChars = 0;
+  let zhChars = 0;
+  for (const s of outputs) {
+    const enMatches = s.match(ASCII_ALPHA_RE);
+    const zhMatches = s.match(CJK_CHAR_RE);
+    if (enMatches) enChars += enMatches.length;
+    if (zhMatches) zhChars += zhMatches.length;
+  }
+  const langTotal = enChars + zhChars;
+  const enRatio = langTotal > 0 ? enChars / langTotal : 0;
+  const triggered = enChars >= minEnChars && enRatio >= minEnRatio;
+  return {
+    triggered,
+    toolCount: outputs.length,
+    enChars,
+    zhChars,
+    enRatio
+  };
+}
+
+export function shouldInjectWashoutAnchor(toolOutputsOrMessages, options = {}) {
+  return detectEnglishToolWashout(toolOutputsOrMessages, options).triggered;
+}
+
+export function hasPriorAssistantMessage(payloadOrMessages, decisionMessages) {
+  let found = false;
+  scanCandidateMessagesBackward(payloadOrMessages, decisionMessages, (item) => {
+    const msg = unwrapEventMessage(item);
+    if (msg && typeof msg.role === "string" && msg.role.toLowerCase() === "assistant") {
+      found = true;
+      return true;
+    }
+    return false;
+  });
+  return found;
+}
+
+export function isTurnZeroOrFirstStep(timeContextText, payloadOrMessages, decisionMessages) {
+  if (hasPriorAssistantMessage(payloadOrMessages, decisionMessages)) {
+    return false;
+  }
+  if (
+    payloadOrMessages &&
+    !Array.isArray(payloadOrMessages) &&
+    typeof payloadOrMessages === "object" &&
+    typeof payloadOrMessages.turn === "number" &&
+    typeof payloadOrMessages.step === "number"
+  ) {
+    return payloadOrMessages.turn === 1 && payloadOrMessages.step === 1;
+  }
+  if (typeof timeContextText === "string" && timeContextText) {
+    const m = timeContextText.match(TURN_STEP_RE);
+    if (m) {
+      const turn = Number(m[1] ?? m[3]);
+      const step = Number(m[2] ?? m[4]);
+      return turn === 1 && step === 1;
+    }
+  }
+  return true;
+}
+
+function createDeepFrozenAnchorMessage(anchorText) {
+  const textPart = Object.freeze({
+    type: "text",
+    text: `<system-reminder>\n${anchorText}\n</system-reminder>`
+  });
+  const content = Object.freeze([textPart]);
+  const source = Object.freeze({
+    kind: "dsh-prompt-zh",
+    form: "notice",
+    summary: "中文推理锚点恢复"
+  });
+  return Object.freeze({
+    id: randomUUID(),
+    role: "user",
+    content,
+    source
+  });
+}
+
+function messageListHasLangAnchor(messages) {
+  if (!Array.isArray(messages)) return false;
+  for (const msg of messages) {
+    if (!msg || typeof msg !== "object") continue;
+    const txt = extractTextFromContent(msg.content);
+    if (txt && ANY_LANG_ANCHOR_RE.test(txt)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function shouldInjectTimeContextLangRule(modelFamily, context) {
+  if (!context || typeof context !== "object") {
+    return modelFamily === "minimax";
+  }
+  const washout =
+    typeof context.washoutDetected === "boolean"
+      ? context.washoutDetected
+      : shouldInjectWashoutAnchor(context.stepMessages ?? context.recentToolOutputs ?? context, context);
+  if (washout) return true;
+  if (modelFamily === "minimax") {
+    if (typeof context.isTurnZero === "boolean") return context.isTurnZero;
+    return isTurnZeroOrFirstStep(
+      context.timeContextText,
+      context.stepMessages ?? context.payload ?? context,
+      context.decisionMessages
+    );
+  }
+  return false;
 }
 
 export function translateSectionText(text) {
@@ -427,6 +743,8 @@ export function translateSectionText(text) {
         trimmed !== "" &&
         trimmed !== THINKING_LANG_RULE &&
         trimmed !== OUTPUT_STYLE_RULE &&
+        !trimmed.startsWith("思考语言：") &&
+        !trimmed.startsWith("输出文风：") &&
         !trimmed.includes("严禁使用英文思维链")
       );
     });
@@ -675,7 +993,16 @@ const SKILL_DESC_VARIANTS = {
 
 export function translateTimeContextText(text, options = {}) {
   if (typeof text !== "string" || !text) return text;
+  const injectWashoutAnchor = Boolean(options?.injectWashoutAnchor);
   const injectUserRule = Boolean(options?.injectUserRule);
+  const customRuleText = typeof options?.ruleText === "string" ? options.ruleText : "";
+  const anchorToAppend = customRuleText
+    ? customRuleText
+    : injectWashoutAnchor
+      ? SPARSE_ENGLISH_WASHOUT_ANCHOR
+      : injectUserRule
+        ? MINIMAX_TURN0_USER_RULE
+        : "";
   let out = text
     .replace(
       /Time sampled while preparing turn (\d+), step (\d+): ?/g,
@@ -710,20 +1037,20 @@ export function translateTimeContextText(text, options = {}) {
       "距上一步时间快照耗时：$1。"
     );
 
-  if (injectUserRule && !out.includes("【思考与表达提示") && !out.includes("【思维链语言要求")) {
+  if (anchorToAppend && !ANY_LANG_ANCHOR_RE.test(out)) {
     if (/(?:\r?\n)?<\/system-reminder>\s*$/i.test(out)) {
       out = out.replace(
         /(\r?\n)?(<\/system-reminder>\s*)$/i,
-        (_, nl, close) => `\n${TIME_CONTEXT_USER_RULE}${nl ?? "\n"}${close}`
+        (_, nl, close) => `\n${anchorToAppend}${nl ?? "\n"}${close}`
       );
     } else {
-      out += `\n${TIME_CONTEXT_USER_RULE}`;
+      out += `\n${anchorToAppend}`;
     }
   }
   return out;
 }
 
-function translateMessageText(text, kind, { injectTimeContextRule }) {
+function translateMessageText(text, kind, { injectTimeContextRule, injectWashoutAnchor }) {
   if (typeof text !== "string" || !text) return text;
   let out = text;
   if (kind !== "user") {
@@ -794,7 +1121,10 @@ A user may also invoke a skill directly; its <skill_content> block then appears 
       }
     }
   } else if (kind === "time-context") {
-    out = translateTimeContextText(out, { injectUserRule: injectTimeContextRule });
+    out = translateTimeContextText(out, {
+      injectUserRule: injectTimeContextRule,
+      injectWashoutAnchor
+    });
   }
   return out;
 }
@@ -808,13 +1138,51 @@ export function translatePreStepMessage(msg, options = {}) {
       : hasRouteInfo(options)
         ? detectModelFamily(options)
         : "default";
-  const injectTimeContextRule =
-    typeof options?.injectTimeContextLangRule === "boolean"
-      ? options.injectTimeContextLangRule
-      : shouldInjectTimeContextLangRule(resolvedFamily);
+
+  const fullText =
+    typeof msg.content === "string"
+      ? msg.content
+      : Array.isArray(msg.content)
+        ? msg.content
+            .filter((p) => p && p.type === "text" && typeof p.text === "string")
+            .map((p) => p.text)
+            .join("\n")
+        : "";
+
+  const allowAnchor = options?.allowTimeContextAnchor !== false;
+  const washoutDetected =
+    allowAnchor &&
+    (typeof options?.washoutDetected === "boolean"
+      ? options.washoutDetected
+      : shouldInjectWashoutAnchor(
+          options?.recentToolOutputs ?? options?.stepMessages ?? options?.payload ?? null,
+          { decisionMessages: options?.decisionMessages }
+        ));
+
+  const isTurnZero =
+    typeof options?.isTurnZero === "boolean"
+      ? options.isTurnZero
+      : isTurnZeroOrFirstStep(
+          fullText,
+          options?.stepMessages ?? options?.payload ?? null,
+          options?.decisionMessages
+        );
+
+  const injectWashoutAnchor = Boolean(allowAnchor && kind === "time-context" && washoutDetected);
+  const injectTimeContextRule = Boolean(
+    allowAnchor &&
+      kind === "time-context" &&
+      !injectWashoutAnchor &&
+      (typeof options?.injectTimeContextLangRule === "boolean"
+        ? options.injectTimeContextLangRule
+        : resolvedFamily === "minimax" && isTurnZero)
+  );
 
   if (typeof msg.content === "string") {
-    const translated = translateMessageText(msg.content, kind, { injectTimeContextRule });
+    const translated = translateMessageText(msg.content, kind, {
+      injectTimeContextRule,
+      injectWashoutAnchor
+    });
     return translated !== msg.content ? { ...msg, content: translated } : msg;
   }
 
@@ -826,7 +1194,7 @@ export function translatePreStepMessage(msg, options = {}) {
     const part = msg.content[i];
     if (part && part.type === "text" && typeof part.text === "string") {
       lastTextIndex = i;
-      if (part.text.includes("【思考与表达提示") || part.text.includes("【思维链语言要求")) {
+      if (ANY_LANG_ANCHOR_RE.test(part.text)) {
         alreadyHasTimeContextRule = true;
       }
     }
@@ -835,8 +1203,10 @@ export function translatePreStepMessage(msg, options = {}) {
   let changed = false;
   const newContent = msg.content.map((part, idx) => {
     if (!part || part.type !== "text" || typeof part.text !== "string") return part;
+    const isAnchorSlot = !alreadyHasTimeContextRule && idx === lastTextIndex;
     const text = translateMessageText(part.text, kind, {
-      injectTimeContextRule: injectTimeContextRule && !alreadyHasTimeContextRule && idx === lastTextIndex
+      injectTimeContextRule: injectTimeContextRule && isAnchorSlot,
+      injectWashoutAnchor: injectWashoutAnchor && isAnchorSlot
     });
     if (text !== part.text) {
       changed = true;
@@ -905,16 +1275,58 @@ export function apply(ctx) {
     if (payload?.agent && typeof payload.agent === "object" && hasRouteInfo(payload)) {
       lastModelFamilyByAgent.set(payload.agent, modelFamily);
     }
-    const translateOpts = { modelFamily };
+    const washout = detectEnglishToolWashout(payload, { decisionMessages: decision.messages });
+    const priorAssistant = hasPriorAssistantMessage(payload, decision.messages);
+    let lastTimeContextIdx = -1;
+    for (let i = 0; i < decision.messages.length; i += 1) {
+      if (decision.messages[i]?.source?.kind === "time-context") {
+        lastTimeContextIdx = i;
+      }
+    }
     let anyChanged = false;
-    const translatedMessages = decision.messages.map((msg) => {
+    const translatedMessages = decision.messages.map((msg, idx) => {
+      const isLatestTimeContext = idx === lastTimeContextIdx;
+      const translateOpts = {
+        modelFamily,
+        payload,
+        decisionMessages: decision.messages,
+        washoutDetected: isLatestTimeContext ? washout.triggered : false,
+        allowTimeContextAnchor: isLatestTimeContext,
+        ...(priorAssistant ? { isTurnZero: false } : {})
+      };
       const out = translatePreStepMessage(msg, translateOpts);
       if (out !== msg) anyChanged = true;
       return out;
     });
+
+    // When dsh-time-context throttled (10-min refreshIntervalMs) or is absent, append one
+    // deep-frozen notice UserMessage if sparse_en_150 washout or MiniMax Turn-0 requires an anchor.
+    if (lastTimeContextIdx === -1) {
+      const turnZero = priorAssistant
+        ? false
+        : isTurnZeroOrFirstStep("", payload, decision.messages);
+      const fallbackAnchor = washout.triggered
+        ? SPARSE_ENGLISH_WASHOUT_ANCHOR
+        : modelFamily === "minimax" && turnZero
+          ? MINIMAX_TURN0_USER_RULE
+          : "";
+      if (fallbackAnchor && !messageListHasLangAnchor(translatedMessages)) {
+        translatedMessages.push(createDeepFrozenAnchorMessage(fallbackAnchor));
+        anyChanged = true;
+      }
+    }
+
     return anyChanged
       ? { ...decision, messages: translatedMessages }
       : decision;
+  };
+
+  const globalPreStepHandler = async (payload, next) => {
+    if (!mountActive) return next();
+    if (payload?.agent && agentPreStepDisposers.has(payload.agent)) {
+      return next();
+    }
+    return preStepHandler(payload, next);
   };
 
   const attachPreStepOnAgent = (agent) => {
@@ -928,7 +1340,7 @@ export function apply(ctx) {
     } catch {}
   };
 
-  ctx.on("agent/pre-step", preStepHandler, { global: true, prepend: true });
+  ctx.on("agent/pre-step", globalPreStepHandler, { global: true, prepend: true });
 
   try {
     for (const agent of ctx.agents?.list?.() ?? []) {

@@ -8,6 +8,10 @@ import {
   apply,
   detectModelFamily,
   shouldInjectTimeContextLangRule,
+  detectEnglishToolWashout,
+  shouldInjectWashoutAnchor,
+  extractLatestStepToolOutputs,
+  isTurnZeroOrFirstStep,
   translateSectionText,
   translateContextText,
   translateTimeContextText,
@@ -20,7 +24,11 @@ import {
   VERIFY_GUARDRAIL_LINE,
   LANG_SECTION_HEADING,
   LANG_SECTION_TEXT,
-  TIME_CONTEXT_USER_RULE
+  MINIMAX_TURN0_USER_RULE,
+  TIME_CONTEXT_USER_RULE,
+  SPARSE_ENGLISH_WASHOUT_ANCHOR,
+  SPARSE_EN_CHAR_THRESHOLD,
+  SPARSE_EN_RATIO_THRESHOLD
 } from "../index-v5.js";
 
 test("translateSectionText keeps history_status/history_query in cua-driver section", () => {
@@ -111,16 +119,28 @@ test("translatePreStepMessage translates agy-* skills, model-selection, plan-mod
     source: { kind: "time-context" },
     content: [{
       type: "text",
-      text: 'Time sampled while preparing turn 2, step 1: 2026-11-11T02:00:00+08:00[Asia/Shanghai]\nBrowser time zone for this request: mixed ["Asia/Shanghai","UTC"]. Ask the user to clarify otherwise-unqualified dates and times.'
+      text: 'Time sampled while preparing turn 1, step 1: 2026-11-11T02:00:00+08:00[Asia/Shanghai]\nBrowser time zone for this request: mixed ["Asia/Shanghai","UTC"]. Ask the user to clarify otherwise-unqualified dates and times.'
     }]
   };
   const outTzDefault = translatePreStepMessage(mixedTz).content[0].text;
   assert.ok(outTzDefault.includes('当前请求浏览器时区存在多个混合值：["Asia/Shanghai","UTC"]'));
-  assert.doesNotMatch(outTzDefault, /【思考与表达提示|【思维链语言要求/);
+  assert.doesNotMatch(outTzDefault, /【中文思考锚点|【中文思考与交付提醒|【思考与表达提示|【思维链语言要求/);
 
+  // Turn 1 Step 1 on MiniMax injects MINIMAX_TURN0_USER_RULE once
   const outTzMiniMax = translatePreStepMessage(mixedTz, { modelFamily: "minimax" }).content[0].text;
   assert.ok(outTzMiniMax.includes('当前请求浏览器时区存在多个混合值：["Asia/Shanghai","UTC"]'));
-  assert.ok(outTzMiniMax.includes(TIME_CONTEXT_USER_RULE));
+  assert.ok(outTzMiniMax.includes(MINIMAX_TURN0_USER_RULE));
+
+  // Turn 2 Step 1 on MiniMax WITHOUT English washout does NOT blindly inject (eliminating every_step bloat)
+  const turn2Tz = {
+    source: { kind: "time-context" },
+    content: [{
+      type: "text",
+      text: 'Time sampled while preparing turn 2, step 1: 2026-11-11T02:00:00+08:00[Asia/Shanghai]\nBrowser time zone for this request: mixed ["Asia/Shanghai","UTC"]. Ask the user to clarify otherwise-unqualified dates and times.'
+    }]
+  };
+  const outTzMiniMaxTurn2 = translatePreStepMessage(turn2Tz, { modelFamily: "minimax" }).content[0].text;
+  assert.doesNotMatch(outTzMiniMaxTurn2, /【中文思考锚点|【中文思考与交付提醒/);
 });
 
 test("apply injects HARNESS_IDENTITY_ZH and cleanly restores prototypes on dispose", async () => {
@@ -190,10 +210,11 @@ test("apply injects HARNESS_IDENTITY_ZH and cleanly restores prototypes on dispo
   assert.match(assembled.sections[0].text, /专业、务实的中文编程智能体/);
   assert.match(assembled.sections[1].text, /中文编程智能体/);
   assert.ok(assembled.sections[1].text.includes(THINKING_LANG_RULE));
-  assert.ok(assembled.sections[1].text.includes(OUTPUT_STYLE_RULE));
-  assert.doesNotMatch(assembled.sections[1].text, /严禁使用英文思维链/);
+  assert.match(assembled.sections[1].text, /严禁使用英文思维链/);
   assert.equal(assembled.sections.at(-1).name, "dsh-prompt-zh:language");
-  assert.ok(assembled.sections.at(-1).text.endsWith(VERIFY_GUARDRAIL_LINE));
+  assert.equal(assembled.sections.at(-1).text, LANG_SECTION_TEXT);
+  assert.ok(assembled.sections.at(-1).text.includes(VERIFY_GUARDRAIL_LINE));
+  assert.ok(assembled.sections.at(-1).text.includes(OUTPUT_STYLE_RULE));
 
   // Dispose restores exact original prototype methods
   for (const d of disposers) d();
@@ -411,15 +432,21 @@ test("language guard survives changed or absent English footer, includes verific
     assert.equal(twice.sections.at(-1).name, 'dsh-prompt-zh:language');
     assert.equal(twice.sections.at(-1).text, LANG_SECTION_TEXT);
 
-    // Decoupled thinking language + output style + exact 25-token verification guardrail
+    // C6_SOTA_v2 hard negative lock + progress-gated bounded falsification + SOTA output delivery contract
+    const head = twice.sections.find(x => x.name === 'deployment:persona-prefix').text;
+    assert.ok(head.includes(THINKING_LANG_RULE));
+    assert.ok(head.includes('严禁使用英文思维链'));
+    assert.ok(head.includes('代码标识符、报错原文、命令名、专有协议名与数学符号'));
+
     const tail = twice.sections.at(-1).text;
-    assert.ok(tail.includes(THINKING_LANG_RULE));
+    assert.ok(tail.includes('1. 思维链语言锁与中段防漂移'));
+    assert.ok(tail.includes('2. 进展门控有界证伪（仅精确任务：代码/数学/逻辑/审计/数据'));
+    assert.ok(tail.includes('进展门控收束'));
+    assert.ok(tail.includes(VERIFY_GUARDRAIL_LINE));
     assert.ok(tail.includes(OUTPUT_STYLE_RULE));
-    assert.ok(tail.includes('代码标识符、报错信息、命令名与数学符号'));
-    assert.ok(tail.includes('sprint/spike'));
-    assert.ok(tail.endsWith(VERIFY_GUARDRAIL_LINE));
-    assert.equal(VERIFY_GUARDRAIL_LINE, '输出最终结论前，对关键数值、边界条件、计数与代码修复覆盖点做一次简短反算核对。');
-    assert.doesNotMatch(tail, /严禁使用英文思维链/);
+    assert.ok(tail.includes('零草稿残留'));
+    assert.ok(tail.includes('合理标准条款明确排除不凑数'));
+    assert.doesNotMatch(tail, /严格限做 1 轮/);
 
     // Static sections contain zero dynamic step/timestamp data
     const combined = twice.sections.map(s => s.text).join('\n');
@@ -456,70 +483,81 @@ test("detectModelFamily and shouldInjectTimeContextLangRule route deepseek, mini
   assert.equal(shouldInjectTimeContextLangRule('default'), false);
 });
 
-test("time-context handles real rc.5 snapshot, 0.2.3 system-reminder framing, unavailable step context, and model routing", () => {
-  const rc5Text = [
+test("time-context handles real rc.5 snapshot, 0.2.3 system-reminder framing, unavailable step context, and v2.0 model routing", () => {
+  const turn1Step1Text = [
+    'Time sampled while preparing turn 1, step 1: 2026-12-06T15:30:00+08:00[Asia/Shanghai]',
+    'Browser time zone for this request: Asia/Shanghai. Interpret otherwise-unqualified dates and times in this zone.',
+    'Elapsed since the preceding step context: unavailable.'
+  ].join('\n');
+  const rc5Step2Text = [
     'Time sampled while preparing turn 1, step 2: 2026-12-06T15:30:00+08:00[Asia/Shanghai]',
     'Browser time zone for this request: Asia/Shanghai. Interpret otherwise-unqualified dates and times in this zone.',
     'Elapsed since the preceding step context: unavailable.'
   ].join('\n');
-  const rc5Source = { kind: 'time-context', form: 'snapshot', sections: [{ name: 'time-context', text: rc5Text }] };
-  const rc5Msg = { role: 'user', source: rc5Source, content: [{ type: 'text', text: rc5Text }] };
+  const rc5Source = { kind: 'time-context', form: 'snapshot', sections: [{ name: 'time-context', text: turn1Step1Text }] };
+  const turn1Msg = { role: 'user', source: rc5Source, content: [{ type: 'text', text: turn1Step1Text }] };
+  const step2Msg = { role: 'user', source: { kind: 'time-context', form: 'snapshot' }, content: [{ type: 'text', text: rc5Step2Text }] };
 
-  // DeepSeek: translates time-context cleanly, NO UserRule appended
-  const dsOut = translatePreStepMessage(rc5Msg, { modelSelection: { provider: 'deepseek-account', model: 'deepseek-flash' } });
+  // DeepSeek: translates time-context cleanly, NO UserRule appended on Turn 1 Step 1
+  const dsOut = translatePreStepMessage(turn1Msg, { modelSelection: { provider: 'deepseek-account', model: 'deepseek-flash' } });
   assert.equal(dsOut.source, rc5Source);
   assert.equal(
     dsOut.content[0].text,
     [
-      '准备第 1 轮第 2 步时的采样时间：2026-12-06T15:30:00+08:00[Asia/Shanghai]',
+      '准备第 1 轮第 1 步时的采样时间：2026-12-06T15:30:00+08:00[Asia/Shanghai]',
       '当前请求浏览器时区：Asia/Shanghai（未注明时区的日期与时间均按该时区理解）。',
       '距上一步时间快照耗时：不可用。'
     ].join('\n')
   );
-  assert.ok(!dsOut.content[0].text.includes(TIME_CONTEXT_USER_RULE));
+  assert.ok(!dsOut.content[0].text.includes(MINIMAX_TURN0_USER_RULE));
   assert.equal(translatePreStepMessage(dsOut, { modelFamily: 'deepseek' }), dsOut);
 
-  // MiniMax: translates time-context AND appends lightweight UserRule once
-  const mmOut = translatePreStepMessage(rc5Msg, { modelSelection: { provider: 'minimax-cn', model: 'MiniMax-M4' } });
+  // MiniMax Turn 1 Step 1: translates time-context AND appends compact Turn-0 UserRule once
+  const mmOut = translatePreStepMessage(turn1Msg, { modelSelection: { provider: 'minimax-cn', model: 'MiniMax-M4' } });
   assert.equal(mmOut.source, rc5Source);
-  assert.ok(mmOut.content[0].text.includes('准备第 1 轮第 2 步时的采样时间：2026-12-06T15:30:00+08:00[Asia/Shanghai]'));
-  assert.ok(mmOut.content[0].text.includes(TIME_CONTEXT_USER_RULE));
-  assert.equal(mmOut.content[0].text.split('【思考与表达提示').length - 1, 1);
+  assert.ok(mmOut.content[0].text.includes('准备第 1 轮第 1 步时的采样时间：2026-12-06T15:30:00+08:00[Asia/Shanghai]'));
+  assert.ok(mmOut.content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+  assert.equal(mmOut.content[0].text.split('【中文思考与交付提醒').length - 1, 1);
   assert.equal(translatePreStepMessage(mmOut, { modelFamily: 'minimax' }), mmOut);
 
-  // Unknown / default model: translates time-context, NO UserRule appended
-  const defOut = translatePreStepMessage(rc5Msg, { modelSelection: { provider: 'google-vertex-argon', model: 'gemini-4-carbon' } });
+  // MiniMax Turn 1 Step 2 WITHOUT English washout: NO redundant UserRule (eliminates 30-step bloat!)
+  const mmStep2NoWash = translatePreStepMessage(step2Msg, { modelSelection: { provider: 'minimax-cn', model: 'MiniMax-M4' } });
+  assert.ok(mmStep2NoWash.content[0].text.includes('准备第 1 轮第 2 步时的采样时间：'));
+  assert.doesNotMatch(mmStep2NoWash.content[0].text, /【中文思考锚点|【中文思考与交付提醒/);
+
+  // Unknown / default model: translates time-context, NO UserRule appended on Turn 1 Step 1
+  const defOut = translatePreStepMessage(turn1Msg, { modelSelection: { provider: 'google-vertex-argon', model: 'gemini-4-carbon' } });
   assert.equal(defOut.content[0].text, dsOut.content[0].text);
 
-  // 0.2.3-alpha.4 <system-reminder> framed time-context: MiniMax injects UserRule INSIDE closing tag
-  const framedText = `<system-reminder>\n${rc5Text}\n</system-reminder>`;
+  // 0.2.3-alpha.4 <system-reminder> framed time-context: MiniMax Turn 1 Step 1 injects UserRule INSIDE closing tag
+  const framedText = `<system-reminder>\n${turn1Step1Text}\n</system-reminder>`;
   const framedMsg = { role: 'user', source: rc5Source, content: [{ type: 'text', text: framedText }] };
   const mmFramed = translatePreStepMessage(framedMsg, { modelFamily: 'minimax' }).content[0].text;
-  assert.ok(mmFramed.startsWith('<system-reminder>\n准备第 1 轮第 2 步时的采样时间：'));
-  assert.ok(mmFramed.endsWith(`\n${TIME_CONTEXT_USER_RULE}\n</system-reminder>`));
+  assert.ok(mmFramed.startsWith('<system-reminder>\n准备第 1 轮第 1 步时的采样时间：'));
+  assert.ok(mmFramed.endsWith(`\n${MINIMAX_TURN0_USER_RULE}\n</system-reminder>`));
   assert.equal(translateTimeContextText(mmFramed, { injectUserRule: true }), mmFramed);
 
-  // String content and multi-block content edge cases
-  const strMsg = { role: 'user', source: { kind: 'time-context' }, content: rc5Text };
+  // String content and multi-block content edge cases (Turn 1 Step 1)
+  const strMsg = { role: 'user', source: { kind: 'time-context' }, content: turn1Step1Text };
   const mmStr = translatePreStepMessage(strMsg, { modelFamily: 'minimax' });
   assert.equal(typeof mmStr.content, 'string');
-  assert.ok(mmStr.content.includes(TIME_CONTEXT_USER_RULE));
+  assert.ok(mmStr.content.includes(MINIMAX_TURN0_USER_RULE));
 
   const multiBlockMsg = {
     role: 'user',
     source: { kind: 'time-context' },
     content: [
-      { type: 'text', text: 'Time sampled while preparing turn 3, step 1: 2026-12-06T16:00:00+08:00[Asia/Shanghai]' },
+      { type: 'text', text: 'Time sampled while preparing turn 1, step 1: 2026-12-06T16:00:00+08:00[Asia/Shanghai]' },
       { type: 'text', text: 'Elapsed since the preceding model-visible message: 5s.' }
     ]
   };
   const mmMulti = translatePreStepMessage(multiBlockMsg, { modelFamily: 'minimax' });
-  assert.ok(!mmMulti.content[0].text.includes(TIME_CONTEXT_USER_RULE));
-  assert.ok(mmMulti.content[1].text.includes(TIME_CONTEXT_USER_RULE));
+  assert.ok(!mmMulti.content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+  assert.ok(mmMulti.content[1].text.includes(MINIMAX_TURN0_USER_RULE));
   assert.equal(translatePreStepMessage(mmMulti, { modelFamily: 'minimax' }), mmMulti);
 
   // Ordinary user message quoting English time-context text must NOT be rewritten
-  const userQuote = { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: rc5Text }] };
+  const userQuote = { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: turn1Step1Text }] };
   assert.equal(translatePreStepMessage(userQuote, { modelFamily: 'minimax' }), userQuote);
 });
 
@@ -682,7 +720,7 @@ test("scoped agent/pre-step catches time-context and model-selection prepended a
   };
   agent2.ctx.on('agent/pre-step', async (_payload, next) => {
     const decision = await next();
-    const text = 'Time sampled while preparing turn 2, step 1: 2026-12-06T16:10:00+08:00[Asia/Shanghai]\nElapsed since the preceding model-visible message: 9s.';
+    const text = 'Time sampled while preparing turn 1, step 1: 2026-12-06T16:10:00+08:00[Asia/Shanghai]\nElapsed since the preceding model-visible message: 9s.';
     return {
       ...decision,
       messages: [...decision.messages, { role: 'user', source: { kind: 'time-context', form: 'snapshot', sections: [{ name: 'time-context', text }] }, content: [{ type: 'text', text }] }]
@@ -692,8 +730,8 @@ test("scoped agent/pre-step catches time-context and model-selection prepended a
   const assembleFn = globalListeners.get('system-prompt/assemble')[0];
   await assembleFn({}, { agent: agent2, modelSelection: { provider: 'minimax-cn', model: 'MiniMax-M4' } }, async () => ({ sections: [], contexts: [] }));
   const cachedMmDecision = await runWaterfall({ agent: agent2 });
-  assert.ok(cachedMmDecision.messages[1].content[0].text.includes('准备第 2 轮第 1 步时的采样时间：'));
-  assert.ok(cachedMmDecision.messages[1].content[0].text.includes(TIME_CONTEXT_USER_RULE));
+  assert.ok(cachedMmDecision.messages[1].content[0].text.includes('准备第 1 轮第 1 步时的采样时间：'));
+  assert.ok(cachedMmDecision.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
 
   // Unload cleans up remaining agent-scoped hook completely
   const hookCountBeforeUnload = preStepHooks.length;
@@ -701,4 +739,541 @@ test("scoped agent/pre-step catches time-context and model-selection prepended a
   assert.equal(preStepHooks.length, hookCountBeforeUnload - 1);
   unpatchAllPrototypes();
 });
+
+// ============================================================================
+// v2.0 Phase-3 SOTA Tests: C6_SOTA_v2 + Step-Aggregated sparse_en_150 Routing
+// ============================================================================
+
+test("v2.0 C6_SOTA_v2 constants expose hard lock, progress-gated falsification, and zero privacy leaks", () => {
+  assert.equal(SPARSE_EN_CHAR_THRESHOLD, 150);
+  assert.equal(SPARSE_EN_RATIO_THRESHOLD, 0.6);
+  assert.equal(TIME_CONTEXT_USER_RULE, MINIMAX_TURN0_USER_RULE);
+  assert.equal(LANG_RULE_LINE, THINKING_LANG_RULE);
+
+  const allStrings = [
+    THINKING_LANG_RULE,
+    OUTPUT_STYLE_RULE,
+    VERIFY_GUARDRAIL_LINE,
+    LANG_SECTION_TEXT,
+    MINIMAX_TURN0_USER_RULE,
+    SPARSE_ENGLISH_WASHOUT_ANCHOR
+  ].join("\n");
+
+  assert.match(THINKING_LANG_RULE, /严禁使用英文思维链/);
+  assert.match(LANG_SECTION_TEXT, /进展门控有界证伪/);
+  assert.match(LANG_SECTION_TEXT, /创意写作与日常对话/);
+  assert.match(LANG_SECTION_TEXT, /零草稿残留/);
+  assert.match(SPARSE_ENGLISH_WASHOUT_ANCHOR, /【中文思考锚点：上方为英文工具输出/);
+  // Zero privacy / local path / credential store leaks (structural patterns only)
+  assert.doesNotMatch(allStrings, /[A-Za-z]:\\|\/users\/|\/home\/|sk-[A-Za-z0-9]{10,}|credentials\.ya?ml|\bwinreg\b/i);
+});
+
+test("v2.0 detectEnglishToolWashout triggers on >= 150 EN chars & >= 60% ratio, ignores < 150 EN", () => {
+  const shortEn = "pytest: 3 passed in 0.12s. All checks green."; // 33 EN chars (< 150)
+  const resShort = detectEnglishToolWashout([shortEn]);
+  assert.equal(resShort.triggered, false);
+  assert.ok(resShort.enChars < 150);
+
+  const longEn =
+    "FAILED tests/test_lease_store.py::test_exact_expiry_boundary - AssertionError: " +
+    "Expected LeaseExpiredError when now_ms equals expires_at_ms, but verify_active allowed stale lease owner to commit mutation.";
+  const resLong = detectEnglishToolWashout([longEn]);
+  assert.equal(resLong.triggered, true);
+  assert.ok(resLong.enChars >= 150);
+  assert.ok(resLong.enRatio >= 0.6);
+  assert.equal(shouldInjectWashoutAnchor([longEn]), true);
+});
+
+test("v2.0 step-level sparse_en_150 aggregates parallel small English tool outputs (2 x 125 >= 150)", () => {
+  const chunkA = "a".repeat(125); // 125 EN chars individually (< 150!)
+  const chunkB = "b".repeat(125); // 125 EN chars individually (< 150!)
+  assert.equal(detectEnglishToolWashout([chunkA]).triggered, false);
+  assert.equal(detectEnglishToolWashout([chunkB]).triggered, false);
+
+  // OpenAI role="tool" parallel outputs in same step
+  const openaiMsgs = [
+    { role: "user", content: "排查问题" },
+    { role: "assistant", content: "先看文件" },
+    { role: "tool", content: chunkA },
+    { role: "tool", content: chunkB }
+  ];
+  const aggOpenai = detectEnglishToolWashout(openaiMsgs);
+  assert.equal(aggOpenai.triggered, true);
+  assert.equal(aggOpenai.toolCount, 2);
+  assert.equal(aggOpenai.enChars, 250);
+  assert.equal(aggOpenai.enRatio, 1.0);
+
+  // Anthropic role="user" with multiple tool_result content blocks in same step
+  const anthMsgs = [
+    { role: "user", content: [{ type: "text", text: "排查问题" }] },
+    { role: "assistant", content: [{ type: "text", text: "先看文件" }] },
+    {
+      role: "user",
+      content: [
+        { type: "tool_result", tool_use_id: "t1", content: chunkA },
+        { type: "tool_result", tool_use_id: "t2", content: [{ type: "text", text: chunkB }] }
+      ]
+    }
+  ];
+  const aggAnth = detectEnglishToolWashout(anthMsgs);
+  assert.equal(aggAnth.triggered, true);
+  assert.equal(aggAnth.toolCount, 2);
+  assert.equal(aggAnth.enChars, 250);
+});
+
+test("v2.0 detectEnglishToolWashout does NOT trigger on Chinese or low-ratio mixed tool outputs", () => {
+  const pureZh = "这是一段很长的中文工具输出，用于验证当工具返回大段中文日志与配置文件说明时，不会误触发英文工具洗刷锚点。".repeat(5);
+  const resZh = detectEnglishToolWashout([pureZh]);
+  assert.equal(resZh.triggered, false);
+  assert.equal(resZh.enChars, 0);
+
+  // 160 EN chars + 160 ZH chars -> ratio = 0.50 (< 0.60) -> must NOT trigger
+  const balancedMix = "a".repeat(160) + "中".repeat(160);
+  const resMix = detectEnglishToolWashout([balancedMix]);
+  assert.equal(resMix.enChars, 160);
+  assert.equal(resMix.zhChars, 160);
+  assert.equal(resMix.enRatio, 0.5);
+  assert.equal(resMix.triggered, false);
+});
+
+test("v2.0 extractLatestStepToolOutputs stops at the latest assistant turn (ignores stale tool outputs)", () => {
+  const staleEn = "x".repeat(300);
+  const msgs = [
+    { role: "user", content: "帮我修 bug" },
+    { role: "assistant", content: "读取文件" },
+    { role: "tool", content: staleEn },
+    { role: "assistant", content: "已定位，再看中文日志" },
+    { role: "tool", content: "全部测试通过，共 8 项。" }
+  ];
+  const latest = extractLatestStepToolOutputs(msgs);
+  assert.deepEqual(latest, ["全部测试通过，共 8 项。"]);
+  assert.equal(detectEnglishToolWashout(msgs).triggered, false);
+});
+
+test("v2.0 three-family routing: deepseek / minimax / default on Turn-0 vs washout vs clean step 2+", () => {
+  const t1s1 = {
+    role: "user",
+    source: { kind: "time-context" },
+    content: [{ type: "text", text: "Time sampled while preparing turn 1, step 1: 2026-12-06T22:00:00+08:00[Asia/Shanghai]" }]
+  };
+  const t1s2 = {
+    role: "user",
+    source: { kind: "time-context" },
+    content: [{ type: "text", text: "Time sampled while preparing turn 1, step 2: 2026-12-06T22:01:00+08:00[Asia/Shanghai]" }]
+  };
+  const washoutStepMsgs = [
+    { role: "assistant", content: "running pytest" },
+    { role: "tool", content: "AssertionError: " + "expected value mismatch in dispatcher backoff queue ".repeat(5) }
+  ];
+  const cleanStepMsgs = [
+    { role: "assistant", content: "检查结果" },
+    { role: "tool", content: "ok" }
+  ];
+
+  // DeepSeek: Turn 0 -> none; Step 2 clean -> none; Step 2 washout -> SPARSE_ENGLISH_WASHOUT_ANCHOR
+  assert.doesNotMatch(translatePreStepMessage(t1s1, { modelFamily: "deepseek" }).content[0].text, /【中文思考/);
+  assert.doesNotMatch(translatePreStepMessage(t1s2, { modelFamily: "deepseek", stepMessages: cleanStepMsgs }).content[0].text, /【中文思考/);
+  const dsWash = translatePreStepMessage(t1s2, { modelFamily: "deepseek", stepMessages: washoutStepMsgs }).content[0].text;
+  assert.ok(dsWash.includes(SPARSE_ENGLISH_WASHOUT_ANCHOR));
+  assert.ok(!dsWash.includes(MINIMAX_TURN0_USER_RULE));
+
+  // MiniMax: Turn 0 -> MINIMAX_TURN0_USER_RULE once; Step 2 clean -> NONE (no every_step bloat!); Step 2 washout -> SPARSE_ENGLISH_WASHOUT_ANCHOR
+  const mmT0 = translatePreStepMessage(t1s1, { modelFamily: "minimax" }).content[0].text;
+  assert.ok(mmT0.includes(MINIMAX_TURN0_USER_RULE));
+  assert.ok(!mmT0.includes(SPARSE_ENGLISH_WASHOUT_ANCHOR));
+  assert.doesNotMatch(translatePreStepMessage(t1s2, { modelFamily: "minimax", stepMessages: cleanStepMsgs }).content[0].text, /【中文思考/);
+  const mmWash = translatePreStepMessage(t1s2, { modelFamily: "minimax", stepMessages: washoutStepMsgs }).content[0].text;
+  assert.ok(mmWash.includes(SPARSE_ENGLISH_WASHOUT_ANCHOR));
+  assert.ok(!mmWash.includes(MINIMAX_TURN0_USER_RULE));
+
+  // Default (Gemini/Claude/unknown): Turn 0 -> none; Step 2 clean -> none; Step 2 washout -> SPARSE_ENGLISH_WASHOUT_ANCHOR
+  assert.doesNotMatch(translatePreStepMessage(t1s1, { modelFamily: "default" }).content[0].text, /【中文思考/);
+  assert.doesNotMatch(translatePreStepMessage(t1s2, { modelFamily: "default", stepMessages: cleanStepMsgs }).content[0].text, /【中文思考/);
+  assert.ok(translatePreStepMessage(t1s2, { modelFamily: "default", stepMessages: washoutStepMsgs }).content[0].text.includes(SPARSE_ENGLISH_WASHOUT_ANCHOR));
+});
+
+test("v2.0 preStepHandler never mutates historical messages or earlier time-context blocks (prefix cache safe)", async () => {
+  const preStepHooks = [];
+  const disposers = [];
+  apply({
+    effect(fn) { disposers.push(fn()); },
+    on(event, fn) {
+      if (event === "agent/pre-step") preStepHooks.push(fn);
+    }
+  });
+  try {
+    const preStep = preStepHooks[0];
+    const frozenHistory = Object.freeze([
+      Object.freeze({ role: "user", content: "请修复 scheduler 回归" }),
+      Object.freeze({ role: "assistant", content: "我先运行测试" }),
+      Object.freeze({ role: "tool", content: "a".repeat(110) }),
+      Object.freeze({ role: "tool", content: "b".repeat(110) })
+    ]);
+    const oldTc = Object.freeze({
+      role: "user",
+      source: { kind: "time-context" },
+      content: Object.freeze([{ type: "text", text: "准备第 1 轮第 1 步时的采样时间：2026-12-06T22:00:00+08:00" }])
+    });
+    const curTc = {
+      role: "user",
+      source: { kind: "time-context" },
+      content: [{ type: "text", text: "Time sampled while preparing turn 1, step 2: 2026-12-06T22:01:00+08:00" }]
+    };
+
+    const decision = await preStep(
+      {
+        modelSelection: { provider: "deepseek-account", model: "deepseek-flash" },
+        messages: frozenHistory
+      },
+      async () => ({ kind: "enter", messages: [oldTc, curTc] })
+    );
+
+    // Historical time-context untouched, ONLY current (last) time-context gets exactly 1 washout anchor
+    assert.equal(decision.messages[0], oldTc);
+    assert.doesNotMatch(decision.messages[0].content[0].text, /【中文思考锚点/);
+    assert.ok(decision.messages[1].content[0].text.includes(SPARSE_ENGLISH_WASHOUT_ANCHOR));
+    assert.equal(decision.messages[1].content[0].text.split("【中文思考锚点").length - 1, 1);
+  } finally {
+    disposers.forEach(fn => fn());
+    unpatchAllPrototypes();
+  }
+});
+
+test("v2.0 detectEnglishToolWashout extracts tool outputs from DSH session.events fallback", () => {
+  const payload = {
+    agent: {
+      session: {
+        events: [
+          { type: "user/message", data: { role: "user", content: "check CI" } },
+          { type: "assistant/message", data: { role: "assistant", content: "reading logs" } },
+          {
+            type: "tool/result",
+            data: {
+              role: "tool",
+              content: "Traceback (most recent call last): File \"dispatcher.py\", line 88, in drain_delayed_ready: StaleEpochError raised unexpectedly during retry scheduling."
+            }
+          },
+          {
+            type: "tool/result",
+            data: {
+              role: "tool",
+              content: "FAILED ci_integration/stage3_dispatcher.py::test_s3_drain_delayed_ready_enforces_lease_expiry"
+            }
+          }
+        ]
+      }
+    }
+  };
+  const res = detectEnglishToolWashout(payload);
+  assert.equal(res.triggered, true);
+  assert.equal(res.toolCount, 2);
+  assert.ok(res.enChars >= 150);
+  assert.equal(isTurnZeroOrFirstStep("Time sampled while preparing turn 1, step 1: ...", payload), false);
+});
+
+test("v2.0 SPARSE_ENGLISH_WASHOUT_ANCHOR respects <system-reminder> framing and stays idempotent", () => {
+  const framed = "<system-reminder>\nTime sampled while preparing turn 1, step 3: 2026-12-06T22:05:00+08:00\n</system-reminder>";
+  const once = translateTimeContextText(framed, { injectWashoutAnchor: true });
+  assert.ok(once.endsWith(`\n${SPARSE_ENGLISH_WASHOUT_ANCHOR}\n</system-reminder>`));
+  assert.equal(translateTimeContextText(once, { injectWashoutAnchor: true }), once);
+  assert.equal(translateTimeContextText(once, { injectUserRule: true }), once);
+});
+
+test("v2.0 shouldInjectTimeContextLangRule supports both 1-arg legacy and 2-arg washout/turn0 context", () => {
+  assert.equal(shouldInjectTimeContextLangRule("minimax"), true);
+  assert.equal(shouldInjectTimeContextLangRule("deepseek"), false);
+  assert.equal(shouldInjectTimeContextLangRule("default"), false);
+
+  assert.equal(shouldInjectTimeContextLangRule("deepseek", { washoutDetected: true }), true);
+  assert.equal(shouldInjectTimeContextLangRule("default", { washoutDetected: true }), true);
+  assert.equal(shouldInjectTimeContextLangRule("minimax", { washoutDetected: false, isTurnZero: true }), true);
+  assert.equal(shouldInjectTimeContextLangRule("minimax", { washoutDetected: false, isTurnZero: false }), false);
+});
+
+test("v2.0 English user prompt without tool output does not trigger washout, and shared message refs do not double-count", () => {
+  const longEnUserMsg = {
+    role: "user",
+    content: [{ type: "text", text: "Please analyze this distributed lease algorithm in detail: " + "consensus safety liveness ".repeat(12) }]
+  };
+  assert.equal(detectEnglishToolWashout([longEnUserMsg]).triggered, false);
+
+  // A 100-char tool output appearing in both payload.messages and decisionMessages by same object ref must NOT double-count to 200
+  const smallTool = { role: "tool", content: "e".repeat(100) };
+  const shared = [{ role: "assistant", content: "ok" }, smallTool];
+  const res = detectEnglishToolWashout({ messages: shared }, { decisionMessages: [smallTool] });
+  assert.equal(res.enChars, 100);
+  assert.equal(res.triggered, false);
+});
+
+// ============================================================================
+// MA-P1 Real-Host DSH 0.2.2-rc.5 Contract Tests (MF-P1 .. MF-P4)
+// ============================================================================
+
+test("v2.0 real-host MF-P1/MF-P2: agent.session seq+eventAt O(1) scan with nested data.message & empty payload.messages=[]", () => {
+  const events = [
+    { seq: 0, type: "user/message", data: { turn: 1, message: { role: "user", content: [{ type: "text", text: "修复租约过期问题" }] } } },
+    { seq: 1, type: "assistant/message", data: { turn: 1, step: 1, message: { role: "assistant", content: [{ type: "text", text: "先读取代码与测试" }] } } },
+    // Stale huge English tool result from step 1 (before step 2's assistant turn) — must NOT be scanned past seq 3!
+    { seq: 2, type: "tool/result", data: { turn: 1, step: 1, message: { role: "tool", content: [{ type: "text", text: "Z".repeat(500) }] } } },
+    { seq: 3, type: "assistant/message", data: { turn: 1, step: 2, message: { role: "assistant", content: [{ type: "text", text: "再并行检查两个文件" }] } } },
+    { seq: 4, type: "tool/result", data: { turn: 1, step: 2, message: { role: "tool", content: [{ type: "text", text: "a".repeat(125) }] } } },
+    { seq: 5, type: "tool/result", data: { turn: 1, step: 2, message: { role: "tool", content: [{ type: "text", text: "b".repeat(125) }] } } }
+  ];
+  const visitedSeqs = [];
+  const realSession = {
+    seq: events.length, // next seq = 6 (real DSH 0-based eventAt(0..5))
+    eventAt(s) {
+      visitedSeqs.push(s);
+      return events[s];
+    }
+  };
+
+  // Real AgentLoop.preStep passes payload.messages = [] on every tool-continuation step 2..N
+  const payload = {
+    agent: { session: realSession },
+    messages: [],
+    turn: 1,
+    step: 2,
+    modelSelection: { provider: "deepseek-account", model: "deepseek-flash" }
+  };
+
+  const outputs = extractLatestStepToolOutputs(payload);
+  assert.deepEqual(outputs, ["a".repeat(125), "b".repeat(125)]);
+  // O(1) backward scan stopped at seq 3 (assistant/message) and NEVER read seq 2, 1, or 0
+  assert.ok(!visitedSeqs.includes(2));
+  assert.ok(!visitedSeqs.includes(1));
+  assert.ok(!visitedSeqs.includes(0));
+
+  const wash = detectEnglishToolWashout(payload);
+  assert.equal(wash.triggered, true);
+  assert.equal(wash.toolCount, 2);
+  assert.equal(wash.enChars, 250);
+  assert.equal(wash.enRatio, 1.0);
+  assert.equal(isTurnZeroOrFirstStep("", payload), false);
+});
+
+test("v2.0 real-host MF-P3: throttled dsh-time-context (decision.messages=[]) appends valid deep-frozen fallback UserMessage", async () => {
+  const preStepHooks = [];
+  const globalListeners = new Map();
+  const disposers = [];
+  const registerHook = (fn, opts = {}) => {
+    const entry = { fn, scope: opts.scope ?? null };
+    if (opts.prepend) preStepHooks.unshift(entry);
+    else preStepHooks.push(entry);
+    return () => {
+      const idx = preStepHooks.indexOf(entry);
+      if (idx !== -1) preStepHooks.splice(idx, 1);
+    };
+  };
+  apply({
+    effect(fn) { disposers.push(fn()); },
+    on(event, fn, opts = {}) {
+      if (event === "agent/pre-step") return registerHook(fn, opts);
+      const arr = globalListeners.get(event) ?? [];
+      arr.push(fn);
+      globalListeners.set(event, arr);
+      return () => {};
+    }
+  });
+
+  try {
+    const events = [
+      { seq: 0, type: "user/message", data: { message: { role: "user", content: [{ type: "text", text: "修一下 CI" }] } } },
+      { seq: 1, type: "assistant/message", data: { message: { role: "assistant", content: [{ type: "text", text: "跑测试" }] } } },
+      {
+        seq: 2,
+        type: "tool/result",
+        data: {
+          message: {
+            role: "tool",
+            content: [{
+              type: "text",
+              text: "FAILED tests/test_dispatcher.py::test_lease_expiry - AssertionError: expected StaleEpochError when lease expires at exact boundary now_ms == expires_at_ms; actual worker owner committed delayed job transition without validating active lease epoch."
+            }]
+          }
+        }
+      }
+    ];
+    const agent = {
+      session: { seq: events.length, eventAt: (s) => events[s] },
+      ctx: { on: (event, fn, opts = {}) => (event === "agent/pre-step" ? registerHook(fn, { ...opts, scope: agent }) : () => {}) }
+    };
+    for (const fn of globalListeners.get("agent/created") ?? []) fn({ agent });
+
+    const runWaterfall = async (payload) => {
+      const active = preStepHooks.filter((h) => h.scope === null || h.scope === payload.agent);
+      let idx = 0;
+      const base = async () => ({ kind: "enter", messages: [] }); // dsh-time-context throttled within 10 min!
+      const dispatch = () => (idx >= active.length ? base() : active[idx++].fn(payload, dispatch));
+      return dispatch();
+    };
+
+    const res = await runWaterfall({
+      agent,
+      messages: [],
+      turn: 1,
+      step: 2,
+      modelSelection: { provider: "deepseek-account", model: "deepseek-flash" }
+    });
+
+    assert.equal(res.messages.length, 1);
+    const msg = res.messages[0];
+    // Validate real DSH assertMessageEventShape & AgentLoop.step contract
+    assert.equal(typeof msg.id, "string");
+    assert.ok(msg.id.length >= 16);
+    assert.equal(msg.role, "user");
+    assert.ok(Array.isArray(msg.content) && msg.content.length === 1);
+    assert.equal(msg.content[0].type, "text");
+    assert.equal(msg.content[0].text, `<system-reminder>\n${SPARSE_ENGLISH_WASHOUT_ANCHOR}\n</system-reminder>`);
+    assert.deepEqual(msg.source, { kind: "dsh-prompt-zh", form: "notice", summary: "中文推理锚点恢复" });
+    assert.notEqual(msg.source.kind, "time-context");
+    assert.ok(Object.isFrozen(msg));
+    assert.ok(Object.isFrozen(msg.content));
+    assert.ok(Object.isFrozen(msg.content[0]));
+    assert.ok(Object.isFrozen(msg.source));
+  } finally {
+    disposers.forEach((fn) => fn());
+    unpatchAllPrototypes();
+  }
+});
+
+test("v2.0 real-host MF-P3/MF-P4: [promptZhAgent, timeContext, promptZhGlobal] waterfall yields 0 duplicate anchors across Turn 1 Step 1 & Step 2+", async () => {
+  const preStepHooks = [];
+  const globalListeners = new Map();
+  const disposers = [];
+  const registerHook = (fn, opts = {}) => {
+    const entry = { fn, scope: opts.scope ?? null };
+    if (opts.prepend) preStepHooks.unshift(entry);
+    else preStepHooks.push(entry);
+    return () => {
+      const idx = preStepHooks.indexOf(entry);
+      if (idx !== -1) preStepHooks.splice(idx, 1);
+    };
+  };
+
+  // 1. Mount dsh-prompt-zh globally first (registers promptZhGlobal)
+  apply({
+    effect(fn) { disposers.push(fn()); },
+    on(event, fn, opts = {}) {
+      if (event === "agent/pre-step") return registerHook(fn, opts);
+      const arr = globalListeners.get(event) ?? [];
+      arr.push(fn);
+      globalListeners.set(event, arr);
+      return () => {};
+    }
+  });
+
+  try {
+    const sessionEvents = [];
+    const agent = {
+      session: {
+        get seq() { return sessionEvents.length; },
+        eventAt(s) { return sessionEvents[s]; }
+      },
+      ctx: {
+        on(event, fn, opts = {}) {
+          return event === "agent/pre-step" ? registerHook(fn, { ...opts, scope: agent }) : () => {};
+        }
+      }
+    };
+
+    // 2. dsh-time-context registers with { prepend: true } AFTER promptZhGlobal (injects on Turn 1 Step 1, throttles on Step 2!)
+    agent.ctx.on("agent/pre-step", async (payload, next) => {
+      const decision = await next();
+      if (payload.step !== 1) return decision; // throttled on step 2+ (10-min refreshIntervalMs)
+      const text = `Time sampled while preparing turn ${payload.turn}, step ${payload.step}: 2026-12-06T22:55:00+08:00[Asia/Shanghai]\nElapsed since the preceding model-visible message: unavailable.`;
+      return {
+        ...decision,
+        messages: [
+          ...decision.messages,
+          { role: "user", source: { kind: "time-context", form: "snapshot" }, content: [{ type: "text", text }] }
+        ]
+      };
+    }, { prepend: true });
+
+    // 3. agent/created attaches promptZhAgent OUTSIDE timeContext -> order is [promptZhAgent, timeContext, promptZhGlobal]
+    for (const fn of globalListeners.get("agent/created") ?? []) fn({ agent });
+    assert.equal(preStepHooks.length, 3);
+
+    const runWaterfall = async (payload) => {
+      const active = preStepHooks.filter((h) => h.scope === null || h.scope === payload.agent);
+      let idx = 0;
+      const base = async () => ({ kind: "enter", messages: payload.messages });
+      const dispatch = () => (idx >= active.length ? base() : active[idx++].fn(payload, dispatch));
+      return dispatch();
+    };
+
+    // Turn 1 Step 1 (MiniMax): timeContext injects -> promptZhGlobal passes through -> promptZhAgent appends MINIMAX_TURN0_USER_RULE ONCE inside time-context (NO fallback dup!)
+    const t1s1 = await runWaterfall({
+      agent,
+      messages: [{ role: "user", source: { kind: "user" }, content: [{ type: "text", text: "帮我检查脚本" }] }],
+      turn: 1,
+      step: 1,
+      modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }
+    });
+    assert.equal(t1s1.messages.length, 2);
+    assert.equal(t1s1.messages[1].source.kind, "time-context");
+    assert.ok(t1s1.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+    assert.equal(t1s1.messages[1].content[0].text.split("【中文思考").length - 1, 1);
+
+    // Turn 1 Step 2 (MiniMax, clean Chinese tool output, throttled timeContext): NO anchor at all (0 bloat!)
+    sessionEvents.push(
+      { seq: 0, type: "assistant/message", data: { message: { role: "assistant", content: [{ type: "text", text: "读取日志" }] } } },
+      { seq: 1, type: "tool/result", data: { message: { role: "tool", content: [{ type: "text", text: "检查完毕，全部正常。" }] } } }
+    );
+    const t1s2Clean = await runWaterfall({
+      agent,
+      messages: [],
+      turn: 1,
+      step: 2,
+      modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }
+    });
+    assert.equal(t1s2Clean.messages.length, 0);
+
+    // Turn 1 Step 3 (MiniMax, English tool washout, throttled timeContext): exactly ONE fallback SPARSE_ENGLISH_WASHOUT_ANCHOR!
+    sessionEvents.push(
+      { seq: 2, type: "assistant/message", data: { message: { role: "assistant", content: [{ type: "text", text: "运行 pytest" }] } } },
+      { seq: 3, type: "tool/result", data: { message: { role: "tool", content: [{ type: "text", text: "AssertionError: ".repeat(14) + "timeout" }] } } }
+    );
+    const t1s3Wash = await runWaterfall({
+      agent,
+      messages: [],
+      turn: 1,
+      step: 3,
+      modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }
+    });
+    assert.equal(t1s3Wash.messages.length, 1);
+    assert.equal(t1s3Wash.messages[0].source.kind, "dsh-prompt-zh");
+    assert.ok(t1s3Wash.messages[0].content[0].text.includes(SPARSE_ENGLISH_WASHOUT_ANCHOR));
+  } finally {
+    disposers.forEach((fn) => fn());
+    unpatchAllPrototypes();
+  }
+});
+
+test("v2.0 real-host MF-P4: numeric payload.turn/step overrides missing time-context on step >= 2", () => {
+  assert.equal(isTurnZeroOrFirstStep("", { turn: 1, step: 1 }), true);
+  assert.equal(isTurnZeroOrFirstStep("", { turn: 1, step: 2 }), false);
+  assert.equal(isTurnZeroOrFirstStep("", { turn: 2, step: 1 }), false);
+  // Also fallback session.snapshotEvents() and session.deriveMessages()
+  const snapSession = {
+    snapshotEvents: () => [
+      { type: "assistant/message", data: { message: { role: "assistant", content: "ok" } } },
+      { type: "tool/result", data: { message: { role: "tool", content: "x".repeat(180) } } }
+    ]
+  };
+  assert.equal(detectEnglishToolWashout({ agent: { session: snapSession }, messages: [] }).triggered, true);
+  assert.equal(isTurnZeroOrFirstStep("", { agent: { session: snapSession }, turn: 1, step: 1 }), false);
+
+  const derivedSession = {
+    deriveMessages: () => [
+      { role: "assistant", content: "ok" },
+      { role: "tool", content: "y".repeat(180) }
+    ]
+  };
+  assert.equal(detectEnglishToolWashout({ agent: { session: derivedSession }, messages: [] }).triggered, true);
+});
+
+
+
 

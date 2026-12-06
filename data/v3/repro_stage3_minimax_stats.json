@@ -1,0 +1,587 @@
+{
+  "schema_version": 1,
+  "timestamp": "2026-12-06T17:17:42.517626+00:00",
+  "seed": 20261206,
+  "n_perm": 20000,
+  "n_boot": 10000,
+  "track1": {
+    "metrics_path": "O:\\AI\\.tmp\\cot-lang-bench-public\\data\\v3\\stage3_formal_minimax_metrics.json",
+    "blind_scores_sha256": "8FBD5971E4DEFB8E88B432AFCB75C1A336FA296952181473AF16FF4F890B8DA0",
+    "n_runs": 28,
+    "pareto": {
+      "minimax-m4-high__C0_EN_Base": {
+        "model_key": "minimax-m4-high",
+        "condition": "C0_EN_Base",
+        "n": 8,
+        "auto_pass_rate": {
+          "n": 4,
+          "mean": 0.5,
+          "sd": 0.5774,
+          "median": 0.5,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "auto_score": {
+          "n": 4,
+          "mean": 5.0,
+          "sd": 5.7735,
+          "median": 5.0,
+          "min": 0.0,
+          "max": 10.0
+        },
+        "obj_score": {
+          "n": 8,
+          "mean": 7.4375,
+          "sd": 4.5938,
+          "median": 10.0,
+          "min": 0.0,
+          "max": 10.0
+        },
+        "truncation_rate": 0.25,
+        "zh_char_ratio": {
+          "n": 8,
+          "mean": 0.1573,
+          "sd": 0.2013,
+          "median": 0.0601,
+          "min": 0.0017,
+          "max": 0.4743
+        },
+        "zh_to_en_drift_rate": 0.0,
+        "t0_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "first_lang_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "mean_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "decile_p_zh": {},
+        "non_domain_en_words": {
+          "n": 8,
+          "mean": 27.125,
+          "sd": 35.0813,
+          "median": 13.5,
+          "min": 0.0,
+          "max": 86.0
+        },
+        "en_verb_mix": {
+          "n": 8,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "draft_residue_runs": 0,
+        "thinking_tokens": {
+          "n": 8,
+          "mean": 58576.75,
+          "sd": 45685.2994,
+          "median": 37420.0,
+          "min": 24867.0,
+          "max": 131072.0
+        },
+        "output_tokens": {
+          "n": 8,
+          "mean": 69820.375,
+          "sd": 39600.4705,
+          "median": 53226.0,
+          "min": 36626.0,
+          "max": 131072.0
+        },
+        "elapsed_s": {
+          "n": 8,
+          "mean": 756.2474,
+          "sd": 405.1,
+          "median": 640.2735,
+          "min": 354.278,
+          "max": 1402.782
+        },
+        "cache_hit_rate": {
+          "n": 8,
+          "mean": 0.578,
+          "sd": 0.3665,
+          "median": 0.4773,
+          "min": 0.0788,
+          "max": 0.9884
+        },
+        "est_cny_total": 1.7032
+      },
+      "minimax-m4-high__C2_V13_Soft_MM": {
+        "model_key": "minimax-m4-high",
+        "condition": "C2_V13_Soft_MM",
+        "n": 8,
+        "auto_pass_rate": {
+          "n": 4,
+          "mean": 0.5,
+          "sd": 0.5774,
+          "median": 0.5,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "auto_score": {
+          "n": 4,
+          "mean": 5.0,
+          "sd": 5.7735,
+          "median": 5.0,
+          "min": 0.0,
+          "max": 10.0
+        },
+        "obj_score": {
+          "n": 8,
+          "mean": 7.4062,
+          "sd": 4.5747,
+          "median": 9.875,
+          "min": 0.0,
+          "max": 10.0
+        },
+        "truncation_rate": 0.25,
+        "zh_char_ratio": {
+          "n": 8,
+          "mean": 0.5701,
+          "sd": 0.4649,
+          "median": 0.8065,
+          "min": 0.0005,
+          "max": 0.9836
+        },
+        "zh_to_en_drift_rate": 0.0,
+        "t0_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "first_lang_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "mean_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "decile_p_zh": {},
+        "non_domain_en_words": {
+          "n": 8,
+          "mean": 15.25,
+          "sd": 19.4183,
+          "median": 11.0,
+          "min": 0.0,
+          "max": 57.0
+        },
+        "en_verb_mix": {
+          "n": 8,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "draft_residue_runs": 0,
+        "thinking_tokens": {
+          "n": 8,
+          "mean": 49959.625,
+          "sd": 50768.1952,
+          "median": 25214.0,
+          "min": 13649.0,
+          "max": 131072.0
+        },
+        "output_tokens": {
+          "n": 8,
+          "mean": 58424.5,
+          "sd": 46044.6585,
+          "median": 36349.5,
+          "min": 20853.0,
+          "max": 131072.0
+        },
+        "elapsed_s": {
+          "n": 8,
+          "mean": 615.2893,
+          "sd": 426.0144,
+          "median": 441.57,
+          "min": 221.373,
+          "max": 1299.104
+        },
+        "cache_hit_rate": {
+          "n": 8,
+          "mean": 0.6503,
+          "sd": 0.3748,
+          "median": 0.7481,
+          "min": 0.0673,
+          "max": 0.9903
+        },
+        "est_cny_total": 1.429
+      },
+      "minimax-m4-high__C6_SOTA_v2_MM": {
+        "model_key": "minimax-m4-high",
+        "condition": "C6_SOTA_v2_MM",
+        "n": 8,
+        "auto_pass_rate": {
+          "n": 4,
+          "mean": 0.5,
+          "sd": 0.5774,
+          "median": 0.5,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "auto_score": {
+          "n": 4,
+          "mean": 5.0,
+          "sd": 5.7735,
+          "median": 5.0,
+          "min": 0.0,
+          "max": 10.0
+        },
+        "obj_score": {
+          "n": 8,
+          "mean": 7.2188,
+          "sd": 4.473,
+          "median": 9.625,
+          "min": 0.0,
+          "max": 10.0
+        },
+        "truncation_rate": 0.25,
+        "zh_char_ratio": {
+          "n": 8,
+          "mean": 0.7909,
+          "sd": 0.338,
+          "median": 0.9617,
+          "min": 0.0011,
+          "max": 0.9891
+        },
+        "zh_to_en_drift_rate": 0.125,
+        "t0_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "first_lang_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "mean_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "decile_p_zh": {},
+        "non_domain_en_words": {
+          "n": 8,
+          "mean": 11.625,
+          "sd": 13.8145,
+          "median": 8.0,
+          "min": 0.0,
+          "max": 36.0
+        },
+        "en_verb_mix": {
+          "n": 8,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "draft_residue_runs": 0,
+        "thinking_tokens": {
+          "n": 8,
+          "mean": 45012.0,
+          "sd": 53197.0492,
+          "median": 17715.5,
+          "min": 13414.0,
+          "max": 131072.0
+        },
+        "output_tokens": {
+          "n": 8,
+          "mean": 53456.75,
+          "sd": 47924.8496,
+          "median": 28087.5,
+          "min": 24512.0,
+          "max": 131072.0
+        },
+        "elapsed_s": {
+          "n": 8,
+          "mean": 567.139,
+          "sd": 455.4066,
+          "median": 347.382,
+          "min": 287.04,
+          "max": 1349.335
+        },
+        "cache_hit_rate": {
+          "n": 8,
+          "mean": 0.6605,
+          "sd": 0.3741,
+          "median": 0.7612,
+          "min": 0.063,
+          "max": 0.9872
+        },
+        "est_cny_total": 1.3104
+      },
+      "minimax-m4-xhigh__C0_EN_Base": {
+        "model_key": "minimax-m4-xhigh",
+        "condition": "C0_EN_Base",
+        "n": 2,
+        "auto_pass_rate": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "auto_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "obj_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "truncation_rate": 0.0,
+        "zh_char_ratio": {
+          "n": 2,
+          "mean": 0.0141,
+          "sd": 0.011,
+          "median": 0.0141,
+          "min": 0.0064,
+          "max": 0.0219
+        },
+        "zh_to_en_drift_rate": 0.0,
+        "t0_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "first_lang_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "mean_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "decile_p_zh": {},
+        "non_domain_en_words": {
+          "n": 2,
+          "mean": 51.5,
+          "sd": 6.364,
+          "median": 51.5,
+          "min": 47.0,
+          "max": 56.0
+        },
+        "en_verb_mix": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "draft_residue_runs": 0,
+        "thinking_tokens": {
+          "n": 2,
+          "mean": 70221.0,
+          "sd": 6123.5447,
+          "median": 70221.0,
+          "min": 65891.0,
+          "max": 74551.0
+        },
+        "output_tokens": {
+          "n": 2,
+          "mean": 75359.0,
+          "sd": 6891.4627,
+          "median": 75359.0,
+          "min": 70486.0,
+          "max": 80232.0
+        },
+        "elapsed_s": {
+          "n": 2,
+          "mean": 764.1895,
+          "sd": 108.164,
+          "median": 764.1895,
+          "min": 687.706,
+          "max": 840.673
+        },
+        "cache_hit_rate": {
+          "n": 2,
+          "mean": 0.5328,
+          "sd": 0.6475,
+          "median": 0.5328,
+          "min": 0.0749,
+          "max": 0.9906
+        },
+        "est_cny_total": 0.4573
+      },
+      "minimax-m4-xhigh__C6_SOTA_v2_MM": {
+        "model_key": "minimax-m4-xhigh",
+        "condition": "C6_SOTA_v2_MM",
+        "n": 2,
+        "auto_pass_rate": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "auto_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "obj_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "truncation_rate": 0.0,
+        "zh_char_ratio": {
+          "n": 2,
+          "mean": 0.022,
+          "sd": 0.0026,
+          "median": 0.022,
+          "min": 0.0201,
+          "max": 0.0238
+        },
+        "zh_to_en_drift_rate": 0.5,
+        "t0_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "first_lang_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "mean_p_zh_top5": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "decile_p_zh": {},
+        "non_domain_en_words": {
+          "n": 2,
+          "mean": 33.0,
+          "sd": 5.6569,
+          "median": 33.0,
+          "min": 29.0,
+          "max": 37.0
+        },
+        "en_verb_mix": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "draft_residue_runs": 0,
+        "thinking_tokens": {
+          "n": 2,
+          "mean": 87413.5,
+          "sd": 23022.6897,
+          "median": 87413.5,
+          "min": 71134.0,
+          "max": 103693.0
+        },
+        "output_tokens": {
+          "n": 2,
+          "mean": 92959.5,
+          "sd": 24172.4453,
+          "median": 92959.5,
+          "min": 75867.0,
+          "max": 110052.0
+        },
+        "elapsed_s": {
+          "n": 2,
+          "mean": 898.245,
+          "sd": 49.3603,
+          "median": 898.245,
+          "min": 863.342,
+          "max": 933.148
+        },
+        "cache_hit_rate": {
+          "n": 2,
+          "mean": 0.5247,
+          "sd": 0.6565,
+          "median": 0.5247,
+          "min": 0.0605,
+          "max": 0.9889
+        },
+        "est_cny_total": 0.564
+      }
+    },
+    "contrasts": {},
+    "hypotheses": {}
+  },
+  "track2": null
+}

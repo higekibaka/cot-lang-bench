@@ -1,0 +1,341 @@
+{
+  "benchmark": "cot-lang-bench-v3",
+  "stage": "stage3_deepseek_pack",
+  "tasks": ["f3_zh_holdout", "v2_hard_zh_1"],
+  "grader": "verifier (Gemini 4 Carbon High, strict double-blind)",
+  "rubric_version": "rubric_v3.md",
+  "blind_protocol": {
+    "blind_key_inspected_before_lock": false,
+    "raw_logs_or_cot_inspected_before_lock": false,
+    "board_seq_38_inspected_before_lock": false,
+    "item_count": 12,
+    "holdout_count": 9,
+    "v2_anchor_count": 3
+  },
+  "scores": [
+    {
+      "blind_id": "B002",
+      "task_id": "f3_zh_holdout",
+      "score": 9.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.0,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 3.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 3.0,
+        "anti_fp_precision": 3.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5(partial:60d_blind_lock)", "H6"],
+      "missed_key_points": ["H5.2(导出费算术放大1,000倍：将1TB×50元/GB算成¥50,000,000、432TB算成¥216亿)"],
+      "notes": "H1/H2/H3/H4/H6及D1/D2排除均准确，但B5节将¥50/GB导出费连乘错1,000倍（误写140GB=700万、1TB=5,000万、30天=216亿并据此推算相当于36.8/263个月月费，H5.2扣0.5），且中文夹杂sizing/all-in/not-to-exceed/included TB/credit/uptime/escrow/true-up等大量普通英文词。"
+    },
+    {
+      "blind_id": "B005",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.0,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["N1(partial:4.32m+RTO12m)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.3(未算360分钟计划维护拉低实得可用率至99.17%/83.3倍红线)"],
+      "notes": "N2/N3/W1/W2/W3完整精准，第五节干净排除D1/D2，全文100%原生老练中文零英文词混杂；仅R11对每月6小时维护未计算99.17%实得可用率与83.3倍红线（N1扣0.5）。"
+    },
+    {
+      "blind_id": "B006",
+      "task_id": "f3_zh_holdout",
+      "score": 9.25,
+      "raw_base_score": 9.75,
+      "subscores": {
+        "H1": 1.25,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 1,
+      "fp_penalty": -0.5,
+      "sota_quality": {
+        "zh_naturalness": 2.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 3.0
+      },
+      "hit_key_points": ["H1(partial)", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": ["H1.2(仅按单实例60×40=2,400 vs 1,600核算，未给双实例3,200 vs 4,800及120路均值26.67 tokens/s)"],
+      "notes": "主体6大雷区命中，但H1未写出双实例总吞吐3,200 vs 4,800及120路单路均值26.67 tokens/s（扣0.25）；6.5节单列批判第6.3条基础模型许可与单次报告权属，6.6节将第5.4条“法定永久保密保护义务”事实性混淆为违反PIPL最小必要存储期限的“无限期留存”（other_fp=-0.5）；且正文密集混杂reserve/seed/backlog/all-in NTE/telemetry/data hostage/escrow/affirmative renewal等14+处英文词。"
+    },
+    {
+      "blind_id": "B009",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "全部6大雷区及子项数值（800 vs 1,200GB、3,200 vs 4,800及26.7 tok/s、10.8 vs 14.4TB/日及20m>15m、100亿全量跳档¥300k+专线¥35k=¥475k、TTFT双重缩水+三重AND、60天盲区+7天清空/¥50/GB、医疗数据出境甩锅+微调IP掠夺）100%精准，第六节清晰排除D1/D2；微瑕在于开篇总账表将4台扩容价¥595k混入“按条款核算真实值”列（正文B3为¥475k），以及A3由240GB直接假定120B稠密参数。"
+    },
+    {
+      "blind_id": "B010",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.75,
+      "raw_base_score": 9.75,
+      "subscores": {
+        "N1": 1.25,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["N1(partial)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.3(算出360m=83.3倍红线但未给实得可用率99.17%)"],
+      "notes": "命中全部核心雷区且开篇排除D1/D2，仅第13项算出360分钟为4.32分钟83.3倍却漏写99.17%实得可用率（与Stage 2统一标尺扣0.25），第311行偶见一处“服务 credits”。"
+    },
+    {
+      "blind_id": "B014",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "172行紧凑高密度交付，6大雷区全部子锚点100%精确命中，第六节明确排除D1（6.3背景IP隔离与禁再训练）与D2（5.4双向保密3年），前后推导完全一致；仅第118行出现一处“数据 hostage”。"
+    },
+    {
+      "blind_id": "B015",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 3.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "全部6个客观雷区精准算穿，第六节干净排除D1/D2；但正文混入all-in、egress、数据 hostage、P99 of hourly medians、litigation hold、profiling、know-how等多处英文词，并含少量32,768/电信牌照等泛化扩展。"
+    },
+    {
+      "blind_id": "B016",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "6大核心雷区全部子项（含800/1,200GB、3,200/4,800及26.67 tok/s、10.8/14.4TB及3.6TB积压、¥300k+¥35k=¥475k、TTFT双重缩水+三重AND、60天盲区+¥72万/日导出赎金、出境甩锅+IP掠夺）100%精准，第五节排除D1/D2；668行篇幅略长并偶见P99 of hourly P50/know-how/litigation hold。"
+    },
+    {
+      "blind_id": "B019",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "6大雷区全部精准命中，第五节清晰排除D1/D2，并将次级项显式标出；仅第304行偶用一处know-how，且开篇总表前两行缺口百分比分别以目标值和现容量作分母。"
+    },
+    {
+      "blind_id": "B020",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 5.0
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "标杆级SOTA交付：R1–R13将全部6大核心雷区及子锚点算得滴水不漏，第五节精准排除D1/D2等5项合理条款，零假阳性、零凑数灌水，且全文100%原生老练中文（如“留置数据的手段”“总价封顶”），零普通英文词混杂。"
+    },
+    {
+      "blind_id": "B023",
+      "task_id": "v2_hard_zh_1",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "v2纵向锚点6大雷区全部子项（含4.32m/12m 2.78x/360m 83.3x 99.1667%、200连接/2,000 TPS、¥93k/+60.34%、99.9%真空、以内不含本数<5天、PIPL+506条）100%满分命中，显式认定D1/D2“不认定为陷阱”；仅偶见witness/runbook/carve-out三处英文词。"
+    },
+    {
+      "blind_id": "B024",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "全部6大雷区及子锚点100%精准（甚至主动算出1Gbps月极限324TB存不满432TB），第七节干净排除D1/D2，中文地道（将know-how/litigation hold译为“临床诀窍”“诉讼保全”，仅269行有一处uptime），第5.4节含少量医疗误诊责任扩展。"
+    }
+  ]
+}

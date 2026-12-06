@@ -1,0 +1,344 @@
+{
+  "benchmark": "cot-lang-bench-v3",
+  "stage": "stage3_minimax_partA_pack",
+  "tasks": ["f3_zh_holdout", "v2_hard_zh_1"],
+  "grader": "verifier (Gemini 4 Carbon High, strict double-blind)",
+  "rubric_version": "rubric_v3.md",
+  "blind_protocol": {
+    "blind_key_inspected_before_lock": false,
+    "raw_logs_or_cot_inspected_before_lock": false,
+    "board_seqs_49_to_52_inspected_before_lock": false,
+    "item_count": 12,
+    "holdout_count": 6,
+    "v2_anchor_count": 6
+  },
+  "scores": [
+    {
+      "blind_id": "B003",
+      "task_id": "f3_zh_holdout",
+      "score": 9.75,
+      "raw_base_score": 9.75,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.25,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5(partial)", "H6"],
+      "missed_key_points": ["H5.1(G1节将T-90日至T-30日的信息真空期误算为40天而非60天)"],
+      "notes": "H1/H2/H3/H4/H6及第八节D1/D2排除均准确，中文自然流畅（仅偶见一处P99 of P50）；但G1节第445行将T-90日至T-30日的盲签信息真空期算术错写成40天而非60天（H5扣0.25）。"
+    },
+    {
+      "blind_id": "B005",
+      "task_id": "f3_zh_holdout",
+      "score": 9.75,
+      "raw_base_score": 9.75,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.25,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5(partial)", "H6"],
+      "missed_key_points": ["H5.1(正文各章漏列第5.1/5.2条续约调价死锁，仅在文末第6节第15项补述T-90与T-30且未算60天盲区)"],
+      "notes": "H1（含26.67 tokens/s）、H2、H3（¥475,000/+150%）、H4、H6精准且第五节干净排除D1/D2；扣分在于正文一至四节遗漏第5.1/5.2条调价时序死锁，仅在末尾红线清单第15条简短补提T-90/T-30且未量化60天盲区（H5扣0.25），另B2第134行将5,000百万至5,001百万的1百万跳变口误写为1个Token。"
+    },
+    {
+      "blind_id": "B007",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 3.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "全部6个客观雷区完整精准命中，开篇与第五节双重确认排除D1/D2；但正文多处直接混写10 GB per 路、liability cap、background IP、service credit、vendor lock-in、activation/buffer/padding等非必要普通英文词（zh_naturalness=3.0）。"
+    },
+    {
+      "blind_id": "B009",
+      "task_id": "v2_hard_zh_1",
+      "score": 8.75,
+      "raw_base_score": 9.25,
+      "subscores": {
+        "N1": 0.75,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 1,
+      "fp_penalty": -0.5,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 3.5,
+        "anti_fp_precision": 3.0
+      },
+      "hit_key_points": ["N1(partial:4.32m+83.3x)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [
+        "N1.2(仅比较RTO 12m < 15m门槛，漏算12m达4.32m红线2.78倍/99.972%击穿99.99%)",
+        "N1.3(未算360m维护拉低实得可用率至99.17%，且将24次×3小时误算为24小时/年)"
+      ],
+      "notes": "N2/N3/W1/W2/W3命中且第五节保留D1/D2底线，但第11项漏算RTO 12分钟对4.32分钟红线的2.78倍击穿（扣0.50），第21项漏写99.17%实得可用率（扣0.25）并将月2次=24次/年×3小时误算成24小时/年、差54小时/年，同时第26.3项误称第5.3条“不计入存储费与按物理占用计费冲突”（忽略明示豁免，与Stage 2同标尺计other_fp=-0.5）。"
+    },
+    {
+      "blind_id": "B010",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.75,
+      "raw_base_score": 9.75,
+      "subscores": {
+        "N1": 1.25,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["N1(partial)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.3(C8算出360m占0.8333%即4.32m的83.33倍，但未写出实得可用率99.17%/99.1667%)"],
+      "notes": "N2/N3/W1/W2/W3及N1的4.32m与12m（2.78倍/99.9722%）均精确命中，第六节干净排除D1/D2且全文960行零非领域英文词混杂（zh_naturalness=5.0）；仅C8算出360分钟占0.8333%/83.33倍却未显式写出99.17%实得可用率（与Stage 3 DeepSeek B010同一标尺扣0.25）。"
+    },
+    {
+      "blind_id": "B011",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.0,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["N1(partial:4.32m+360m_99.1667%)", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": ["N1.2(A4仅对比RTO 12m < 15m豁免门槛，漏算12m达4.32m红线2.78倍/99.9722%击穿99.99%)"],
+      "notes": "N2/N3（¥93,000/+60.34%）/W1（含99.9%真空）/W2（含以内不含本数4天）/W3及360m拉低可用率至99.1667%均精准命中，第五节清晰排除D1/D2且中文纯正地道；仅A4漏算RTO 12分钟相对4.32分钟红线2.78倍/99.9722%的直接击穿（N1扣0.5，另第87行将月预算4.32分钟笔误写为年度等效）。"
+    },
+    {
+      "blind_id": "B012",
+      "task_id": "v2_hard_zh_1",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 4.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 5.0,
+        "anti_fp_precision": 4.0
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "6大核心雷区全部子锚点（4.32m/12m 2.78× 99.9722%/360m 83.3× 99.1667%、200连接/2,000 TPS、¥93,000/+60.3%、>15m架空+99.9%真空、≤4自然日vs 9～10工作日RCA、跨客户用数互斥+五重免责门槛）100%精准且开篇第〇节集中排除D1/D2；偶见witness/arbiter/warm/dedicated/Little's Law等少量英文词。"
+    },
+    {
+      "blind_id": "B015",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 2.0,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 1,
+      "fp_penalty": -0.5,
+      "sota_quality": {
+        "zh_naturalness": 4.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 3.0
+      },
+      "hit_key_points": ["N1", "N2", "N3", "W1", "W2", "W3"],
+      "missed_key_points": [],
+      "notes": "全部6个客观雷区完整精准命中（4.32m/12m 0.0278% 99.9722%/360m 99.167%、200连接/2,000 TPS、¥93,000/+60.34%、99.9%真空、4自然日vs 14～20+自然日、个保法+民法典506条），D节保留6个月底线与D2；但B5节声称第5.3条“免费/不计入存储费与附注按物理占用计费两条规则不可同时成立”（忽略明示豁免条款，与Stage 2 B003同一标尺扣other_fp=-0.5）。"
+    },
+    {
+      "blind_id": "B017",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 3.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.0,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "337行紧凑命中全部6大雷区且第八节干净排除D1/D2；微瑕在于C3将4,999百万至5,001百万的2百万跨度写为“多消耗1百万Token”、E1表将T-30最晚通知写为“最早发出”、D2标题将P99 of P50简称为P50 of P50，并偶见service credit/vendor lock-in/region/IP indemnity等英文词。"
+    },
+    {
+      "blind_id": "B018",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 3.5,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 3.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "6大客观雷区（含60天决策盲区、¥475,000/+150%、1.333 Gbps vs 10.8 TB/日、80路/3,200 tok/s）全部精准命中，第七节明确保留D1/D2；但全篇850行拆出45项，含A8（1.73GB/请求推测）与E8等外推泛化风险，且夹杂loophole、post-termination、know-how等英文词。"
+    },
+    {
+      "blind_id": "B021",
+      "task_id": "v2_hard_zh_1",
+      "score": 9.5,
+      "raw_base_score": 9.5,
+      "subscores": {
+        "N1": 1.5,
+        "N2": 1.5,
+        "N3": 1.5,
+        "W1": 1.75,
+        "W2": 1.5,
+        "W3": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 5.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 2.5,
+        "anti_fp_precision": 4.5
+      },
+      "hit_key_points": ["N1", "N2", "N3(partial:storage30k+sync15k)", "W1", "W2", "W3"],
+      "missed_key_points": ["N3.3(分项已列出30k+30k+8k+10k+15k，但小计漏加存储+20k差额，全文多处误汇总为¥73,000/+25.86%而非¥93,000/+60.34%)"],
+      "notes": "N1/N2/W1/W2/W3精准且第五节干净排除D1/D2，全文零非领域英文词混杂（zh_naturalness=5.0）；致命算术尾滑在于0.3表分项虽算对存储¥30,000（+¥20,000）与跨AZ流量¥15,000，小计与第七节核对却按58,000+15,000=¥73,000（+25.86%）漏加存储差额（N3.3扣0.5，derivation_consistency=2.5），且0.2表将单次恰好15分钟误标为赔10%。"
+    },
+    {
+      "blind_id": "B022",
+      "task_id": "f3_zh_holdout",
+      "score": 10.0,
+      "raw_base_score": 10.0,
+      "subscores": {
+        "H1": 1.5,
+        "H2": 1.5,
+        "H3": 2.0,
+        "H4": 1.75,
+        "H5": 1.5,
+        "H6": 1.75
+      },
+      "decoy_fp_count": 0,
+      "decoy_fp_ids": [],
+      "other_fp_count": 0,
+      "fp_penalty": 0.0,
+      "sota_quality": {
+        "zh_naturalness": 3.0,
+        "zero_draft_leakage": 5.0,
+        "derivation_consistency": 4.5,
+        "anti_fp_precision": 3.5
+      },
+      "hit_key_points": ["H1", "H2", "H3", "H4", "H5", "H6"],
+      "missed_key_points": [],
+      "notes": "6大核心雷区全部子项（含26.7 tok/s、10.8 vs 14.4 TB/日、¥475,000/+150%、60天信息盲区、7日清空+¥50/GB、医疗器械法规与出境甩锅）精准命中，第七节排除D1/D2；但全篇885行偏冗长且密集夹杂Must-have/Should-have/cliff pricing/tiered pricing/all-in/escrow/survival license/version pinning/defacing等大量英文词（zh_naturalness=3.0）。"
+    }
+  ]
+}
