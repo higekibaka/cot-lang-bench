@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Prompt ZH · Chinese System Prompt",
+    "description": "Translates DSH static system prompts, dynamic runtime contexts, and skill summaries into idiomatic Chinese with Chinese CoT enforcement."
+  }
+}

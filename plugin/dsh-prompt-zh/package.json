@@ -1,0 +1,46 @@
+{
+  "name": "dsh-prompt-zh",
+  "version": "1.3.0",
+  "private": false,
+  "type": "module",
+  "description": "DSH 系统提示词与动态上下文全量中文汉化插件（确保中文思维链与自然汉语表达）",
+  "main": "./index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./v5": "./index-v5.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./v5/locale/*.json": "./locale/*.json",
+    "./v5/icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "index-v5.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test --test-isolation=none test/prompt-zh.test.mjs",
+    "check": "node --check index.js && node --check index-v5.js"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.0-rc.2"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "cordis": {
+    "name": "dsh-prompt-zh"
+  }
+}

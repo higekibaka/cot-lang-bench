@@ -151,6 +151,8 @@ cot-lang-bench/
 │   ├── prompts_v1.json                        # 一期 2×2 脱敏系统提示词定义
 │   ├── prompts_v2.json                        # 二期 5 条件脱敏系统提示词与尾注定义
 │   └── prime_anchor_minimax_zh_strong.json    # 二期 ZH-Prime 原生中文思维链热身锚点（1,763 thinking tok）
+├── plugin/
+│   └── dsh-prompt-zh/                         # 实证反哺后的 DSH 中文提示词插件通用参考版（去个人设定，含三家族差异化路由、time-context 修复、25-token 反算护栏与 17 项单测）
 ├── runner/
 │   ├── run_bench_v1.py                        # 一期通用批跑脚本（仅读环境变量 MINIMAX_API_KEY）
 │   ├── run_bench_v2.py                        # 二期双模型并发 + 缓存保活调度脚本（仅读标准环境变量）
@@ -188,6 +190,9 @@ python scripts/generate_charts.py
 
 # 5) 运行零容忍隐私与安全自检（应输出 0 告警）
 python scripts/privacy_audit.py
+
+# 6) 运行通用参考版 dsh-prompt-zh 插件全量 17 项单测（Node 20+）
+node --test --test-isolation=none plugin/dsh-prompt-zh/test/prompt-zh.test.mjs
 ```
 
 ### 2. 使用自己的 API Key 实跑二期基准（可选）
