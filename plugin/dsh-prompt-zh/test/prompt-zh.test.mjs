@@ -8,6 +8,9 @@ import {
   apply,
   detectModelFamily,
   shouldInjectTimeContextLangRule,
+  classifyMinimaxTurn0Density,
+  shouldInjectMinimaxTurn0Anchor,
+  extractTurnZeroUserText,
   detectEnglishToolWashout,
   shouldInjectWashoutAnchor,
   extractLatestStepToolOutputs,
@@ -1272,6 +1275,408 @@ test("v2.0 real-host MF-P4: numeric payload.turn/step overrides missing time-con
     ]
   };
   assert.equal(detectEnglishToolWashout({ agent: { session: derivedSession }, messages: [] }).triggered, true);
+});
+
+// ============================================================================
+// CoT-Lang-Bench v5 Empirical Feedback Tests:
+// Density-Gated MiniMax Turn-0 Routing + Anti-Q2 Recount & Prefix Guardrail
+// ============================================================================
+
+test("v5 static tail anti-Q2 recount/prefix/sign guardrail is present without banning code drafts and stays byte-constant", async () => {
+  assert.match(OUTPUT_STYLE_RULE, /若复核增删条目或修订中间值，发稿前须重算全部汇总计数\/合计并核对编号前缀、正负号与格式契约/);
+  assert.ok(LANG_SECTION_TEXT.includes(OUTPUT_STYLE_RULE));
+  // Must NOT ban code drafts in CoT (v4/v5 proved code drafts are beneficial; only creative/chat prose is gated)
+  assert.doesNotMatch(LANG_SECTION_TEXT, /禁.*代码草稿|不在思维链内.*写代码/);
+
+  // Zero privacy leaks in updated constants
+  assert.doesNotMatch(LANG_SECTION_TEXT, /[A-Za-z]:\\|\/users\/|\/home\/|sk-[A-Za-z0-9]{10,}|credentials\.ya?ml/i);
+
+  // Byte-constant across models & repeated calls
+  const listeners = new Map();
+  const disposers = [];
+  apply({ on: (ev, fn) => listeners.set(ev, fn), effect: (fn) => disposers.push(fn()) });
+  try {
+    const assemble = listeners.get("system-prompt/assemble");
+    const makeBase = () => ({
+      sections: [{ name: "deployment:persona-prefix", text: "You are a coding agent powered by the MiniMax-M4 model." }],
+      contexts: []
+    });
+    const mmSys = await assemble({}, { modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" } }, async () => makeBase());
+    const dsSys = await assemble({}, { modelSelection: { provider: "deepseek-account", model: "deepseek-flash" } }, async () => makeBase());
+    const defSys = await assemble({}, { modelSelection: { provider: "anthropic", model: "claude-opus-5-5" } }, async () => makeBase());
+    assert.deepEqual(mmSys.sections, dsSys.sections);
+    assert.deepEqual(mmSys.sections, defSys.sections);
+    assert.ok(mmSys.sections.at(-1).text.includes("重算全部汇总计数/合计并核对编号前缀、正负号与格式契约"));
+  } finally {
+    disposers.forEach((fn) => fn());
+    unpatchAllPrototypes();
+  }
+});
+
+test("v5 classifyMinimaxTurn0Density separates symbol_dense vs cjk_dense while keeping all daily Chinese chat injectTurn0Anchor=true", () => {
+  // 1. Daily short & medium Chinese prompts MUST keep injectTurn0Anchor=true
+  const dailyPrompts = [
+    "帮我查下日志",
+    "写个方案",
+    "分析这份合同",
+    "帮我核对这 10 笔美元账单：$120、$340、$560、$890、$1200、$450、$780、$990、$1500、$2000，算一下总金额和均值",
+    "帮我看看为什么这个接口返回 500：TypeError: Cannot read properties of undefined (reading 'userId')",
+    "帮我写个快速排序，要求时间复杂度 O(n log n)，空间复杂度 O(log n)",
+    "帮我解一下方程 $x^2 - 5x + 6 = 0$，给出求根公式步骤",
+    "Check git status and summarize recent commits.",
+    ""
+  ];
+  for (const prompt of dailyPrompts) {
+    const res = classifyMinimaxTurn0Density(prompt);
+    assert.equal(res.injectTurn0Anchor, true, `Daily prompt must stay injectTurn0Anchor=true: ${prompt}`);
+    assert.ok(res.bucket === "neutral" || res.bucket === "cjk_dense");
+    assert.equal(typeof res.cjkChars, "number");
+    assert.equal(typeof res.mathSymbolSignals, "number");
+    assert.equal(typeof res.asciiRatio, "number");
+  }
+
+  // 2. cjk_dense: long Chinese multi-doc audit (even with LaTeX formulas) -> injectTurn0Anchor=true
+  const auditPrompt = [
+    "你现在担任主审合伙人，负责对某供应链客户全年动态应收账款池保理业务的五份文档（D1～D5）执行状态机审计。",
+    "文档一至文档五包含入池资产估值、提款风控闸门、买方回款清分瀑布、交叉违约锁池及年末拨备核算明细。".repeat(30),
+    "计算规则涉及 $\\text{LTV}_t = \\frac{B_t}{P_t} \\le 0.80$ 与 $\\sum_{i=1}^n w_i r_i$。"
+  ].join("\n");
+  const auditCls = classifyMinimaxTurn0Density(auditPrompt);
+  assert.equal(auditCls.bucket, "cjk_dense");
+  assert.equal(auditCls.injectTurn0Anchor, true);
+  assert.ok(auditCls.cjkChars >= 1000);
+
+  // 3. cjk_dense: multi-file CJK SWE repair with large pasted Python code blocks -> injectTurn0Anchor=true
+  const swePrompt = [
+    "下方是一个 6 文件的 Python 3.12 增量构建与内容寻址产物缓存引擎，请定位所有跨文件一致性故障并修复。",
+    "系统设计不变量包括依赖优先拓扑序、多层虚拟聚合目标递归展开、动作缓存键绑定全部有效具体依赖摘要、提前截断与原子构建失败回滚。".repeat(25),
+    "#### `dagbuild/executor.py`\n```python\n" +
+      "def verify_bounds(n, k):\n    assert 0 <= k <= n and n <= 10**9\n    return n - k\n".repeat(20) +
+      "```"
+  ].join("\n");
+  const sweCls = classifyMinimaxTurn0Density(swePrompt);
+  assert.equal(sweCls.bucket, "cjk_dense");
+  assert.equal(sweCls.injectTurn0Anchor, true);
+  assert.ok(sweCls.cjkChars >= 1000);
+
+  // 4. symbol_dense: hard LaTeX math prompt -> injectTurn0Anchor=false
+  const mathPrompt = [
+    "取素数 $p = 109$。对有限域 $\\mathbb{F}_q$ 及系数 $c, d \\in \\mathbb{F}_q^{\\times}$，记",
+    "$$N_q(c, d) = \\left|\\left\\{(x, y) \\in \\mathbb{F}_q^2 : x^4 + c y^4 = d\\right\\}\\right|$$",
+    "请精确计算 $N_{109}(1, 1)$、$N_{109^2}(1, 1)$、$N_{109}(2, 4)$、$N_{109^3}(2, 4)$，满足 $\\gcd(p, q) = 1$ 与 $\\sum_{k=1}^n \\lfloor k\\sqrt{7}\\rfloor$。"
+  ].join("\n");
+  const mathCls = classifyMinimaxTurn0Density(mathPrompt);
+  assert.equal(mathCls.bucket, "symbol_dense");
+  assert.equal(mathCls.injectTurn0Anchor, false);
+  assert.ok(mathCls.mathSymbolSignals >= 8);
+
+  // 5. symbol_dense: competitive algorithm prompt (plain ASCII bounds/Big-O, zero LaTeX) -> injectTurn0Anchor=false
+  const algoPrompt = [
+    "请仅使用 Python 3.12 标准库，实现函数 `solve_xor_network(n: int, ops: list[tuple]) -> list[int]`。",
+    "网络包含 `n` 个节点，编号 `0, 1, ..., n - 1`；每条边端点 `0 <= u, v < n`，密钥 `0 <= w < 2**30`。",
+    "规模约束：`1 <= n <= 20,000`，`1 <= len(ops) <= 60,000`，`0 <= w, target < 2**30`，答案对 `1_000_000_007` 取模。",
+    "要求在纯 Python 下达到 O((N + Q) log N) 复杂度，避免 O(N * Q) 暴力退化超时。"
+  ].join("\n");
+  const algoCls = classifyMinimaxTurn0Density(algoPrompt);
+  assert.equal(algoCls.bucket, "symbol_dense");
+  assert.equal(algoCls.injectTurn0Anchor, false);
+  assert.ok(algoCls.mathSymbolSignals >= 10);
+});
+
+test("v5 extractTurnZeroUserText ignores harness metadata/system-reminders and never mutates frozen history", () => {
+  const realUserPrompt = "实现函数 `plan(n: int, k: int) -> int`，满足 1 <= n <= 10**5，0 <= k <= n，O(n log n)。";
+  const events = Object.freeze([
+    Object.freeze({
+      seq: 0,
+      type: "user/message",
+      data: Object.freeze({
+        source: Object.freeze({ kind: "runtime-context" }),
+        role: "user",
+        content: Object.freeze([{ type: "text", text: "<system-reminder>\n当前工作目录：\"/repo\"。\n</system-reminder>" }])
+      })
+    }),
+    Object.freeze({
+      seq: 1,
+      type: "user/message",
+      data: Object.freeze({
+        turn: 1,
+        message: Object.freeze({
+          role: "user",
+          source: Object.freeze({ kind: "user" }),
+          content: Object.freeze([{ type: "text", text: realUserPrompt }])
+        })
+      })
+    })
+  ]);
+  const payload = Object.freeze({
+    agent: Object.freeze({
+      session: Object.freeze({
+        seq: events.length,
+        eventAt: (s) => events[s]
+      })
+    }),
+    messages: Object.freeze([])
+  });
+  const tcOnlyDecision = Object.freeze([
+    Object.freeze({
+      role: "user",
+      source: Object.freeze({ kind: "time-context" }),
+      content: Object.freeze([{ type: "text", text: "Time sampled while preparing turn 1, step 1: 2026-12-08T15:00:00+08:00" }])
+    })
+  ]);
+
+  assert.equal(extractTurnZeroUserText(payload, tcOnlyDecision), realUserPrompt);
+});
+
+test("v5 regression: Java stacktrace, TS generics, Rust E0308, HTML/JSX, c#/c++ fences, and shell $VARs must stay injectTurn0Anchor=true", () => {
+  const falseSkipVectors = [
+    [
+      "java_stacktrace",
+      "帮我看看这个线上报错怎么修：\njava.lang.NullPointerException: List<OrderDto> items empty\n  at com.acme.OrderService.<init>(OrderService.java:42)\n  at com.acme.Handler.handle(Map<String, List<OrderItem>> ctx)\n  at com.acme.Router.dispatch(Optional<Response<OrderDto>> res)"
+    ],
+    [
+      "ts_generics",
+      "请审阅这段 TypeScript 泛型签名有没有类型收窄问题：\nfunction merge(a: ReadonlyMap<string, Array<number>>, b: Map<string, Set<Record<string, unknown>>>): Promise<Result<Map<string, Array<OrderDto>>>>"
+    ],
+    [
+      "rust_e0308",
+      "帮我解决这个 Rust 编译错误 E0308：expected `Vec<Arc<SessionHandle>>`, found `Result<Vec<Arc<Mutex<SessionHandle>>>, Box<dyn Error>>`；另外还有 `HashMap<String, Option<Arc<Client>>>` 生命周期不匹配。"
+    ],
+    [
+      "html_jsx",
+      "帮我调一下这两行布局样式：\n<div className=\"card\"><span>标题</span><button>Login</button><p>Intro <span>detail</span></p></div>\n<section><header><h1>面板</h1></header><main><input /><button>提交</button></main></section>"
+    ],
+    [
+      "csharp_cpp_fence",
+      "请帮我检查这段 C# 并发缓存实现是否存在死锁或重复初始化：\n```c#\n" +
+        "public async Task<Dictionary<string, List<int>>> FetchAsync(int n, int k) {\n    if (0 <= k && k <= n && n <= 100000) {\n        return new Dictionary<string, List<int>>();\n    }\n    throw new InvalidOperationException();\n}\n".repeat(4) +
+        "```\n以及对应的 C++ 片段：\n```c++ title=\"cache.hpp\"\n" +
+        "template<typename T> std::vector<std::shared_ptr<T>> slice(int l, int r, int n) { if (0 <= l && l <= r && r < n) return {}; return {}; }\n".repeat(4) +
+        "```"
+    ],
+    [
+      "shell_env_vars",
+      "帮我看看这条 Docker 部署命令有没有环境变量转义问题：docker run -d -e A=$A -e B=$B -e C=$C -e D=$D -e E=$E -e F=$F -e G=$G -e H=$H -e I=$I $REPO/$IMG:$TAG"
+    ]
+  ];
+
+  for (const [label, prompt] of falseSkipVectors) {
+    const cls = classifyMinimaxTurn0Density(prompt);
+    assert.equal(
+      cls.injectTurn0Anchor,
+      true,
+      `False-skip regression on ${label}: bucket=${cls.bucket}, sig=${cls.mathSymbolSignals}, ascii=${cls.asciiRatio}`
+    );
+    assert.notEqual(cls.bucket, "symbol_dense", `${label} must not classify as symbol_dense`);
+  }
+});
+
+test("v5 P2: empty stepMessages: [] never shadows payload/session, and input_text + mixed <system-reminder> blocks extract cleanly", () => {
+  const symbolDensePrompt =
+    "取素数 $p = 109$。对有限域 $\\mathbb{F}_q$ 记 $$N_q(c, d) = |\\{(x, y) \\in \\mathbb{F}_q^2 : x^4 + cy^4 = d\\}|$$，计算 $N_{109}(1,1)$、$N_{109^2}(1,1)$、$N_{109}(2,4)$ 与 $\\sum_{k=1}^n \\lfloor k\\sqrt{7}\\rfloor$。";
+
+  const sessionEvents = [
+    {
+      seq: 0,
+      type: "user/message",
+      data: {
+        turn: 1,
+        message: {
+          role: "user",
+          source: { kind: "user" },
+          content: [
+            { type: "text", text: "<system-reminder>\n当前工作目录：\"/repo\"。\n</system-reminder>" },
+            { type: "input_text", text: symbolDensePrompt }
+          ]
+        }
+      }
+    }
+  ];
+  const session = { seq: sessionEvents.length, eventAt: (s) => sessionEvents[s] };
+
+  // Empty stepMessages: [] alongside payload / agent.session must fall through to session!
+  assert.equal(
+    extractTurnZeroUserText({ stepMessages: [], agent: { session } }),
+    symbolDensePrompt
+  );
+  assert.equal(
+    shouldInjectMinimaxTurn0Anchor({ stepMessages: [], payload: { agent: { session } } }),
+    false
+  );
+  assert.equal(
+    shouldInjectTimeContextLangRule("minimax", {
+      isTurnZero: true,
+      washoutDetected: false,
+      stepMessages: [],
+      payload: { agent: { session } }
+    }),
+    false
+  );
+
+  // translatePreStepMessage with empty stepMessages: [] + payload.agent.session also falls through
+  const tcMsg = {
+    role: "user",
+    source: { kind: "time-context" },
+    content: [{ type: "text", text: "Time sampled while preparing turn 1, step 1: 2026-12-08T15:30:00+08:00" }]
+  };
+  const out = translatePreStepMessage(tcMsg, {
+    modelFamily: "minimax",
+    stepMessages: [],
+    payload: { agent: { session } }
+  });
+  assert.ok(!out.content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+});
+
+test("v5 MiniMax Turn-0 density routing works identically on time-context AND throttled fallback paths while leaving DeepSeek & sparse_en_150 unchanged", async () => {
+  const symbolDensePrompt = [
+    "设粒子在整数轴 $\\mathbb{Z}$ 上随机游走 $(S_t)_{t \\ge 0}$，$S_0 = 5$，停时 $\\tau = \\inf\\{t \\ge 0 : S_t \\le 0 \\text{ 或 } S_t \\ge 9\\}$。",
+    "求 $\\mathbb{P}(S_\\tau \\ge 9)$、$\\mathbb{E}[\\tau]$、$\\mathbb{E}[\\tau \\mid S_\\tau = 10]$ 与 $\\operatorname{Var}(\\tau) = \\mathbb{E}[\\tau^2] - (\\mathbb{E}[\\tau])^2$。"
+  ].join("\n");
+  const cjkDensePrompt =
+    "请作为主审合伙人对以下五份中文合同与全年资金流水台账进行状态机穿透审计，逐项核查违约事件与财务拨备计算准确性。".repeat(30);
+  const dailyChatPrompt = "帮我查下日志";
+
+  // Direct API checks
+  assert.equal(shouldInjectMinimaxTurn0Anchor(symbolDensePrompt), false);
+  assert.equal(shouldInjectMinimaxTurn0Anchor(cjkDensePrompt), true);
+  assert.equal(shouldInjectMinimaxTurn0Anchor(dailyChatPrompt), true);
+  assert.equal(
+    shouldInjectTimeContextLangRule("minimax", { isTurnZero: true, washoutDetected: false, userText: symbolDensePrompt }),
+    false
+  );
+  assert.equal(
+    shouldInjectTimeContextLangRule("minimax", { isTurnZero: true, washoutDetected: false, userText: cjkDensePrompt }),
+    true
+  );
+  assert.equal(
+    shouldInjectTimeContextLangRule("minimax", { isTurnZero: true, washoutDetected: false, userText: dailyChatPrompt }),
+    true
+  );
+
+  // Full apply() waterfall check covering BOTH time-context slot AND throttled fallback path
+  const preStepHooks = [];
+  const disposers = [];
+  apply({
+    effect(fn) { disposers.push(fn()); },
+    on(event, fn, opts = {}) {
+      if (event === "agent/pre-step") {
+        if (opts.prepend) preStepHooks.unshift(fn);
+        else preStepHooks.push(fn);
+      }
+      return () => {};
+    }
+  });
+
+  try {
+    const preStep = preStepHooks[0];
+    const makeTcMsg = (turn, step) => ({
+      role: "user",
+      source: { kind: "time-context", form: "snapshot" },
+      content: [{ type: "text", text: `Time sampled while preparing turn ${turn}, step ${step}: 2026-12-08T15:00:00+08:00[Asia/Shanghai]` }]
+    });
+    const makeUserMsg = (text) => ({
+      role: "user",
+      source: { kind: "user" },
+      content: [{ type: "text", text }]
+    });
+
+    // (A) Time-context slot present: MiniMax skips on symbol_dense, injects on cjk_dense & daily chat
+    const mmSymTc = await preStep(
+      { turn: 1, step: 1, modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }, messages: [makeUserMsg(symbolDensePrompt)] },
+      async () => ({ kind: "enter", messages: [makeUserMsg(symbolDensePrompt), makeTcMsg(1, 1)] })
+    );
+    assert.equal(mmSymTc.messages.length, 2);
+    assert.ok(mmSymTc.messages[1].content[0].text.includes("准备第 1 轮第 1 步时的采样时间："));
+    assert.ok(!mmSymTc.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+
+    const mmCjkTc = await preStep(
+      { turn: 1, step: 1, modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }, messages: [makeUserMsg(cjkDensePrompt)] },
+      async () => ({ kind: "enter", messages: [makeUserMsg(cjkDensePrompt), makeTcMsg(1, 1)] })
+    );
+    assert.ok(mmCjkTc.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+
+    const mmDailyTc = await preStep(
+      { turn: 1, step: 1, modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }, messages: [makeUserMsg(dailyChatPrompt)] },
+      async () => ({ kind: "enter", messages: [makeUserMsg(dailyChatPrompt), makeTcMsg(1, 1)] })
+    );
+    assert.ok(mmDailyTc.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+
+    // (B) Throttled fallback path (no time-context in decision.messages): identical density gating!
+    const mmSymFallback = await preStep(
+      { turn: 1, step: 1, modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }, messages: [makeUserMsg(symbolDensePrompt)] },
+      async () => ({ kind: "enter", messages: [makeUserMsg(symbolDensePrompt)] })
+    );
+    assert.equal(mmSymFallback.messages.length, 1);
+
+    const mmCjkFallback = await preStep(
+      { turn: 1, step: 1, modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }, messages: [makeUserMsg(cjkDensePrompt)] },
+      async () => ({ kind: "enter", messages: [makeUserMsg(cjkDensePrompt)] })
+    );
+    assert.equal(mmCjkFallback.messages.length, 2);
+    assert.equal(mmCjkFallback.messages[1].source.kind, "dsh-prompt-zh");
+    assert.ok(mmCjkFallback.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+    assert.ok(Object.isFrozen(mmCjkFallback.messages[1]));
+
+    const mmDailyFallback = await preStep(
+      { turn: 1, step: 1, modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }, messages: [makeUserMsg(dailyChatPrompt)] },
+      async () => ({ kind: "enter", messages: [makeUserMsg(dailyChatPrompt)] })
+    );
+    assert.equal(mmDailyFallback.messages.length, 2);
+    assert.equal(mmDailyFallback.messages[1].source.kind, "dsh-prompt-zh");
+    assert.ok(mmDailyFallback.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+
+    // (C) DeepSeek & default remain 100% unaffected on Turn-0 (never inject MINIMAX_TURN0_USER_RULE)
+    for (const sel of [
+      { provider: "deepseek-account", model: "deepseek-flash" },
+      { provider: "google-vertex-argon", model: "gemini-4-carbon" }
+    ]) {
+      const resTc = await preStep(
+        { turn: 1, step: 1, modelSelection: sel, messages: [makeUserMsg(cjkDensePrompt)] },
+        async () => ({ kind: "enter", messages: [makeUserMsg(cjkDensePrompt), makeTcMsg(1, 1)] })
+      );
+      assert.ok(!resTc.messages[1].content[0].text.includes(MINIMAX_TURN0_USER_RULE));
+
+      const resFb = await preStep(
+        { turn: 1, step: 1, modelSelection: sel, messages: [makeUserMsg(cjkDensePrompt)] },
+        async () => ({ kind: "enter", messages: [makeUserMsg(cjkDensePrompt)] })
+      );
+      assert.equal(resFb.messages.length, 1);
+    }
+
+    // (D) Multi-step sparse_en_150 English tool washout rescue remains 100% active even after a symbol_dense Turn-0!
+    const washEvents = [
+      { seq: 0, type: "user/message", data: { turn: 1, message: makeUserMsg(symbolDensePrompt) } },
+      { seq: 1, type: "assistant/message", data: { turn: 1, step: 1, message: { role: "assistant", content: [{ type: "text", text: "执行脚本验证" }] } } },
+      {
+        seq: 2,
+        type: "tool/result",
+        data: {
+          turn: 1,
+          step: 1,
+          message: {
+            role: "tool",
+            content: [{ type: "text", text: "Traceback (most recent call last): AssertionError: expected exact rational fraction 41/17 for variance stopping moment, received mismatched numerator after sign flip in boundary martingale." }]
+          }
+        }
+      }
+    ];
+    const mmWashAfterSym = await preStep(
+      {
+        agent: { session: { seq: washEvents.length, eventAt: (s) => washEvents[s] } },
+        messages: [],
+        turn: 1,
+        step: 2,
+        modelSelection: { provider: "minimax-cn", model: "MiniMax-M4" }
+      },
+      async () => ({ kind: "enter", messages: [] })
+    );
+    assert.equal(mmWashAfterSym.messages.length, 1);
+    assert.equal(mmWashAfterSym.messages[0].source.kind, "dsh-prompt-zh");
+    assert.ok(mmWashAfterSym.messages[0].content[0].text.includes(SPARSE_ENGLISH_WASHOUT_ANCHOR));
+  } finally {
+    disposers.forEach((fn) => fn());
+    unpatchAllPrototypes();
+  }
 });
 
 

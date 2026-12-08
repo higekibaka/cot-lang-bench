@@ -312,7 +312,7 @@ EXACT_REPLACEMENTS.push(["Use the grep tool — not shell grep or rg — to sear
 
 const HARNESS_IDENTITY_ZH = "你是由 DeepSeek Harness 驱动的专业、务实的中文编程智能体。";
 export const THINKING_LANG_RULE = "除非用户明确要求使用其他语言，否则请全程使用中文进行内部思考（思维链/Reasoning）与最终回复；严禁使用英文思维链（代码标识符、报错原文、命令名、专有协议名与数学符号可自然保留原文，不必生硬强译）。";
-export const OUTPUT_STYLE_RULE = "3. 输出交付契约：遵循题目指定结构直接给出明确结论与完整交付物，确保最终结论与正文推导逐式一致；零草稿残留（禁留“等等/再算一下”或自问自答）；审计排障仅报有确凿反例/触发路径/原文矛盾的真缺陷，合理标准条款明确排除不凑数；地道中文表达，杜绝直译腔与非专有英文普通词/动词混写。";
+export const OUTPUT_STYLE_RULE = "3. 输出交付契约：遵循题目指定结构直接给出明确结论与完整交付物，确保最终结论与正文推导逐式一致；若复核增删条目或修订中间值，发稿前须重算全部汇总计数/合计并核对编号前缀、正负号与格式契约；零草稿残留（禁留“等等/再算一下”或自问自答）；审计排障仅报有确凿反例/触发路径/原文矛盾的真缺陷，合理标准条款明确排除不凑数；地道中文表达，杜绝直译腔与非专有英文普通词/动词混写。";
 export const LANG_RULE_LINE = THINKING_LANG_RULE;
 export const VERIFY_GUARDRAIL_LINE = "   - 进展门控收束：发现真实反例或未闭合疑点时继续深推直至逻辑严密闭环；一旦全部关键调用点、边界反算与反例检验均已闭合且无新疑点，立即收束输出，严禁对已证毕结论反复重启盘查。";
 export const LANG_SECTION_HEADING = "## 中文思考、有界证伪与输出交付规范";
@@ -334,6 +334,19 @@ const ANY_LANG_ANCHOR_RE = /【(?:中文思考锚点|中文思考与交付提醒
 const TURN_STEP_RE = /(?:turn\s+(\d+)\s*,\s*step\s+(\d+)|第\s*(\d+)\s*轮第\s*(\d+)\s*步)/i;
 const ASCII_ALPHA_RE = /[A-Za-z]/g;
 const CJK_CHAR_RE = /[\u4e00-\u9fff]/g;
+const ASCII_NONSPACE_RE = /[\x21-\x7e]/g;
+const NONSPACE_RE = /\S/g;
+const CODE_FENCE_RE = /```[^\r\n]*\r?\n[\s\S]*?```/g;
+// Currency- & shell-env-safe LaTeX span detector: display $$...$$ or inline $...$ containing at least one math/variable char
+const LATEX_MATH_SPAN_RE = /\$\$[\s\S]{1,1200}?\$\$|(?<!\\)\$(?!\s)(?=[^$\n、。！？；]{0,160}[A-Za-z\\^_+=<>|{}[\]()∀-⋿])[^$\n、。！？；]{1,160}(?<!\s)\$(?![A-Za-z0-9_])/g;
+const LATEX_CMD_RE = /\\(?:sum|prod|frac|dfrac|tfrac|binom|lim|inf|sup|min|max|gcd|lcm|bmod|pmod|mathbb|mathcal|mathfrak|mathrm|operatorname|begin|end|le|leq|ge|geq|ne|neq|approx|equiv|in|notin|subseteq|subset|cap|cup|dots|cdots|ldots|cdot|times|div|pm|sqrt|lfloor|rfloor|lceil|rceil|cos|sin|tan|log|ln|exp|pi|theta|lambda|mu|sigma|tau|alpha|beta|gamma|delta|epsilon|omega|phi|psi|to|rightarrow|leftrightarrow|Rightarrow|Leftrightarrow|forall|exists|partial|nabla|int|mid|det)\b/g;
+const UNICODE_MATH_RE = /[∀∃∈∉⊆⊂⊇⊃∪∩≤≥≠≈≡±×÷√∑∏∫∮∞→←↔⇒⇔∂∇⌊⌋⌈⌉⊕⊗⊥∥]/g;
+// Monotonic chained bounds only (<= / spaced <, or >= / spaced >) so generics (List<T>, Vec<Arc<T>>) & HTML/JSX never match
+const CHAINED_BOUND_RE = /(?:\b\d[\d_,]*|\b[A-Za-z_]\w*)(?:(?:\s*<=\s*|\s+<\s+)[A-Za-z_][\w.,\s()[\]]{0,24}(?:\s*<=\s*|\s+<\s+)|(?:\s*>=\s*|\s+>\s+)[A-Za-z_][\w.,\s()[\]]{0,24}(?:\s*>=\s*|\s+>\s+))(?:\d[\d_,*^]*|[A-Za-z_]\w*)/g;
+const SCALE_BOUND_RE = /\b(?:10\s*\*\*\s*\d+|2\s*\*\*\s*\d+|10\^\d+|2\^\d+|1_000_000_007|998244353|1e[5-9])\b/g;
+const BIG_O_RE = /\bO\(\s*[^)\n]{1,28}\)/g;
+const FORMAL_SIG_RE = /`[a-zA-Z_]\w*\([^)\n]{10,}\)\s*->\s*[^`\n]+`|\bdef\s+[a-zA-Z_]\w*\([^)\n]{10,}\)\s*->/g;
+const USER_PROMPT_SOURCE_KINDS = new Set(["user", "input", "human"]);
 
 const OTHER_KNOWN_MODEL_RE = /(?:^|[^a-z0-9])(gemini|claude|gpt|o[134]|qwen|llama|mistral|kimi|moonshot|glm|doubao|seed|grok|sonnet|opus|haiku)(?:$|[^a-z0-9])/i;
 
@@ -707,6 +720,229 @@ function messageListHasLangAnchor(messages) {
   return false;
 }
 
+function countPatternMatches(text, regex) {
+  const matches = text.match(regex);
+  return matches ? matches.length : 0;
+}
+
+const SYSTEM_REMINDER_BLOCK_RE = /^<system-reminder>[\s\S]*<\/system-reminder>$/i;
+
+function extractPlainUserTextFromContent(content) {
+  if (typeof content === "string") {
+    return SYSTEM_REMINDER_BLOCK_RE.test(content.trim()) ? "" : content;
+  }
+  if (Array.isArray(content)) {
+    const parts = [];
+    for (const part of content) {
+      if (typeof part === "string") {
+        if (!SYSTEM_REMINDER_BLOCK_RE.test(part.trim())) parts.push(part);
+      } else if (part && typeof part === "object") {
+        if (part.type === "tool_result" || part.type === "tool-result") continue;
+        if (
+          (part.type === "text" || part.type === "input_text" || !part.type) &&
+          typeof part.text === "string"
+        ) {
+          if (!SYSTEM_REMINDER_BLOCK_RE.test(part.text.trim())) {
+            parts.push(part.text);
+          }
+        }
+      }
+    }
+    return parts.filter(Boolean).join("\n");
+  }
+  if (content && typeof content === "object" && typeof content.text === "string") {
+    return SYSTEM_REMINDER_BLOCK_RE.test(content.text.trim()) ? "" : content.text;
+  }
+  return "";
+}
+
+function isActualUserPromptMessage(msg) {
+  if (!msg || typeof msg !== "object") return false;
+  const role = typeof msg.role === "string" ? msg.role.toLowerCase() : "";
+  if (role !== "user") return false;
+  const kind = msg.source?.kind;
+  if (typeof kind === "string" && kind && !USER_PROMPT_SOURCE_KINDS.has(kind)) {
+    return false;
+  }
+  const text = extractPlainUserTextFromContent(msg.content).trim();
+  if (!text) return false;
+  return true;
+}
+
+function collectUserPromptTextsFromList(list) {
+  if (!Array.isArray(list)) return [];
+  const texts = [];
+  for (const item of list) {
+    const msg = unwrapEventMessage(item);
+    if (!msg) continue;
+    if (isActualUserPromptMessage(msg)) {
+      const txt = extractPlainUserTextFromContent(msg.content).trim();
+      if (txt) texts.push(txt);
+    }
+  }
+  return texts;
+}
+
+export function extractTurnZeroUserText(payloadOrMessages, decisionMessages) {
+  if (typeof payloadOrMessages === "string") return payloadOrMessages;
+  if (
+    payloadOrMessages &&
+    !Array.isArray(payloadOrMessages) &&
+    typeof payloadOrMessages === "object" &&
+    typeof payloadOrMessages.userText === "string"
+  ) {
+    return payloadOrMessages.userText;
+  }
+
+  // Prefer the first source layer containing actual user prompt text so cloned
+  // messages across payload/decision layers are never double-counted.
+  const fromDecision = collectUserPromptTextsFromList(decisionMessages);
+  if (fromDecision.length > 0) return fromDecision.join("\n");
+
+  if (Array.isArray(payloadOrMessages)) {
+    return collectUserPromptTextsFromList(payloadOrMessages).join("\n");
+  }
+  if (!payloadOrMessages || typeof payloadOrMessages !== "object") {
+    return "";
+  }
+
+  for (const list of [
+    payloadOrMessages.stepMessages,
+    payloadOrMessages.messages,
+    payloadOrMessages.history
+  ]) {
+    const found = collectUserPromptTextsFromList(list);
+    if (found.length > 0) return found.join("\n");
+  }
+
+  const session = resolveSession(payloadOrMessages);
+  if (session) {
+    const sessionTexts = [];
+    scanSessionBackward(session, (item) => {
+      const msg = unwrapEventMessage(item);
+      if (!msg) return false;
+      const role = typeof msg.role === "string" ? msg.role.toLowerCase() : "";
+      if (role === "assistant") {
+        return true;
+      }
+      if (isActualUserPromptMessage(msg)) {
+        const txt = extractPlainUserTextFromContent(msg.content).trim();
+        if (txt) sessionTexts.push(txt);
+      }
+      return false;
+    });
+    if (sessionTexts.length > 0) return sessionTexts.reverse().join("\n");
+  }
+
+  if (payloadOrMessages.payload && payloadOrMessages.payload !== payloadOrMessages) {
+    const fromNested = extractTurnZeroUserText(payloadOrMessages.payload);
+    if (fromNested) return fromNested;
+  }
+
+  return "";
+}
+
+export function classifyMinimaxTurn0Density(userText) {
+  const text = typeof userText === "string" ? userText : "";
+  const cjkChars = countPatternMatches(text, CJK_CHAR_RE);
+  const nonSpaceChars = countPatternMatches(text, NONSPACE_RE);
+  const asciiNonSpace = countPatternMatches(text, ASCII_NONSPACE_RE);
+  const asciiRatio = nonSpaceChars > 0 ? Number((asciiNonSpace / nonSpaceChars).toFixed(4)) : 0;
+
+  if (!text.trim()) {
+    return {
+      bucket: "neutral",
+      injectTurn0Anchor: true,
+      cjkChars: 0,
+      mathSymbolSignals: 0,
+      asciiRatio: 0
+    };
+  }
+
+  // Strip large fenced code blocks (> 300 chars) when counting symbolic spec cues so
+  // pasted multi-file source code (SWE repair) is not mistaken for a compact math/algo puzzle.
+  const proseForSignals = text.replace(CODE_FENCE_RE, (blk) => (blk.length > 300 ? "\n" : blk));
+
+  const latexSpans = countPatternMatches(proseForSignals, LATEX_MATH_SPAN_RE);
+  const latexCmds = countPatternMatches(proseForSignals, LATEX_CMD_RE);
+  const unicodeMath = countPatternMatches(proseForSignals, UNICODE_MATH_RE);
+  const chainedBounds = countPatternMatches(proseForSignals, CHAINED_BOUND_RE);
+  const scaleBounds = countPatternMatches(proseForSignals, SCALE_BOUND_RE);
+  const bigO = countPatternMatches(proseForSignals, BIG_O_RE);
+  const formalSig = countPatternMatches(proseForSignals, FORMAL_SIG_RE);
+
+  const mathSignals = latexSpans + latexCmds + unicodeMath;
+  const algoConstraintSignals = chainedBounds + scaleBounds + bigO;
+  const algoSignals = algoConstraintSignals * 2 + formalSig * 3;
+  const mathSymbolSignals = mathSignals + algoSignals;
+
+  // High CJK prose volume (>= 1000 CJK chars): Chinese audits & multi-file CJK SWE specs
+  if (cjkChars >= 1000) {
+    return {
+      bucket: "cjk_dense",
+      injectTurn0Anchor: true,
+      cjkChars,
+      mathSymbolSignals,
+      asciiRatio
+    };
+  }
+
+  // Skip Turn-0 anchor ONLY on clearly symbol/formula/competitive-algorithm dense prompts
+  // with low-to-moderate CJK prose (< 1000 chars). Normal daily Chinese chat stays neutral (true).
+  const signalPerCjk = mathSymbolSignals / Math.max(cjkChars, 40);
+  const isMathDense = mathSignals >= 8 && signalPerCjk >= 0.04 && asciiRatio >= 0.35;
+  const isAlgoSpecDense =
+    algoConstraintSignals >= 4 &&
+    mathSymbolSignals >= 10 &&
+    asciiRatio >= 0.42 &&
+    nonSpaceChars >= 160;
+
+  if (isMathDense || isAlgoSpecDense) {
+    return {
+      bucket: "symbol_dense",
+      injectTurn0Anchor: false,
+      cjkChars,
+      mathSymbolSignals,
+      asciiRatio
+    };
+  }
+
+  if (cjkChars >= 300 && asciiRatio < 0.45 && mathSignals < 6) {
+    return {
+      bucket: "cjk_dense",
+      injectTurn0Anchor: true,
+      cjkChars,
+      mathSymbolSignals,
+      asciiRatio
+    };
+  }
+
+  return {
+    bucket: "neutral",
+    injectTurn0Anchor: true,
+    cjkChars,
+    mathSymbolSignals,
+    asciiRatio
+  };
+}
+
+export function shouldInjectMinimaxTurn0Anchor(userTextOrContext, decisionMessages) {
+  if (typeof userTextOrContext === "string") {
+    return classifyMinimaxTurn0Density(userTextOrContext).injectTurn0Anchor;
+  }
+  if (userTextOrContext && typeof userTextOrContext === "object") {
+    if (typeof userTextOrContext.userText === "string") {
+      return classifyMinimaxTurn0Density(userTextOrContext.userText).injectTurn0Anchor;
+    }
+    const extracted = extractTurnZeroUserText(
+      userTextOrContext,
+      decisionMessages ?? userTextOrContext.decisionMessages
+    );
+    return classifyMinimaxTurn0Density(extracted).injectTurn0Anchor;
+  }
+  return true;
+}
+
 export function shouldInjectTimeContextLangRule(modelFamily, context) {
   if (!context || typeof context !== "object") {
     return modelFamily === "minimax";
@@ -717,12 +953,16 @@ export function shouldInjectTimeContextLangRule(modelFamily, context) {
       : shouldInjectWashoutAnchor(context.stepMessages ?? context.recentToolOutputs ?? context, context);
   if (washout) return true;
   if (modelFamily === "minimax") {
-    if (typeof context.isTurnZero === "boolean") return context.isTurnZero;
-    return isTurnZeroOrFirstStep(
-      context.timeContextText,
-      context.stepMessages ?? context.payload ?? context,
-      context.decisionMessages
-    );
+    const turnZero =
+      typeof context.isTurnZero === "boolean"
+        ? context.isTurnZero
+        : isTurnZeroOrFirstStep(
+            context.timeContextText,
+            context.stepMessages ?? context.payload ?? context,
+            context.decisionMessages
+          );
+    if (!turnZero) return false;
+    return shouldInjectMinimaxTurn0Anchor(context, context.decisionMessages);
   }
   return false;
 }
@@ -1169,13 +1409,30 @@ export function translatePreStepMessage(msg, options = {}) {
         );
 
   const injectWashoutAnchor = Boolean(allowAnchor && kind === "time-context" && washoutDetected);
+  let minimaxTurn0Allowed = true;
+  if (
+    allowAnchor &&
+    kind === "time-context" &&
+    !injectWashoutAnchor &&
+    typeof options?.injectTimeContextLangRule !== "boolean" &&
+    resolvedFamily === "minimax" &&
+    isTurnZero
+  ) {
+    minimaxTurn0Allowed =
+      typeof options?.minimaxTurn0Allowed === "boolean"
+        ? options.minimaxTurn0Allowed
+        : shouldInjectMinimaxTurn0Anchor(
+            typeof options?.userText === "string" ? options.userText : options,
+            options?.decisionMessages
+          );
+  }
   const injectTimeContextRule = Boolean(
     allowAnchor &&
       kind === "time-context" &&
       !injectWashoutAnchor &&
       (typeof options?.injectTimeContextLangRule === "boolean"
         ? options.injectTimeContextLangRule
-        : resolvedFamily === "minimax" && isTurnZero)
+        : resolvedFamily === "minimax" && isTurnZero && minimaxTurn0Allowed)
   );
 
   if (typeof msg.content === "string") {
@@ -1277,6 +1534,10 @@ export function apply(ctx) {
     }
     const washout = detectEnglishToolWashout(payload, { decisionMessages: decision.messages });
     const priorAssistant = hasPriorAssistantMessage(payload, decision.messages);
+    const minimaxTurn0Allowed =
+      modelFamily === "minimax" && !priorAssistant && !washout.triggered
+        ? shouldInjectMinimaxTurn0Anchor(payload, decision.messages)
+        : true;
     let lastTimeContextIdx = -1;
     for (let i = 0; i < decision.messages.length; i += 1) {
       if (decision.messages[i]?.source?.kind === "time-context") {
@@ -1292,6 +1553,7 @@ export function apply(ctx) {
         decisionMessages: decision.messages,
         washoutDetected: isLatestTimeContext ? washout.triggered : false,
         allowTimeContextAnchor: isLatestTimeContext,
+        minimaxTurn0Allowed,
         ...(priorAssistant ? { isTurnZero: false } : {})
       };
       const out = translatePreStepMessage(msg, translateOpts);
@@ -1300,14 +1562,14 @@ export function apply(ctx) {
     });
 
     // When dsh-time-context throttled (10-min refreshIntervalMs) or is absent, append one
-    // deep-frozen notice UserMessage if sparse_en_150 washout or MiniMax Turn-0 requires an anchor.
+    // deep-frozen notice UserMessage if sparse_en_150 washout or density-allowed MiniMax Turn-0 requires an anchor.
     if (lastTimeContextIdx === -1) {
       const turnZero = priorAssistant
         ? false
         : isTurnZeroOrFirstStep("", payload, decision.messages);
       const fallbackAnchor = washout.triggered
         ? SPARSE_ENGLISH_WASHOUT_ANCHOR
-        : modelFamily === "minimax" && turnZero
+        : modelFamily === "minimax" && turnZero && minimaxTurn0Allowed
           ? MINIMAX_TURN0_USER_RULE
           : "";
       if (fallbackAnchor && !messageListHasLangAnchor(translatedMessages)) {

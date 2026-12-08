@@ -8,8 +8,25 @@
 > 4. **统计推断单元与 SHA-256 边界**：原 `20,000` 次置换与 `10,000` 次 Bootstrap 属固定题目内 `run-level` 重抽样（Fixed-Task 推断），单期 `K=4` 时题目级 `p ≥ 0.125`；且 V3 锁盘与哈希同打包于单次公开 commit（`0d14b30`），无第三方时间戳，仅作为内部防泄盲流程与分发完整性校验，不构成密码学事前防挑批证明。
 > 5. **Harness 沙箱修复与历史实证核查**：原 `runner/run_harness_v3.py` 存在主进程 `exec()` 且未锁只读 `tests/*.py` 的架构漏洞。**全量回扫历史 58 场 Track 1 代码与 68 场 Track 2（1,105 次工具调用）证实实际修改测试与越权注入均为 `0` 例**，既有数据未被污染；现已在 v3.1 将 `run_virtual_pytest` 升级为独立 `python -I` 子进程沙箱 + 不可变初始测试源码 + `tests/` 只读拒写锁。
 
-> **370 场严格对照实验（一期 72 + 二期 109 + 三期 189，0 次 API 失败）· 预注册假设 `PRE_REGISTRATION.md` · 全迹白盒 `logprobs` 熵剖析 · 20 步多轮 Agent 英文工具洗刷实战 · 双盲锁盘（详见上方 v3.1 勘误）**  
-> 涵盖 **DeepSeek-Flash（`high` 64K/128K & `max` 192K）** 与 **MiniMax-M4（`high`/`xhigh` 32K/64K/128K）**，全套题目、自动化代码/算法评测器、离线验算脚本、脱敏数据、锁盘哈希、8 张杂志级矢量图与 `dsh-prompt-zh` v2.0.0 生产级插件完全开源。
+> **466 场严格对照实验（一期 72 + 二期 109 + 三期 189 + 五期 Formal 96）· 独立预注册锁定 `f1dade2`（`PRE_REGISTRATION_V5.md`）· 全迹白盒 `logprobs` 熵剖析 · 20 步多轮 Agent 英文工具洗刷实战 · 双盲与确定性隔离沙箱评测**  
+> 涵盖 **DeepSeek-Flash（`high` 64K/128K & `max` 192K）** 与 **MiniMax-M4（`high`/`xhigh` 32K/64K/128K）**，全套题目、隔离沙箱确定性评测器、离线验算脚本、脱敏数据、锁盘哈希、8 张杂志级矢量图与 `dsh-prompt-zh`（v2.0.0 + v5 密度门控升级，38/38 单测）完全开源。
+
+---
+
+## 最新进展：CoT-Lang-Bench v5 正式版（24 道全新未见前沿题 × 双模型 96 场实证）
+
+为彻底根除前期题库天花板效应与单 commit 锁盘局限，**CoT-Lang-Bench v5** 在首次正式 API 调用前即以独立 Git Commit **`f1dade2`**（建基于 `f43445b`，冻结 12 项核心资产 SHA-256，详见 [PRE_REGISTRATION_V5.md](PRE_REGISTRATION_V5.md)）完成事前预注册，将 9 道 Pilot 开发题永久移出分母，在 **24 道全新未见前沿题**（`math` 8 + `code` 8 + `audit` 8；事前预注册密度子组 `cjk_dense` 12 + `symbol_dense` 12）× **64 行严格单因子对称协议 `v2.2`**（[prompts/prompts_v5.json](prompts/prompts_v5.json)）× **双模型 64K 预算（96 场全部 `terminal=True`，`python -I` 预绑定隔离沙箱确定性判分）**上完成全量实证。完整逐题对账、统计报表与原迹显微解剖见 **[REPORT_V5_FORMAL.md](REPORT_V5_FORMAL.md)**。
+
+| 检验维度（v5 事前预注册 H1～H5） | 核心实证结果（Task-Level 聚类精确置换 + 10,000 次 Cluster Bootstrap） | 预注册硬裁决 |
+| --- | --- | :---: |
+| **前沿区分度校准窗口（目标 EN `30%～65%`）** | 双模型汇总 EN Pass@1 = **`60.4%`**（DeepSeek **`62.5%`** / MiniMax **`58.3%`**），精准落入靶心窗口，彻底攻克 v4 `96.7%` 天花板。 | **`CONFIRMED`** |
+| **联合主终点 & H2 全集思考压缩** | 非截断配对全集仅 **`-1.94%`**（DeepSeek, `p=0.8928`）、**`-5.18%`**（MiniMax, `p=0.7485`）、**`-4.27%`**（汇总, `p=0.6245`）；严格同质题对净变化 **`+1.34%`**（零净压缩）。中文压缩**不是**跨赛道普适定律。 | **`FALSIFIED`** |
+| **H1 白盒降熵 & 耗时 / 64K 截断救援（DeepSeek）** | 全量 ITT 白盒 Top-5 香农熵显著降 **`-17.2%`**（`-0.1167 bits`, **`p=0.00050`**；非截断子集 `-0.0725 bits`, `p=0.05933` 擦线按预注册判伪）、端到端耗时降 **`-11.1%`**（`-21.8s`, **`p=0.01460`**）、`code` 赛道 64K 截断率直降 **`-25.0pp`**（`50.0% vs 75.0%`，真救活 `v5_math_11` / `v5_code_07`）。 | **H1 主口径 `FALSIFIED`（全量 ITT 强显著降熵/降延迟）** |
+| **H4 密度分组交互（MiniMax `+66.7pp` 断崖）** | MiniMax 在 **`audit`（全属 `cjk_dense`）** 思考量显著暴降 **`-40.1%`**（**`p=0.02344`**，UTF-8 `-43.8%`，最高 `-81.9%`）；但在 **`symbol_dense`（K=12）** 遭遇 **`0/12 (0.0%)`** 纯中文合规崩塌（vs `cjk_dense` `66.7%`，形成 **`+66.7pp`** 断崖，10/12 从 Token-0 抗命漂英，唯一配对题付 `+81.6%` 冲突税）。 | **MiniMax 与汇总 `STRONGLY SUPPORTED`** |
+| **首次捕获 `3` 例真实非截断 Q2（省量掉质）** | 逐行原迹解剖首次定位高密度压缩裁掉的「隐式自检脚手架」：① `v5_math_07`（DS `-41.3%`, `10→6`）一步跳步漏减 `-2`；② `v5_audit_06`（MM `-34.9%`, `10→9.33`）删项纠偏后残留旧汇总计数 `5`（脏寄存器）；③ `v5_audit_08`（MM `-25.6%`, `10→8`）裁掉跨文档全局互证；另见 `1` 例 Q4（`v5_audit_04` 漏 `D4-` 前缀）。 | **H3 `INCONCLUSIVE`（H5 `MET` 100% 履约）** |
+| **工程反哺：`dsh-prompt-zh` v5 密度门控升级** | 同步落地 [plugin/dsh-prompt-zh/](plugin/dsh-prompt-zh/)：① 新增 MiniMax Turn-0 密度门控路由（`classifyMinimaxTurn0Density` / `shouldInjectMinimaxTurn0Anchor`），仅在纯符号数理/算法规格（`symbol_dense`）跳过首轮锚点，日常中文对话与中文审计/多文件 SWE 全量保留；② 静态尾段增补反 Q2 重算汇总计数与编号前缀/正负号核对护栏，不禁止代码草稿，**38/38 单测 100% PASS**。 | **已合入开源插件** |
+
+- 完整 v5 实证战报：[REPORT_V5_FORMAL.md](REPORT_V5_FORMAL.md) · 事前预注册契约：[PRE_REGISTRATION_V5.md](PRE_REGISTRATION_V5.md) · 24 题正式题库与隔离沙箱：[benchmarks/v5/](benchmarks/v5/) · 脱敏数据与报表 1～6：[data/v5/](data/v5/)
 
 <details>
 <summary><b>English TL;DR (Click to expand — Phases 1–3, 370 Controlled Runs)</b></summary>
@@ -175,16 +192,16 @@ Across **370 controlled runs** spanning three pre-registered / SHA-256-locked ph
 
 ---
 
-## 五、从三期实证反哺工程：`dsh-prompt-zh` v2.0.0 升级闭环
+## 五、从三期与五期实证反哺工程：`dsh-prompt-zh` v2.0.0（含 v5 密度门控升级）
 
-本仓库 [plugin/dsh-prompt-zh/](plugin/dsh-prompt-zh/) 已完整落地三期全部实证结论，并通过跨家族独立审计员对照真实 DSH `0.2.2-rc.5` 宿主协议的逐行核验（**32/32 单测与真实宿主契约测试 100% PASS**）：
+本仓库 [plugin/dsh-prompt-zh/](plugin/dsh-prompt-zh/) 已完整落地三期与五期全部实证结论，并通过对照真实 DSH `0.2.2-rc.5` / `0.2.3-alpha.4+` 宿主协议的逐行核验（**38/38 单测与真实宿主契约测试 100% PASS**）：
 
-1. **静态提示词升级为 `C6_SOTA_v2`**：恢复 `严禁使用英文思维链` 硬锁与符号/标识符显式放行，替换为进展门控有界证伪与 SOTA 输出交付契约；静态 `system` 跨模型、跨步数逐字节恒定。
+1. **静态提示词升级为 `C6_SOTA_v2` + v5 反 Q2 重算护栏**：恢复 `严禁使用英文思维链` 硬锁与符号/标识符显式放行，替换为进展门控有界证伪与 SOTA 输出交付契约；依据 v5 Q2/Q4 原迹解剖，在 `dsh-prompt-zh:language` 尾段增补「复核增删条目或修订中间值后须重算全部汇总计数/合计并核对编号前缀、正负号与格式契约」条款（且不禁止代码草稿）；静态 `system` 跨模型、跨步数逐字节恒定。
 2. **真实宿主 O(1) 步级聚合 `sparse_en_150` 检测（`detectEnglishToolWashout` / `extractLatestStepToolOutputs`）**：
    - 直连 DSH `Session` 原生 `session.seq` + `session.eventAt(s)` 从尾向前扫描，遇最近一条 `assistant/message` 立即终止（单步 O(k) 零整日志拷贝），兼容 `item.data.message` 真实事件信封、OpenAI `role: "tool"` 与 Anthropic `tool_result` 块，绝不被空 `payload.messages = []` 短路。
 3. **应对 10 分钟 `dsh-time-context` 节流的深冻结降级消息 + 双监听防重**：
    - 当 `dsh-time-context` 因默认 10 分钟节流未生成当步时间块时，自动在 `decision.messages` 末尾追加 1 条 4 层 `Object.freeze` 冻结的合规 `UserMessage`（`source.kind: "dsh-prompt-zh"`，绝不冒用 `"time-context"`），并通过 `globalPreStepHandler` 透传机制确保已挂载 Agent 仅在最外层执行一次、零重复锚点。
-4. **三家族差异化路由（消除 `every_step` 30 步膨胀）**：结合 `payload.turn`/`payload.step` 数值字段与前置 `assistant` 扫描，仅在 MiniMax 首轮首步注入 1 次 `MINIMAX_TURN0_USER_RULE`，后续全家族统一按 `sparse_en_150` 稀疏触发。
+4. **三家族差异化路由 + v5 MiniMax Turn-0 密度门控（消除 `every_step` 30 步膨胀与 `symbol_dense` 冲突税）**：结合 `payload.turn`/`payload.step` 数值字段与前置 `assistant` 扫描，MiniMax 首轮首步先经 `classifyMinimaxTurn0Density` / `shouldInjectMinimaxTurn0Anchor` 判定输入密度——日常中文对话、`cjk_dense` 中文审计与多文件中文 SWE 照常注入 1 次 `MINIMAX_TURN0_USER_RULE`，仅当首轮提示词为高密度 LaTeX/竞赛算法规格（`symbol_dense`）时跳过首轮锚点（`time-context` 与 10 分钟节流兜底路径一致）；后续全家族统一按 `sparse_en_150` 稀疏触发。
 
 ---
 
@@ -192,8 +209,10 @@ Across **370 controlled runs** spanning three pre-registered / SHA-256-locked ph
 
 ```text
 cot-lang-bench/
-├── README.md                                  # 本研究主页与一～三期复现指南
+├── README.md                                  # 本研究主页与一～三期 + 五期复现指南
 ├── PRE_REGISTRATION.md                        # 三期预注册协议（SHA-256: 6da7c1a4…7f074944）
+├── PRE_REGISTRATION_V5.md                     # 五期独立事前预注册契约（Commit f1dade2 · 12 项 SHA-256 锁定）
+├── REPORT_V5_FORMAL.md                        # 五期 24 题 × 双模型 96 场完整实证战报与 Q2 原迹显微解剖
 ├── LICENSE                                    # MIT 协议
 ├── requirements.txt                           # 核心离线复现仅需 Python 3.10+ 标准库；v2/v3 GT 验算需 sympy
 ├── assets/                                    # 8 张数据驱动杂志级图表（SVG 源码 + 2x PNG）
@@ -208,29 +227,34 @@ cot-lang-bench/
 ├── benchmarks/
 │   ├── v1/                                    # 一期 6 题：tasks.json、rubric.md、verify_ground_truth.py
 │   ├── v2/                                    # 二期 4 道加难题 + 诱饵：tasks_v2.json、rubric_v2.md、verify_gt_v2.py
-│   └── v3/                                    # 三期破顶套件（4 核心 + 未见 holdout）：tasks_v3.json、rubric_v3.md、reference_solutions.py、grade_f3_code_1.py、grade_f3_algo_1.py、verify_gt_v3.py
+│   ├── v3/                                    # 三期破顶套件（4 核心 + 未见 holdout）：tasks_v3.json、rubric_v3.md、reference_solutions.py、grade_f3_code_1.py、grade_f3_algo_1.py、verify_gt_v3.py
+│   └── v5/                                    # 五期 24 道全新未见前沿题与 python -I 隔离沙箱：tasks_v5_formal.json、_sandbox.py、grader_v5.py、assemble_tasks_v5.py、formal/_suite_*.py
 ├── prompts/
 │   ├── prompts_v1.json                        # 一期 2×2 脱敏系统提示词
 │   ├── prompts_v2.json                        # 二期 5 条件脱敏系统提示词
 │   ├── prompts_v3.json                        # 三期 9 条件消融与冻结套件（C0..C5 + C6_SOTA_v2 / C6_SOTA_v2_MM / C2_V13_Soft_MM）
+│   ├── prompts_v5.json                        # 五期 64 行 v2.2 严格单因子对称 4 条件提示词套件
 │   └── prime_anchor_minimax_zh_strong.json    # 二期 ZH-Prime 原生中文热身锚点
 ├── plugin/
-│   └── dsh-prompt-zh/                         # 实证反哺的 DSH 中文插件 v2.0.0 通用参考版（C6_SOTA_v2 + 步级 sparse_en_150 + 32 项单测与真实宿主契约测试）
+│   └── dsh-prompt-zh/                         # 实证反哺的 DSH 中文插件（C6_SOTA_v2 + 步级 sparse_en_150 + v5 MiniMax 密度门控与反 Q2 护栏 + 38 项单测）
 ├── runner/
 │   ├── run_bench_v1.py / run_bench_v2.py      # 一/二期批跑与双盲打包脚本
 │   ├── run_bench_v3.py                        # 三期 SSE 流式 + 全迹白盒 logprobs + 缓存保活并发调度器（仅读标准环境变量）
 │   ├── run_harness_v3.py                      # 三期 Track 2 多步确定性 Mock-Harness 评测引擎（3 套场景）
 │   ├── harness_long_horizon_fixture.py        # 8 文件 / 685 行三阶段故障级联虚拟仓库夹具
-│   └── metrics_v3.py                          # 三期零误报漂移、输出质量、自动化代码/算法评测与双盲打包器
+│   ├── metrics_v3.py                          # 三期零误报漂移、输出质量、自动化代码/算法评测与双盲打包器
+│   └── run_v5.py                              # 五期 SSE 流式 + 白盒 logprobs + 64 行对称校验 + 隔离沙箱评测引擎（仅读标准环境变量）
 ├── analysis/
 │   ├── reproduce_stats.py                     # 一键离线复现一/二期全部统计与锁盘 SHA-256
 │   ├── reproduce_stats_v3.py                  # 一键离线校验三期 4 份 SHA-256 锁盘并复现 189 发双轨统计
 │   ├── stats_v1.py / stats_v2.py              # 一/二期分层置换与 Bootstrap 统计模块
-│   └── stats_v3.py                            # 三期双轨分层 CMH 置换检验、Bootstrap 95% CI 与帕累托引擎
+│   ├── stats_v3.py                            # 三期双轨分层 CMH 置换检验、Bootstrap 95% CI 与帕累托引擎
+│   └── stats_v5.py                            # 五期 Task-Level 聚类精确 2^K 置换、帕累托四象限与报表 1～6 引擎
 ├── data/
 │   ├── v1/                                    # 一期 72 发锁盘盲评与统计
 │   ├── v2/                                    # 二期 109 发双盲评分/思维链盲标、logprobs 与案例摘录
-│   └── v3/                                    # 三期 189 发（121 Track 1 元数据与指标 + 68 Track 2 紧凑轨迹 + 3 份 SHA-256 锁盘盲评与 blind_key）
+│   ├── v3/                                    # 三期 189 发（121 Track 1 元数据与指标 + 68 Track 2 紧凑轨迹 + 3 份 SHA-256 锁盘盲评与 blind_key）
+│   └── v5/                                    # 五期 96 场终端脱敏轨迹（保留完整遥测与白盒 logprobs 摘要）+ DeepSeek/MiniMax/Pooled 报表 1～6（JSON + MD）
 └── scripts/
     ├── generate_charts.py                     # 重新生成一/二期 fig1..fig4 SVG/PNG
     ├── generate_charts_v3.py                  # 重新生成三期 fig5..fig8 SVG/PNG
@@ -241,7 +265,7 @@ cot-lang-bench/
 
 ## 七、一键离线复现指南
 
-### 1. 零 API 费用：100% 离线复现一～三期全部验算、统计 p 值、图表与插件测试
+### 1. 零 API 费用：100% 离线复现一～三期与五期全部验算、统计 p 值、图表与插件测试
 
 ```bash
 # 1) 验证一/二/三期全部 Ground Truth 与自动化代码/算法评测器（v2/v3 数学验算需 sympy）
@@ -251,20 +275,28 @@ python benchmarks/v3/verify_gt_v3.py
 python benchmarks/v3/grade_f3_code_1.py --self-test
 python benchmarks/v3/grade_f3_algo_1.py --self-test
 
-# 2) 校验全部预注册与预揭盲 SHA-256 锁盘，100% 离线复现 370 场统计检验与 p 值
+# 2) 校验全部预注册与预揭盲 SHA-256 锁盘，100% 离线复现一～三期 370 场统计检验与 p 值
 python analysis/reproduce_stats.py
 python analysis/reproduce_stats_v3.py
 
-# 3) 从脱敏数据重新生成全部 8 张杂志级 SVG/PNG 图表
+# 3) 100% 离线复现五期 96 场（DeepSeek / MiniMax / Pooled）全部报表 1～6 与引擎自检
+python analysis/stats_v5.py --self-test
+python analysis/stats_v5.py data/v5/formal_v5_deepseek_64k_runs.jsonl
+python analysis/stats_v5.py data/v5/formal_v5_minimax_64k_runs.jsonl
+python analysis/stats_v5.py data/v5/formal_v5_deepseek_64k_runs.jsonl data/v5/formal_v5_minimax_64k_runs.jsonl
+
+# 4) 从脱敏数据重新生成全部 8 张杂志级 SVG/PNG 图表
 python scripts/generate_charts.py
 python scripts/generate_charts_v3.py
 
-# 4) 运行三期引擎自检与 dsh-prompt-zh v2.0.0 全部 32 项单测与真实宿主契约测试（Node 20+）
+# 5) 运行三期/五期引擎自检、v5 零费用调度检查与 dsh-prompt-zh 全部 38 项单测与真实宿主契约测试（Node 20+）
 python runner/metrics_v3.py --self-test
 python runner/run_harness_v3.py --self-test
+python runner/run_v5.py --self-test
+python runner/run_v5.py --dry-run
 node --test --test-isolation=none plugin/dsh-prompt-zh/test/prompt-zh.test.mjs
 
-# 5) 运行全仓零容忍隐私与安全自检（应输出 0 告警）
+# 6) 运行全仓零容忍隐私与安全自检（应输出 0 告警）
 python scripts/privacy_audit.py
 ```
 

@@ -6,10 +6,17 @@ DSH 系统提示词与动态上下文中文汉化插件（v2.0.0，基于三期�
 - **静态提示词汉化（`C6_SOTA_v2` 逐字节恒定）**：拦截 `system-prompt/assemble`，将规划模式、顾问工具、智能体团队、PTC 代码规范、MCP / `cua-driver` 及基础工具守则转化为精炼地道的中文，并保持静态 `system` 段跨步、跨模型逐字节恒定以吃满 `92%～95%` 前缀缓存（Prompt Cache）。
 - **硬锁定中文思维链 + 进展门控有界证伪 + 输出交付契约**：在首部 `deployment:persona-prefix` 恢复高强度负向锁（`严禁使用英文思维链`，显式放行代码标识符、报错原文、命令名、专有协议名与数学符号），并在尾部唯一落位 `dsh-prompt-zh:language`（中段防漂移 + 分场景进展门控有界证伪 + 零草稿残留与高置信反误报输出契约）。
 - **步级聚合 `sparse_en_150` 英文工具洗刷稀疏锚点（零历史改写 + 真宿主节流兜底）**：在 `agent/pre-step` 通过真实 DSH `session.seq` + `session.eventAt(s)` O(1) 逆向扫描当前步（自最近一条 `assistant/message` 起，支持嵌套 `event.data.message`、OpenAI `role: "tool"` 与 Anthropic `tool_result` 块）的全部工具输出并合并统计英文字符数与占比；当 `sum_en_chars >= 150 && en_ratio >= 0.60` 时，仅向当前步 `time-context` 消息追加最多 1 条紧凑中文锚点（若 `dsh-time-context` 处于 10 分钟节流窗口而未发出 `time-context`，自动追加 1 条深冻结 `source.kind: "dsh-prompt-zh"` 提醒消息），绝不改写历史消息。
-- **三家族差异化路由（消除旧版 `every_step` 膨胀）**：
+- **三家族差异化路由（消除旧版 `every_step` 膨胀 + v5 密度门控）**：
   - `deepseek` / `default`：首轮（Turn 0）不注入冗余 `user_suffix`，后续仅在触发 `sparse_en_150` 英文工具洗刷时追加稀疏锚点；
-  - `minimax`：首轮首步（Turn 1 Step 1 且无前置 `assistant` 轮次）注入 1 次紧凑 `MINIMAX_TURN0_USER_RULE`，后续步骤不再无条件每步追加，仅在 `sparse_en_150` 命中英文工具洗刷时追加稀疏锚点。
+  - `minimax`：首轮首步（Turn 1 Step 1 且无前置 `assistant` 轮次）先经 `classifyMinimaxTurn0Density` / `shouldInjectMinimaxTurn0Anchor` 判定 Turn-0 用户输入密度——常规日常中文对话与高中文密度任务（`neutral` / `cjk_dense`，含中文合同审计与多文件中文 SWE 修复）照常注入 1 次紧凑 `MINIMAX_TURN0_USER_RULE`，仅当首轮提示词明确为低中文、高符号/公式/纯算法竞赛规格（`symbol_dense`）时跳过首轮锚点（在 `time-context` 槽位与 10 分钟节流兜底路径保持完全一致）；后续步骤仍仅在 `sparse_en_150` 命中英文工具洗刷时追加稀疏锚点。
 - **无残留启停**：通过 `ctx.effect` 管理原型链包装器与 Agent 作用域监听器的生命周期，插件停用、卸载或 Agent 销毁时自动恢复宿主原始方法描述符并清理监听。
+
+## v5 实证反哺升级（CoT-Lang-Bench v5 96-Run）
+
+基于 CoT-Lang-Bench v5 正式 24 题 × 4 臂（96 runs）实证发现，在不改动版本号、保持静态 `system` 跨步跨模型逐字节恒定（零前缀缓存损失）的前提下完成两项定向加固：
+
+1. **MiniMax Turn-0 密度门控路由（`classifyMinimaxTurn0Density` / `shouldInjectMinimaxTurn0Anchor`）**：v5 正式实验发现 MiniMax-M4-High 存在 `+66.7pp` 依从悬崖——`cjk_dense`（中文审计 + 多文件中文 SWE）中文思维链依从率达 `66.7%` 且审计赛道 token 降幅达 `-40.1%`（`p = 0.02344`），而 `symbol_dense`（高密度 LaTeX 数学与纯算法规格）在 Token 0 即 `0/12 (0.0%)` 抗拒中文且强推锚点会带来跨语冲突税（`+81.6%` / 截断）。新路由通过无副作用提取 Turn-0 用户原文（过滤宿主 `runtime-context` / `time-context` / `<system-reminder>` 元数据），在 `symbol_dense` 跳过首轮锚点，同时保证全部日常中文对话、中文审计与多文件 SWE 保持 `injectTurn0Anchor = true`；DeepSeek / `default` 与多步 `sparse_en_150` 洗刷救援逻辑 100% 不变。
+2. **静态尾段反 Q2 重算与前缀/符号核对护栏**：针对 v5 Q2/Q4 轨迹中观察到的“二轮复核删项后残留旧汇总计数、漏写编号前缀（如 `D4-`）或截断正负号”问题，在 `dsh-prompt-zh:language` 的 `输出交付契约` 中增补 1 条精炼条款，要求复核增删条目或修订中间值后发稿前重算全部汇总计数/合计并核对编号前缀、正负号与格式契约（同时不禁止代码类思维链草稿）。
 
 ## v2.0.0 升级摘要（三期双模型白盒与长程多步实证反哺）
 
